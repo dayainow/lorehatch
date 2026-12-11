@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {IDS,initialState,selectEgg,confirmReady,earn,parseSave,setPartner,renamePet,MODES,chooseGardenTheme,toggleGardenProp} from '../app/domain.mjs';
+import {IDS,initialState,selectEgg,confirmReady,earn,parseSave,setPartner,renamePet,MODES,chooseGardenTheme,toggleGardenProp,hiddenGardenProps} from '../app/domain.mjs';
 import {load,persist,keyFor} from '../app/storage.mjs';
 const date='2026-10-29';
 const start=()=>confirmReady(selectEgg(initialState('demo',date),'D01'));
@@ -135,22 +135,36 @@ test('old normal saves keep earned time when moving to faster growth',()=>{
  s.active.progress=4501;assert.throws(()=>parseSave(JSON.stringify(s)));
 });
 
-test('garden themes and props survive reload without changing pets or other saves',()=>{
+test('each garden remembers its own props across theme switches and reload',()=>{
  const store=memory(), original=advance(start(),5);
  persist(store,original);
  const normal=initialState('normal',date);persist(store,normal);
  assert.deepEqual(parseSave(JSON.stringify(original)),original);
- for(const [theme,prop] of [['sea','shell'],['winter','snowfriend'],['meadow','tulips']]){
-  let s=chooseGardenTheme(original,theme);
+ let s=original;
+ const rooms=[['sea','lighthouse'],['winter','snowfriend'],['meadow','tulips']];
+ for(const [theme,prop] of rooms){
+  s=chooseGardenTheme(s,theme);
   assert.equal(toggleGardenProp(s,'unknown'),s);
-  assert.deepEqual(s.settings.garden,{theme,hidden:[]});
-  s=toggleGardenProp(s,prop);persist(store,s);
-  const reopened=load(store,'demo').state;
-  assert.deepEqual(reopened.settings.garden,{theme,hidden:[prop]});
-  assert.deepEqual({...reopened,settings:original.settings},original);
-  assert.deepEqual(toggleGardenProp(reopened,prop).settings.garden,{theme,hidden:[]});
-  assert.deepEqual(load(store,'normal').state,normal);
+  assert.deepEqual(hiddenGardenProps(s),[]);
+  s=toggleGardenProp(s,prop);
  }
- const malformed={...original,settings:{...original.settings,garden:{theme:'__proto__',hidden:['not-a-prop']}}};
- assert.deepEqual(parseSave(JSON.stringify(malformed)),original);
+ persist(store,s);
+ const reopened=load(store,'demo').state;
+ assert.deepEqual(reopened.settings.garden,{theme:'meadow',hiddenByTheme:{sea:['lighthouse'],winter:['snowfriend'],meadow:['tulips']}});
+ assert.deepEqual({...reopened,settings:original.settings},original);
+ for(const [theme,prop] of rooms){
+  const room=chooseGardenTheme(reopened,theme);
+  assert.deepEqual(hiddenGardenProps(room),[prop]);
+  assert.deepEqual(hiddenGardenProps(toggleGardenProp(room,prop)),[]);
+ }
+ assert.deepEqual(load(store,'normal').state,normal);
+});
+test('previous draft décor and invalid cosmetic fields are safely normalized',()=>{
+ const original=start(), parse=garden=>parseSave(JSON.stringify({...original,settings:{...original.settings,garden}}));
+ const old=parse({theme:'sea',hidden:['lighthouse','lighthouse','unknown','tulips']});
+ assert.deepEqual(old.settings.garden,{theme:'sea',hiddenByTheme:{sea:['lighthouse']}});
+ assert.deepEqual(hiddenGardenProps(chooseGardenTheme(chooseGardenTheme(old,'winter'),'sea')),['lighthouse']);
+ const mixed=parse({theme:'forest',hiddenByTheme:{sea:['shell','mushrooms'],winter:5,meadow:['wateringcan','wateringcan'],unknown:['shell']}});
+ assert.deepEqual(mixed.settings.garden,{theme:'forest',hiddenByTheme:{sea:['shell'],meadow:['wateringcan']}});
+ for(const theme of ['__proto__',{toString:42},null])assert.deepEqual(parse({theme,hidden:['lighthouse']}),original);
 });

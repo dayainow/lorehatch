@@ -6,7 +6,7 @@ import { desktop, storage, downloadFile, SITE } from './platform.mjs';
 import { installed, installationAvailable, installApp, registerApp, applyUpdate } from './install.mjs';
 import { content, profiles, sourceLinks, starters, elements, affinity } from './content.mjs';
 import { publicURL, shareText } from './share.mjs';
-import { beginFinal, initialState, habitatNames, habitatOf, openHabitat, MODES, selectEgg, confirmReady, earn, earnInterval, setPartner, recordCare, renamePet, parseSave, targetSeconds, dayKey, gardenProps, chooseGardenTheme, toggleGardenProp } from './domain.mjs';
+import { beginFinal, initialState, habitatNames, habitatOf, openHabitat, MODES, selectEgg, confirmReady, earn, earnInterval, setPartner, recordCare, renamePet, parseSave, targetSeconds, dayKey, gardenProps, chooseGardenTheme, toggleGardenProp, hiddenGardenProps } from './domain.mjs';
 import { load, persist, keyFor } from './storage.mjs';
 const REPOSITORY = 'https://github.com/dayainow/lorehatch';
 let storedLanguage;try{storedLanguage=desktop?.locale??localStorage.getItem('moamon.language');}catch{}
@@ -82,7 +82,7 @@ const propNames={shell:'조개껍데기',lighthouse:'꼬마 등대',snowfriend:'
 const petAct=id=>id==='G02'?'perk':id==='G01'?'flutter':id==='D01'?'pounce':({'풀':'perk','물':'flutter','불':'pounce'})[elements[id]]??'perk';
 function decorateGarden(){
  const theme=state.settings.garden?.theme??'forest';
- const hidden=state.settings.garden?.hidden??[];
+ const hidden=hiddenGardenProps(state);
  return `<details class="garden-customizer" ${decorOpen?'open':''}><summary>정원 꾸미기 <small>${themeNames[theme]}</small></summary><div class="garden-customizer-body">
   <div class="garden-theme-list" role="group" aria-label="정원 테마">${Object.entries(themeNames).map(([id,label])=>`<button data-theme="${id}" aria-pressed="${theme===id}" ${!canWrite()?'disabled':''}><span class="theme-swatch ${id}" aria-hidden="true"></span><strong>${label}</strong></button>`).join('')}</div>
   ${gardenProps[theme].length?`<div class="garden-prop-list" role="group" aria-label="정원 소품">${gardenProps[theme].map(id=>`<button data-prop="${id}" aria-pressed="${!hidden.includes(id)}" ${!canWrite()?'disabled':''}>${propNames[id]}</button>`).join('')}</div>`:''}
@@ -93,7 +93,7 @@ function scene() {
  const egg=['incubating','hatch_ready'].includes(state.phase);
  const firstHatch=egg&&!state.pets.length;
  const theme=state.settings.garden?.theme??'forest';
- const hidden=state.settings.garden?.hidden??[];
+ const hidden=hiddenGardenProps(state);
  return `<section class="scene" data-region="${partner?habitatOf(partner.id):0}" data-theme="${theme}" aria-label="${themeNames[theme]}"><div class="scene-top"><span class="scene-label"><i></i> ${theme==='forest'?habitatNames[partner?habitatOf(partner.id):0]:themeNames[theme]}</span><span class="scene-counter">${state.pets.filter(p=>p.stage==='adult').length} / ${Object.keys(content).length} 진화</span></div><div class="sunbeam"></div><div class="scene-island" aria-hidden="true"></div><div class="firefly f1"></div><div class="firefly f2"></div><div class="firefly f3"></div>
  ${theme==='forest'?`<div class="garden-decor ${state.settings.decoration}" aria-hidden="true">${state.settings.decoration==='flowers'?'<i>✿</i><i>✿</i><i>✿</i>':state.settings.decoration==='mushrooms'?'<i>♠</i><i>♠</i><i>♠</i>':'<i>◆</i><i>◆</i><i>◆</i>'}</div>`:`<div class="scene-props" aria-hidden="true">${gardenProps[theme].map((id,i)=>hidden.includes(id)?'':`<img class="scene-prop slot-${i}" src="./assets/garden-themes/${id}.svg" alt="" width="64" height="64">`).join('')}</div>`}
  ${partner?`<button data-mood="${running?'focus':'idle'}" data-act="${petAct(partner.id)}" class="scene-pet ${egg?'with-egg':''}" data-action="pet" aria-label="${esc(name(partner.id))} 쓰다듬기">${sprite(partner.id,partner.finalForm?'final':partner.stage)}<span class="pet-heart" aria-hidden="true">♥</span><span class="pet-tag">${esc(name(partner.id))}<small>파트너</small></span></button>`:''}

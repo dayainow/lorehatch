@@ -152,6 +152,12 @@ test('every rendered catalog and dialog has English copy, including composed lab
   assert.ok(!run('scene()').includes(prop+'.svg'));
   assert.match(run('decorateGarden()'),new RegExp('data-prop="'+prop+'" aria-pressed="false"'));
  }
+ // Revisit a previously decorated room without resetting its prop selection.
+ gardenClick({theme:'sea'});
+ assert.ok(!run('scene()').includes('shell.svg'));
+ assert.ok(run('scene()').includes('lighthouse.svg'));
+ assert.equal(run('state.active.progress'),1);
+ assert.equal(run('running'),true);
  gardenClick({theme:'forest'});
  assert.match(run('scene()'),/data-theme="forest"/);
  for(const [id,act,touch] of [['G02','perk','nuzzle'],['G01','flutter','flutter'],['D01','pounce','bounce']]){

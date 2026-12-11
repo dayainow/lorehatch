@@ -9,15 +9,36 @@ export const gardenProps=Object.freeze({
   forest:Object.freeze([]), sea:Object.freeze(['shell','lighthouse']),
   winter:Object.freeze(['snowfriend','lantern']), meadow:Object.freeze(['tulips','wateringcan'])
 });
+export function hiddenGardenProps(state){
+  const garden=state.settings.garden;
+  return garden?.hiddenByTheme?.[garden.theme]??[];
+}
 export function chooseGardenTheme(state,theme){
-  if(!Object.hasOwn(gardenProps,theme)||state.settings.garden?.theme===theme)return state;
-  return {...state,settings:{...state.settings,garden:{theme,hidden:[]}}};
+  if(!Object.hasOwn(gardenProps,theme)||(state.settings.garden?.theme??'forest')===theme)return state;
+  return {...state,settings:{...state.settings,garden:{theme,hiddenByTheme:state.settings.garden?.hiddenByTheme??{}}}};
 }
 export function toggleGardenProp(state,prop){
   const garden=state.settings.garden;
   if(!garden||!gardenProps[garden.theme].includes(prop))return state;
-  const hidden=garden.hidden.includes(prop)?garden.hidden.filter(id=>id!==prop):[...garden.hidden,prop];
-  return {...state,settings:{...state.settings,garden:{...garden,hidden}}};
+  const hidden=hiddenGardenProps(state);
+  const next={...garden.hiddenByTheme};
+  const selected=hidden.includes(prop)?hidden.filter(id=>id!==prop):[...hidden,prop];
+  // Keep the saved order deterministic and omit rooms with all default props.
+  if(selected.length)next[garden.theme]=gardenProps[garden.theme].filter(id=>selected.includes(id));
+  else delete next[garden.theme];
+  return {...state,settings:{...state.settings,garden:{theme:garden.theme,hiddenByTheme:next}}};
+}
+function normalizeGarden(garden){
+  if(!garden||typeof garden.theme!=='string'||!Object.hasOwn(gardenProps,garden.theme))return undefined;
+  const hiddenByTheme={};
+  for(const [theme,props] of Object.entries(gardenProps)){
+    const saved=garden.hiddenByTheme?.[theme];
+    const legacy=theme===garden.theme?garden.hidden:undefined;
+    const hidden=Array.isArray(saved)?saved:Array.isArray(legacy)?legacy:[];
+    const valid=props.filter(prop=>hidden.includes(prop));
+    if(valid.length)hiddenByTheme[theme]=valid;
+  }
+  return {theme:garden.theme,hiddenByTheme};
 }
 export function dayKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
@@ -109,8 +130,7 @@ export function parseSave(text, expectedMode) {
   if (typeof s.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.day) || !validDate(`${s.day}T12:00:00Z`) || new Date(`${s.day}T12:00:00Z`).toISOString().slice(0,10)!==s.day || typeof s.tutorialClaimed !== 'boolean') fail();
   if (!s.settings || typeof s.settings.reducedMotion !== 'boolean' || !['flowers','mushrooms','stones'].includes(s.settings.decoration)) fail();
   // An invalid cosmetic preference falls back to the old forest without losing pets.
-  const garden=s.settings.garden;
-  const validGarden=garden&&Object.hasOwn(gardenProps,garden.theme)&&Array.isArray(garden.hidden);
+  const garden=normalizeGarden(s.settings.garden);
   const activePhase = ['incubating','hatch_ready','raising','growth_ready'].includes(s.phase);
   if (activePhase) {
     if (!s.active || !IDS.includes(s.active.id) || !number(s.active.progress,validationTarget)) fail();
@@ -135,7 +155,7 @@ export function parseSave(text, expectedMode) {
     bank:s.bank, day:s.day, daily:s.daily, total:s.total, tutorialClaimed:s.tutorialClaimed,
     ...(s.activity?{activity:{enabled:s.activity.enabled,lastBucket:s.activity.lastBucket,since:s.activity.since}}:{}),
     ...(s.memories?{memories:[...s.memories]}:{}),
-    settings:{ reducedMotion:s.settings.reducedMotion, decoration:s.settings.decoration,...(validGarden?{garden:{theme:garden.theme,hidden:gardenProps[garden.theme].filter(id=>garden.hidden.includes(id))}}:{}) } };
+    settings:{ reducedMotion:s.settings.reducedMotion, decoration:s.settings.decoration,...(garden?{garden}:{}) } };
 }
 
 // Split short active ticks at local midnight; neither side can reopen a past bucket.

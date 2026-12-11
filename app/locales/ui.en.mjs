@@ -289,6 +289,7 @@ iPhone·iPad Safari: 공유 → 홈 화면에 추가|iPhone / iPad Safari: Share
 설치 메뉴에서 다시 시도해 주세요.|Please try again from the install menu.
 진행을 내보내 보관한 뒤 새로고침해 주세요.|Export your progress before reloading.
 이미지를 만들지 못했어요. 링크 공유를 이용해 주세요.|Could not create the image. Please share a link instead.
+카드 이미지를 만들지 못했어요. 화면을 다시 연 뒤 한 번 더 시도해 주세요.|Could not create the card image. Reopen this page and try again.
 만나서 반가워요,|Hello there,
 다 자랐어요,|All grown up,
 아기 모습이 도감에 기록됐어요.|The baby form is recorded in your field guide.

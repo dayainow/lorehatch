@@ -130,10 +130,24 @@ test('every rendered catalog and dialog has English copy, including composed lab
  assert.doesNotMatch(get('#modal').innerHTML,/data-action="share-link"|id="share-url"/);
  await run('shareLink()');
  assert.equal(shareAttempts.length,0);
+ // A sprite load failure must only suggest share options available in this build.
+ context.document.createElement=tag=>{
+  assert.equal(tag,'canvas');
+  return {getContext:()=>({fillRect(){},fillText(){}})};
+ };
+ let rejectedSprites=0;
+ context.Image=class {set src(url){assert.match(url,/assets\/sprites\//);rejectedSprites++;this.onerror(new Error('sprite unavailable'));}};
+ clickEgg({action:'share-image'});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.ok(rejectedSprites>0);
+ assert.equal(get('#toast').textContent,'Could not create the card image. Reopen this page and try again.');
  const previewHref=context.location.href;
  context.location.href='https://dayainow.github.io/lorehatch/?mode=demo#garden';
  run('share()');
  assert.match(get('#modal').innerHTML,/data-action="share-link"/);
+ clickEgg({action:'share-image'});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(get('#toast').textContent,'Could not create the image. Please share a link instead.');
  await run('shareLink()');
  assert.equal(shareAttempts.at(-1).url,'https://dayainow.github.io/lorehatch/');
  context.location.href=previewHref;

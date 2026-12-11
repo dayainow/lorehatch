@@ -86,6 +86,7 @@ function decorateGarden(){
  return `<details id="garden-customizer" class="garden-customizer" ${decorOpen?'open':''}><summary>정원 꾸미기 <small>${themeNames[theme]}</small></summary><div class="garden-customizer-body">
   <div class="garden-theme-list" role="group" aria-label="정원 테마">${Object.entries(themeNames).map(([id,label])=>`<button data-theme="${id}" aria-pressed="${theme===id}" ${!canWrite()?'disabled':''}><span class="theme-swatch ${id}" aria-hidden="true"></span><strong>${label}</strong></button>`).join('')}</div>
   ${gardenProps[theme].length?`<div class="garden-prop-list" role="group" aria-label="정원 소품">${gardenProps[theme].map(id=>`<button data-prop="${id}" aria-pressed="${!hidden.includes(id)}" ${!canWrite()?'disabled':''}>${propNames[id]}</button>`).join('')}</div>`:''}
+  ${state.partner?'<button class="secondary garden-decor-done" data-action="finish-decorating">꾸미기 완료 ↑</button>':''}
  </div></details>`;
 }
 function scene() {
@@ -415,6 +416,14 @@ document.addEventListener('click',event=>{
   decorOpen=editor.open=true;
   $('#garden-customizer summary')?.focus({preventScroll:true});
   editor.scrollIntoView({block:'start',behavior:'instant'});
+  return;
+ }
+ if(action==='finish-decorating'){
+  const editor=$('#garden-customizer'),shortcut=$('.scene-decorate');
+  if(!editor||!shortcut)return;
+  decorOpen=editor.open=false;
+  shortcut.focus({preventScroll:true});
+  $('.scene')?.scrollIntoView({block:'start',behavior:'instant'});
   return;
  }
  if(action==='compact'){document.body.classList.toggle('compact');render();}

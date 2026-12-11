@@ -205,6 +205,19 @@ test('every rendered catalog and dialog has English copy, including composed lab
  assert.ok(run('scene()').includes('lighthouse.svg'));
  assert.equal(run('state.active.progress'),1);
  assert.equal(run('running'),true);
+ assert.match(run('decorateGarden()'),/data-action="finish-decorating"/);
+ let sceneFocused=false,sceneScrolled=false;
+ get('.scene-decorate').focus=options=>{sceneFocused=options.preventScroll;};
+ get('.scene').scrollIntoView=options=>{sceneScrolled=options.behavior==='instant';};
+ gardenClick({action:'finish-decorating'});
+ assert.equal(get('#garden-customizer').open,false);
+ assert.equal(sceneFocused,true);
+ assert.equal(sceneScrolled,true);
+ assert.doesNotMatch(run('decorateGarden()'),/class="garden-customizer" open/);
+ assert.equal(run('state.active.progress'),1);
+ assert.equal(run('running'),true);
+ assert.ok(!run('scene()').includes('shell.svg'));
+ gardenClick({action:'decorate'});
  gardenClick({theme:'forest'});
  assert.match(run('scene()'),/data-theme="forest"/);
  for(const [id,act,touch] of [['G02','perk','nuzzle'],['G01','flutter','flutter'],['D01','pounce','bounce']]){

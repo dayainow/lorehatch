@@ -211,6 +211,7 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 편안하게 보기|Comfort settings
 동작 줄이기|Reduce motion
 정원 꾸미기|Decorate the garden
+꾸미기 완료|Done decorating
 정원 테마|Garden themes
 숲 정원|Forest Garden
 조개해변 정원|Seashell Garden

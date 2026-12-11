@@ -259,6 +259,7 @@ dialog[data-kind=detail],dialog[data-kind=evolution]{max-width:640px}
 .theme-swatch.forest{background-image:url('../assets/garden.svg')}
 .garden-prop-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .garden-prop-list button{padding-inline:10px}
+.garden-decor-done{display:block;min-height:44px;margin:12px 0 0 auto}
 .garden-customizer :is(button,summary):focus-visible{outline:3px solid #9d5832;outline-offset:1px}
 @media(min-width:1440px){.garden-customizer{margin-inline:auto}}
 @media(max-width:760px){.garden-customizer{margin:12px 16px 0}.scene-prop.slot-0{left:12%}.scene-prop.slot-1{right:12%}}

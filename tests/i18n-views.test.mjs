@@ -20,7 +20,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
  const context=vm.createContext({...domain,...catalog,...notes,...journal,...activity,...storageModule,...i18n,t:i18n.translateText,localize:()=>{},
   desktop:null,storage:{getItem:()=>null},localStorage:{getItem:()=>null},navigator:{language:'en'},URL,URLSearchParams,Date,Math,JSON,CSS:{escape:s=>s},
   location:{search:'?lang=en',href:'http://localhost/?lang=en'},
-  document:{documentElement:{},body:{classList:{toggle(){},contains:()=>false}},activeElement:null,querySelector:selector=>selector==='dialog[open]'?null:get(selector),querySelectorAll:()=>[],addEventListener:(name,listener)=>events.set(name,listener)},
+  document:{documentElement:{setAttribute(key,value){this[key]=value;}},body:{classList:{toggle(){},contains:()=>false}},activeElement:null,querySelector:selector=>selector==='dialog[open]'?null:get(selector),querySelectorAll:()=>[],addEventListener:(name,listener)=>events.set(name,listener)},
   window:{addEventListener:(name,listener)=>events.set(name,listener),matchMedia:()=>({matches:false})},
   performance:{now:()=>monotonicTime},setInterval:callback=>{tick=callback;},setTimeout(){},clearTimeout(){},
   installed:()=>false,installationAvailable:()=>false,shareableURL,SITE:'https://dayainow.github.io/lorehatch/',shareText
@@ -254,13 +254,22 @@ test('every rendered catalog and dialog has English copy, including composed lab
  assert.equal(run('running'),true);
  assert.equal(run('state.active.progress'),1);
  assert.match(run('decorateGarden()'),/id="garden-customizer" class="garden-customizer" open/);
+ context.storage.setItem=(key,value)=>savedEggs.set(key,value);
  for(const [theme,prop] of [['sea','shell'],['winter','snowfriend'],['meadow','tulips']]){
   gardenClick({theme});
   assert.equal(run('running'),true);
   assert.equal(run('state.active.progress'),1);
   assert.match(run('scene()'),new RegExp('data-theme="'+theme+'"'));
+  assert.equal(context.document.documentElement['data-garden-theme'],theme);
+  run('page="journal";render()');
+  assert.equal(context.document.documentElement['data-garden-theme'],theme);
+  run('page="garden";render()');
   assert.ok(run('scene()').includes(prop+'.svg'));
   check(run('decorateGarden()'));
+  context.themeReopened=storageModule.load(context.storage,run('mode')).state;
+  assert.equal(context.themeReopened.settings.garden.theme,theme);
+  run('state=themeReopened;render()');
+  assert.equal(context.document.documentElement['data-garden-theme'],theme);
   gardenClick({prop});
   assert.ok(!run('scene()').includes(prop+'.svg'));
   assert.match(run('decorateGarden()'),new RegExp('data-prop="'+prop+'" aria-pressed="false"'));
@@ -286,6 +295,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
  gardenClick({action:'decorate'});
  gardenClick({theme:'forest'});
  assert.match(run('scene()'),/data-theme="forest"/);
+ assert.equal(context.document.documentElement['data-garden-theme'],'forest');
  assert.ok(run('scene()').includes('birdhouse.svg'));
  gardenClick({prop:'birdhouse'});
  assert.ok(!run('scene()').includes('birdhouse.svg'));
@@ -297,6 +307,8 @@ test('every rendered catalog and dialog has English copy, including composed lab
   gardenClick({action:'pet'});
   assert.equal(get('.scene-pet').dataset.affection,touch);
  }
+ run('state={...fixture,settings:{...fixture.settings,garden:{theme:"invalid-theme"}}};render()');
+ assert.equal(context.document.documentElement['data-garden-theme'],'forest');
  run('state=fixture');
 
  // The same action works from the garden, mobile quick bar, and Mac menu.

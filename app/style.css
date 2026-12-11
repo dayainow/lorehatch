@@ -313,3 +313,62 @@ dialog[data-kind=detail],dialog[data-kind=evolution]{max-width:640px}
 @keyframes pet-love-wiggle{0%,100%{transform:scale(1)}20%,60%{transform:scale(1.08,.92) rotate(-4deg)}40%,80%{transform:scale(.96,1.04) rotate(4deg)}}
 .reduce-motion .scene-pet>.sprite{animation:none!important;transform:none!important}
 @media(prefers-reduced-motion:reduce){.scene-pet>.sprite{animation:none!important;transform:none!important}}
+
+/* Stationery for each garden. Keep the illustrated scene and egg choices untouched. */
+:root {
+  --trim-paper:#f5f0e5; --trim-card:#eef0e1; --trim-wash:#e4ead9;
+  --trim-edge:#bec9af; --trim-accent:#396048; --trim-strong:#284b37;
+  --trim-focus:#754319; --trim-motif:url('../assets/garden-themes/birdhouse.svg');
+}
+:root[data-garden-theme="sea"] {
+  --trim-paper:#f2f7f5; --trim-card:#e8f2ef; --trim-wash:#deede9;
+  --trim-edge:#abc7c0; --trim-accent:#28645f; --trim-strong:#174e4d;
+  --trim-focus:#70401e; --trim-motif:url('../assets/garden-themes/shell.svg');
+}
+:root[data-garden-theme="winter"] {
+  --trim-paper:#f4f6fa; --trim-card:#edf0f8; --trim-wash:#e4e9f4;
+  --trim-edge:#b6c1d7; --trim-accent:#455a83; --trim-strong:#334769;
+  --trim-focus:#6c4381; --trim-motif:url('../assets/garden-themes/snowfriend.svg');
+}
+:root[data-garden-theme="meadow"] {
+  --trim-paper:#f9f3f3; --trim-card:#f8ebed; --trim-wash:#f1e0e7;
+  --trim-edge:#d7b9c3; --trim-accent:#83475f; --trim-strong:#673248;
+  --trim-focus:#76364e; --trim-motif:url('../assets/garden-themes/tulips.svg');
+}
+:root,body {background:var(--trim-paper)}
+.header {background:transparent;border-color:var(--trim-edge)}
+.header .nav-button.active {color:var(--trim-strong)}
+.nav-button.active::after {background:var(--trim-accent);border-radius:2px}
+.focus-panel {background:var(--trim-card);border-color:var(--trim-edge)}
+.focus-panel :is(.active-pet,.daily,.activity-status) {border-color:var(--trim-edge)}
+.focus-panel .eyebrow {color:var(--trim-strong)}
+.focus-panel .eyebrow::before {
+  content:""; display:inline-block; width:20px; height:20px; margin-inline-end:6px;
+  vertical-align:middle; image-rendering:pixelated;
+  background:var(--trim-motif) center / contain no-repeat;
+}
+.garden-care,.garden-customizer,.quick-actions {
+  background-color:var(--trim-card);border-color:var(--trim-edge);
+}
+.garden-care-actions .secondary,.garden-prop-list button,.duration-options {
+  background-color:var(--trim-wash);color:var(--trim-strong);
+}
+.garden-care-actions .secondary :is(span,small),.duration-options button,
+.garden-customizer summary small {color:var(--trim-strong)}
+.garden-theme-list button[aria-pressed=true],.garden-prop-list button[aria-pressed=true] {
+  background-color:var(--trim-wash);outline-color:var(--trim-accent);color:var(--trim-strong);
+}
+.primary:not(.pause) {background-color:var(--trim-accent);box-shadow:0 3px 0 var(--trim-strong);color:#fffaf2}
+.primary:not(.pause):hover:not(:disabled) {background-color:var(--trim-strong)}
+.primary:not(.pause):active:not(:disabled) {box-shadow:none}
+dialog {
+  background:linear-gradient(180deg,var(--trim-wash) 0 8px,var(--trim-paper) 8px);
+  border-color:var(--trim-edge);border-radius:19px;
+}
+.close-modal {color:var(--trim-strong)}
+:root[data-garden-theme] :is(button,a,summary):focus-visible {outline-color:var(--trim-focus)}
+:root[data-garden-theme] .scene :is(button,a):focus-visible {outline-color:#ffe8a1}
+@media(forced-colors:active) {
+  :root[data-garden-theme] :is(button,a,summary):focus-visible,
+  :root[data-garden-theme] .scene :is(button,a):focus-visible {outline-color:Highlight}
+}

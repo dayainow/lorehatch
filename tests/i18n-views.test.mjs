@@ -95,6 +95,29 @@ test('every rendered catalog and dialog has English copy, including composed lab
   if(gardenMode==='normal')assert.equal(storageModule.load(context.storage,'demo').state.pets.length,0);
  }
  assert.equal(storageModule.load(context.storage,'normal').state.pets[0].id,catalog.starters.at(-1));
+ // When disk writes fail, the warning wins over the egg toast or hatch celebration.
+ const successfulSet=context.storage.setItem;
+ context.storage.setItem=()=>{throw new Error('storage quota');};
+ let noticeFocus=0;
+ get('#garden-notice').focus=()=>noticeFocus++;
+ get('#toast').textContent='';
+ run('state=initialState();lockOwned=true');
+ clickEgg({egg:catalog.starters[0]});
+ assert.equal(run('saveBlocked'),true);
+ assert.equal(noticeFocus,1);
+ assert.equal(get('#toast').textContent,'');
+ assert.match(get('#app').innerHTML,/id="garden-notice"[^>]*>저장 공간에 기록하지 못했어요/);
+ assert.match(run('scene()'),/data-action="confirm" disabled>/);
+ assert.equal(i18n.translateText(run('notice'),'en'),'Could not save progress. Export a copy from settings.');
+ get('#modal').innerHTML='';
+ run('saveBlocked=false');
+ clickEgg({action:'confirm'});
+ assert.equal(run('saveBlocked'),true);
+ assert.equal(noticeFocus,2);
+ assert.equal(get('#modal').innerHTML,'');
+ assert.equal(run('state.pets[0].id'),catalog.starters[0]); // still available for manual export
+ context.storage.setItem=successfulSet;
+ run('saveBlocked=false;notice=""');
  run('state=initialState();lockOwned=false');
  for(const id of domain.IDS){run(`detail('${id}')`);check(get('#modal').innerHTML);}
  const full=domain.initialState();full.tutorialClaimed=true;full.phase='complete';full.partner='G02';full.pets=domain.IDS.map(id=>({id,stage:'adult',nickname:'',hatchedAt:'2026-11-11T00:00:00Z',grownAt:'2026-11-11T01:00:00Z',care:['baby','adult']}));

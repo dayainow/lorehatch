@@ -241,7 +241,7 @@ function render(){
  const focus=document.activeElement?.dataset;const restore=focus?.action || null;
  const wasQuick=document.activeElement?.closest?.('.quick-actions')!=null;
  document.body.classList.toggle('reduce-motion',state.settings.reducedMotion);
- $('#app').innerHTML=`${header()}${updateReady?'<div class="update-banner" role="status"><span>새 버전이 준비됐어요. 현재 진행을 저장하고 업데이트할 수 있어요.</span><button data-action="update">업데이트</button></div>':''}${mode==='demo'?'<div class="mode-banner"><span>빠른 체험 중 · 일반 정원과 별도로 저장돼요</span><button data-action="normal">일반 정원으로 →</button></div>':''}${!lockOwned&&lockResolved?'<div class="warning" role="status">다른 탭에서 이 정원을 열고 있어요. 이 탭은 둘러보기만 할 수 있습니다. 다른 탭을 닫은 후 새로고침해 주세요.</div>':''}${notice?`<div class="warning" role="status">${esc(notice)}</div>`:''}${page==='garden'?gardenPage():page==='journal'?journalPage():collectionPage(page==='pets')}<section class="community"><span>작은 정원이 마음에 드셨나요?</span><div><button data-action="share">정원 공유하기 ↗</button><a href="${REPOSITORY}" target="_blank" rel="noopener noreferrer">☆ GitHub에서 Star</a><button data-action="help">이용 안내</button>${!installed()?'<button data-action="install">앱 설치</button>':''}</div></section><footer><span>MOAMON <span class="footer-dot">·</span> 작은 동료와 함께하는 시간</span><span>${desktop?"MAC APP":"WEB APP"} 0.7.0</span></footer>${quickActions()}<div id="toast" role="status" aria-live="polite"></div><dialog id="modal" aria-labelledby="modal-title"></dialog>`;
+ $('#app').innerHTML=`${header()}${updateReady?'<div class="update-banner" role="status"><span>새 버전이 준비됐어요. 현재 진행을 저장하고 업데이트할 수 있어요.</span><button data-action="update">업데이트</button></div>':''}${mode==='demo'?'<div class="mode-banner"><span>빠른 체험 중 · 일반 정원과 별도로 저장돼요</span><button data-action="normal">일반 정원으로 →</button></div>':''}${!lockOwned&&lockResolved?'<div class="warning" role="status">다른 탭에서 이 정원을 열고 있어요. 이 탭은 둘러보기만 할 수 있습니다. 다른 탭을 닫은 후 새로고침해 주세요.</div>':''}${notice?`<div id="garden-notice" class="warning" role="status" tabindex="-1">${esc(notice)}</div>`:''}${page==='garden'?gardenPage():page==='journal'?journalPage():collectionPage(page==='pets')}<section class="community"><span>작은 정원이 마음에 드셨나요?</span><div><button data-action="share">정원 공유하기 ↗</button><a href="${REPOSITORY}" target="_blank" rel="noopener noreferrer">☆ GitHub에서 Star</a><button data-action="help">이용 안내</button>${!installed()?'<button data-action="install">앱 설치</button>':''}</div></section><footer><span>MOAMON <span class="footer-dot">·</span> 작은 동료와 함께하는 시간</span><span>${desktop?"MAC APP":"WEB APP"} 0.7.0</span></footer>${quickActions()}<div id="toast" role="status" aria-live="polite"></div><dialog id="modal" aria-labelledby="modal-title"></dialog>`;
  localize($('#app'));document.querySelector('.skip-link').textContent=locale==='en'?'Skip to content':'본문으로 건너뛰기';
  if(!canWrite())document.querySelectorAll('[data-action="toggle"],[data-action="confirm"],[data-action="eggs"]').forEach(el=>el.disabled=true);
  if(restore)document.querySelector(`${wasQuick?'.quick-actions ':''}[data-action="${restore}"]`)?.focus({preventScroll:true});
@@ -385,7 +385,8 @@ document.addEventListener('click',event=>{
   const next=selectEgg(state,b.dataset.egg);if(next===state)return;
   const first=!state.tutorialClaimed;
   closeModal();if(first)page='garden';commit(next);
-  if(first&&!saveBlocked){window.scrollTo(0,0);$('.first-hatch-target')?.focus();}
+  if(saveBlocked){$('#garden-notice')?.focus();return;}
+  if(first){window.scrollTo(0,0);$('.first-hatch-target')?.focus();}
   notify('알을 골랐어요. 첫 인사를 나눠보세요.');return;
  }
  if(b.dataset.care){
@@ -434,6 +435,7 @@ document.addEventListener('click',event=>{
  if(action==='pet'){const el=$('.scene-pet');el.classList.remove('petted');const act=petAct(state.partner);if(lastPetReaction!==state.partner){lastPetReaction=state.partner;lastPetReactionIndex=0;}el.dataset.affection=({perk:['nuzzle','wiggle'],flutter:['flutter','nuzzle'],pounce:['bounce','wiggle']})[act][lastPetReactionIndex++%2];void el.offsetWidth;el.classList.add('petted');clearTimeout(reactionTimer);reactionTimer=setTimeout(()=>el.classList.remove('petted'),1400);notify(fieldnotes[state.partner][state.pets.find(p=>p.id===state.partner)?.stage==='adult'?3:2]);}
  if(action==='confirm'&&state.phase.endsWith('ready')){
   const id=state.active.id, hatch=state.phase==='hatch_ready';state=confirmReady(state);save();render();
+  if(saveBlocked){$('#garden-notice')?.focus();return;}
   if(hatch){
    openModal(`<span class="eyebrow">HELLO, LITTLE ONE</span><h2 id="modal-title">만나서 반가워요, ${esc(name(id))}!</h2><div class="celebration ${content[id].color}">${sprite(id,'baby')}<span>✧</span><span>✧</span><span>✧</span></div><p>${content[id].description}</p><p class="modal-note">아기 모습이 도감에 기록됐어요.</p><button class="primary full" data-action="start-after-hatch">${mode==='demo'?'30초 같이 작업하기':'같이 작업하기'}</button><button class="text-button full" data-action="close">나중에 키우기</button>`,'celebration');
   }else revealEvolution(id);

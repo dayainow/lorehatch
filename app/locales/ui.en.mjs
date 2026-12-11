@@ -224,6 +224,22 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 튤립 화단|Tulip bed
 작은 물뿌리개|Little watering can
 정원 소품|Garden decorations
+버섯 그루터기|Mushroom stump
+작은 새집|Little birdhouse
+꼬마 게|Little crab
+모래성|Sandcastle
+나무 썰매|Wooden sled
+벙어리장갑|Mittens
+꽃잎 바람개비|Petal pinwheel
+소풍 바구니|Picnic basket
+오늘의 돌봄|Today's care
+오늘도 다정한 시간을 보냈어요.|A sweet little day together.
+간식 하나, 놀이 한 번. 천천히 친해져요.|A snack and a moment of play. Get to know each other at your own pace.
+간식 주기|Give a snack
+같이 놀기|Play together
+오늘 했어요|Done today
+간식을 오물오물 먹고 눈을 반짝여요.|They munch on the snack, eyes sparkling.
+신나서 폴짝! 한 번 더 놀고 싶은가 봐요.|A happy hop! Looks like they'd play again.
 들꽃|Wildflowers
 버섯|Mushrooms
 조약돌|Pebbles

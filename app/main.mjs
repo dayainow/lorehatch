@@ -6,7 +6,7 @@ import { desktop, storage, downloadFile, SITE } from './platform.mjs';
 import { installed, installationAvailable, installApp, registerApp, applyUpdate } from './install.mjs';
 import { content, profiles, sourceLinks, starters, elements, affinity } from './content.mjs';
 import { shareableURL, shareText } from './share.mjs';
-import { beginFinal, initialState, habitatNames, habitatOf, openHabitat, MODES, selectEgg, confirmReady, earn, earnInterval, setPartner, recordCare, renamePet, parseSave, targetSeconds, dayKey, gardenProps, chooseGardenTheme, toggleGardenProp, hiddenGardenProps } from './domain.mjs';
+import { beginFinal, initialState, habitatNames, habitatOf, openHabitat, MODES, selectEgg, confirmReady, earn, earnInterval, setPartner, recordCare, renamePet, parseSave, targetSeconds, dayKey, gardenProps, chooseGardenTheme, toggleGardenProp, hiddenGardenProps, dailyCare, recordDailyCare } from './domain.mjs';
 import { load, persist, keyFor } from './storage.mjs';
 const REPOSITORY = 'https://github.com/dayainow/lorehatch';
 let storedLanguage;try{storedLanguage=desktop?.locale??localStorage.getItem('moamon.language');}catch{}
@@ -78,7 +78,7 @@ function header() {
 }
 function icon(type){return type==='settings'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 3-1 3-3 1-2 4 2 2 1 4 3 1 2 3 4-2 3-1 1-4 2-3-2-3-3-1-1-3Z"/><circle cx="12" cy="12" r="3"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';}
 const themeNames={forest:'숲 정원',sea:'조개해변 정원',winter:'눈꽃 정원',meadow:'꽃바람 정원'};
-const propNames={shell:'조개껍데기',lighthouse:'꼬마 등대',snowfriend:'눈사람 친구',lantern:'눈빛 랜턴',tulips:'튤립 화단',wateringcan:'작은 물뿌리개'};
+const propNames={shell:'조개껍데기',lighthouse:'꼬마 등대',snowfriend:'눈사람 친구',lantern:'눈빛 랜턴',tulips:'튤립 화단',wateringcan:'작은 물뿌리개',stump:'버섯 그루터기',birdhouse:'작은 새집',crab:'꼬마 게',sandcastle:'모래성',sled:'나무 썰매',mittens:'벙어리장갑',pinwheel:'꽃잎 바람개비',picnic:'소풍 바구니'};
 const petAct=id=>id==='G02'?'perk':id==='G01'?'flutter':id==='D01'?'pounce':({'풀':'perk','물':'flutter','불':'pounce'})[elements[id]]??'perk';
 function decorateGarden(){
  const theme=state.settings.garden?.theme??'forest';
@@ -89,6 +89,26 @@ function decorateGarden(){
   ${state.partner?'<button class="secondary garden-decor-done" data-action="finish-decorating">꾸미기 완료 ↑</button>':''}
  </div></details>`;
 }
+const gardenCareActions={
+ feed:{label:'간식 주기',symbol:'✿',response:'간식을 오물오물 먹고 눈을 반짝여요.'},
+ play:{label:'같이 놀기',symbol:'✦',response:'신나서 폴짝! 한 번 더 놀고 싶은가 봐요.'}
+};
+function gardenCare(){
+ const pet=state.pets.find(p=>p.id===state.partner);if(!pet)return '';
+ const done=dailyCare(pet);
+ const caption=done.length===2?'오늘도 다정한 시간을 보냈어요.':'간식 하나, 놀이 한 번. 천천히 친해져요.';
+ return `<section class="garden-care" aria-labelledby="garden-care-title"><div class="garden-care-peek" aria-hidden="true">${sprite(pet.id,pet.finalForm?'final':pet.stage)}</div><div class="garden-care-copy"><span class="eyebrow">LITTLE DAILY RITUALS</span><h2 id="garden-care-title">오늘의 돌봄</h2><p id="garden-care-response" role="status">${caption}</p></div><div class="garden-care-actions">${Object.entries(gardenCareActions).map(([id,item])=>`<button class="secondary" data-ritual="${id}" ${canWrite()?'':'disabled'}><span aria-hidden="true">${item.symbol}</span> ${item.label}${done.includes(id)?'<small>오늘 했어요</small>':''}</button>`).join('')}</div></section>`;
+}
+function reactInGarden(kind){
+ const el=$('.scene-pet');if(!el||!state.partner)return;
+ el.classList.remove('petted');
+ const act=petAct(state.partner);
+ if(lastPetReaction!==state.partner){lastPetReaction=state.partner;lastPetReactionIndex=0;}
+ el.dataset.affection=kind==='feed'?'nuzzle':kind==='play'?({perk:'bounce',pounce:'wiggle',flutter:'flutter'})[act]:({perk:['nuzzle','wiggle'],flutter:['flutter','nuzzle'],pounce:['bounce','wiggle']})[act][lastPetReactionIndex++%2];
+ void el.offsetWidth;
+ el.classList.add('petted');
+ clearTimeout(reactionTimer);reactionTimer=setTimeout(()=>el.classList.remove('petted'),1400);
+}
 function scene() {
  const partner=state.pets.find(p=>p.id===state.partner);
  const egg=['incubating','hatch_ready'].includes(state.phase);
@@ -96,7 +116,8 @@ function scene() {
  const theme=state.settings.garden?.theme??'forest';
  const hidden=hiddenGardenProps(state);
  return `<section class="scene" data-region="${partner?habitatOf(partner.id):0}" data-theme="${theme}" aria-label="${themeNames[theme]}"><div class="scene-top"><span class="scene-label"><i></i> ${theme==='forest'?habitatNames[partner?habitatOf(partner.id):0]:themeNames[theme]}</span><span class="scene-counter">${state.pets.filter(p=>p.stage==='adult').length} / ${Object.keys(content).length} 진화</span></div><div class="sunbeam"></div><div class="scene-island" aria-hidden="true"></div><div class="firefly f1"></div><div class="firefly f2"></div><div class="firefly f3"></div>
- ${theme==='forest'?`<div class="garden-decor ${state.settings.decoration}" aria-hidden="true">${state.settings.decoration==='flowers'?'<i>✿</i><i>✿</i><i>✿</i>':state.settings.decoration==='mushrooms'?'<i>♠</i><i>♠</i><i>♠</i>':'<i>◆</i><i>◆</i><i>◆</i>'}</div>`:`<div class="scene-props" aria-hidden="true">${gardenProps[theme].map((id,i)=>hidden.includes(id)?'':`<img class="scene-prop slot-${i}" src="./assets/garden-themes/${id}.svg" alt="" width="64" height="64">`).join('')}</div>`}
+ ${theme==='forest'?`<div class="garden-decor ${state.settings.decoration}" aria-hidden="true">${state.settings.decoration==='flowers'?'<i>✿</i><i>✿</i><i>✿</i>':state.settings.decoration==='mushrooms'?'<i>♠</i><i>♠</i><i>♠</i>':'<i>◆</i><i>◆</i><i>◆</i>'}</div>`:''}
+ ${partner?`<div class="scene-props" aria-hidden="true">${gardenProps[theme].map((id,i)=>hidden.includes(id)?'':`<img class="scene-prop slot-${i}" src="./assets/garden-themes/${id}.svg" alt="" width="64" height="64">`).join('')}</div>`:''}
  ${partner?`<button data-mood="${running?'focus':'idle'}" data-act="${petAct(partner.id)}" class="scene-pet ${egg?'with-egg':''}" data-action="pet" aria-label="${esc(name(partner.id))} 쓰다듬기">${sprite(partner.id,partner.finalForm?'final':partner.stage)}<span class="pet-heart" aria-hidden="true">♥</span><span class="pet-tag">${esc(name(partner.id))}<small>파트너</small></span></button>`:''}
  ${firstHatch?`<button class="scene-egg ready first-hatch-target" data-action="confirm" ${canWrite()?'':'disabled'}>${shell(state.active.id)}<span class="pet-tag">알을 톡 눌러 부화시키기</span></button>`:egg?`<div class="scene-egg ${partner?'secondary':''} ${state.phase==='hatch_ready'?'ready':''}">${sprite('egg')}<span class="pet-tag">${state.phase==='hatch_ready'?'만날 준비가 됐어요':'알을 품고 있어요'}</span></div>`:''}
  ${!partner&&!egg?`<div class="empty-nest">${sprite('egg')}<p>작은 만남이 기다리고 있어요</p></div>`:''}
@@ -152,7 +173,7 @@ function gardenPage(){
    <button class="cover-demo" data-action="${mode==='demo'?'normal':'demo'}">${mode==='demo'?'일반 정원 열기':'30초 성장 체험'} ↗</button><p class="trial-note">체험 정원은 일반 정원과 따로 저장돼요.</p></div>
    ${firstEggChoices()}
  </main>`;
- return `${firstVisit ? opening : `<main id="main-content" tabindex="-1" class="workspace">${scene()}${focusPanel()}</main>${decorateGarden()}${nextCare()}${visitorSection()}`}<section class="below-garden"><div><span class="eyebrow">A LITTLE EVERY DAY</span><p>작은 알 하나에서,<br><strong>나만의 정원으로.</strong></p></div><ol class="journey"><li class="${state.tutorialClaimed?'done':''}"><span>01</span>알 고르기</li><li class="${state.pets.length?'done':''}"><span>02</span>함께 자라기</li><li class="${state.pets.some(p=>p.stage==='adult')?'done':''}"><span>03</span>진화시키기</li></ol><span class="local-label">◌ ${desktop?"이 Mac에 저장됩니다":"이 브라우저에 저장됩니다"}</span></section>`;}
+ return `${firstVisit ? opening : `<main id="main-content" tabindex="-1" class="workspace">${scene()}${focusPanel()}</main>${gardenCare()}${decorateGarden()}${nextCare()}${visitorSection()}`}<section class="below-garden"><div><span class="eyebrow">A LITTLE EVERY DAY</span><p>작은 알 하나에서,<br><strong>나만의 정원으로.</strong></p></div><ol class="journey"><li class="${state.tutorialClaimed?'done':''}"><span>01</span>알 고르기</li><li class="${state.pets.length?'done':''}"><span>02</span>함께 자라기</li><li class="${state.pets.some(p=>p.stage==='adult')?'done':''}"><span>03</span>진화시키기</li></ol><span class="local-label">◌ ${desktop?"이 Mac에 저장됩니다":"이 브라우저에 저장됩니다"}</span></section>`;}
 let guideHabitat=0;
 let guideElement='전체';
 let guideMissing=false;
@@ -395,6 +416,19 @@ document.addEventListener('click',event=>{
   if(first){window.scrollTo(0,0);$('.first-hatch-target')?.focus();}
   notify('알을 골랐어요. 첫 인사를 나눠보세요.');return;
  }
+ if(Object.hasOwn(gardenCareActions,b.dataset.ritual)){
+  if(!canWrite()||!state.partner)return;
+  const action=b.dataset.ritual,next=recordDailyCare(state,state.partner,action);
+  if(next!==state)commit(next);
+  if(saveBlocked){$('#garden-notice')?.focus();return;}
+  $(`button[data-ritual="${action}"]`)?.focus({preventScroll:true});
+  reactInGarden(action);
+  const peek=$('.garden-care-peek');
+  if(peek){delete peek.dataset.reaction;void peek.offsetWidth;peek.dataset.reaction=action;}
+  const response=$('#garden-care-response');
+  if(response)response.textContent=t(gardenCareActions[action].response);
+  return;
+ }
  if(b.dataset.care){
   if(!canWrite())return;
   performCare(b.dataset.care);return;
@@ -438,7 +472,7 @@ document.addEventListener('click',event=>{
   return;
  }
  if(action==='compact'){document.body.classList.toggle('compact');render();}
- if(action==='pet'){const el=$('.scene-pet');el.classList.remove('petted');const act=petAct(state.partner);if(lastPetReaction!==state.partner){lastPetReaction=state.partner;lastPetReactionIndex=0;}el.dataset.affection=({perk:['nuzzle','wiggle'],flutter:['flutter','nuzzle'],pounce:['bounce','wiggle']})[act][lastPetReactionIndex++%2];void el.offsetWidth;el.classList.add('petted');clearTimeout(reactionTimer);reactionTimer=setTimeout(()=>el.classList.remove('petted'),1400);notify(fieldnotes[state.partner][state.pets.find(p=>p.id===state.partner)?.stage==='adult'?3:2]);}
+ if(action==='pet'){reactInGarden();notify(fieldnotes[state.partner][state.pets.find(p=>p.id===state.partner)?.stage==='adult'?3:2]);}
  if(action==='confirm'&&state.phase.endsWith('ready')){
   const id=state.active.id, hatch=state.phase==='hatch_ready';state=confirmReady(state);save();render();
   if(saveBlocked){$('#garden-notice')?.focus();return;}

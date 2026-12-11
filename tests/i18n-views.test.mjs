@@ -72,6 +72,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
    assert.ok(!hatchView.includes(catalog.content[id].name));
    check(hatchView);
    assert.doesNotMatch(hatchView,/data-action="decorate"/);
+   assert.doesNotMatch(hatchView,/data-ritual=|birdhouse\.svg/);
    assert.match(hatchView,/<button class="scene-egg ready first-hatch-target" data-action="confirm"[^>]*>/);
    run('lockOwned=false');
    assert.match(run('scene()'),/data-action="confirm" disabled>/);
@@ -226,6 +227,23 @@ test('every rendered catalog and dialog has English copy, including composed lab
  let editorFocused=false,editorScrolled=false;
  get('#garden-customizer summary').focus=()=>{editorFocused=true;};
  get('#garden-customizer').scrollIntoView=options=>{editorScrolled=options.behavior==='instant';};
+ const petBeforeRitual=run('state.partner');
+ let restoredCareFocus=0;
+ get('button[data-ritual="feed"]').focus=()=>restoredCareFocus++;
+ check(run('gardenCare()'));
+ gardenClick({ritual:'feed'});
+ assert.equal(get('.scene-pet').dataset.affection,'nuzzle');
+ assert.match(get('#garden-care-response').textContent,/munch/);
+ assert.equal(restoredCareFocus,1);
+ assert.match(run('gardenCare()'),/오늘 했어요/);
+ gardenClick({ritual:'play'});
+ assert.equal(get('.garden-care-peek').dataset.reaction,'play');
+ assert.match(get('#garden-care-response').textContent,/happy hop/);
+ assert.equal(run('running'),true);
+ assert.equal(run('state.active.progress'),1);
+ assert.equal(run('state.partner'),petBeforeRitual);
+ assert.equal(run('dailyCare(state.pets[0]).length'),2);
+ check(run('gardenCare()'));
  const gardenScene=run('scene()');
  assert.match(gardenScene,/data-action="decorate" aria-controls="garden-customizer"/);
  check(gardenScene);
@@ -268,6 +286,10 @@ test('every rendered catalog and dialog has English copy, including composed lab
  gardenClick({action:'decorate'});
  gardenClick({theme:'forest'});
  assert.match(run('scene()'),/data-theme="forest"/);
+ assert.ok(run('scene()').includes('birdhouse.svg'));
+ gardenClick({prop:'birdhouse'});
+ assert.ok(!run('scene()').includes('birdhouse.svg'));
+
  for(const [id,act,touch] of [['G02','perk','nuzzle'],['G01','flutter','flutter'],['D01','pounce','bounce']]){
   context.testPet=domain.confirmReady(domain.selectEgg(domain.initialState(),id));
   run('state=testPet');

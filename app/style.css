@@ -247,6 +247,25 @@ dialog[data-kind=detail],dialog[data-kind=evolution]{max-width:640px}
 .scene-props{position:absolute;inset:0;pointer-events:none;z-index:2}
 .scene-prop{position:absolute;top:65%;width:clamp(44px,10%,76px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 4px 1px #253c3b38)}
 .scene-prop.slot-0{left:15%;top:71%}.scene-prop.slot-1{right:15%}
+.scene-prop.slot-2,.scene-prop.slot-3{width:clamp(32px,8%,60px)}
+.scene-prop.slot-2{left:6%;top:53%}.scene-prop.slot-3{right:6%;top:51%}
+.garden-care{max-width:1360px;margin:16px 40px 0;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#fbf3e6;border:1px solid #dacbb7;border-radius:15px;color:#294a3b}
+.garden-care-peek{display:grid;place-items:center;width:60px;height:60px;flex:none;border-radius:50%;background:#e8edd4}
+.garden-care-peek .sprite{width:56px;height:56px}
+.garden-care-copy{flex:1 1 145px;min-width:0}
+.garden-care-peek[data-reaction=feed]{animation:garden-snack .65s ease-out}
+.garden-care-peek[data-reaction=play]{animation:garden-play .65s ease-out}
+@keyframes garden-snack{35%,70%{transform:scale(1.09,.92)}}
+@keyframes garden-play{40%{transform:translateY(-7px) rotate(-7deg)}70%{transform:translateY(-3px) rotate(4deg)}}
+.reduce-motion .garden-care-peek{animation:none}
+@media(prefers-reduced-motion:reduce){.garden-care-peek{animation:none}}
+.garden-care h2{font-size:18px;letter-spacing:-.4px;margin:3px 0 0}.garden-care p{font-size:13px;margin:2px 0 0}
+.garden-care-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:0 1 240px}
+.garden-care-actions button{min-height:44px;padding:8px;font-size:13px;background:#f3e7d5;color:#2e4940}
+.garden-care-actions button small{display:block;font-size:11px;color:#4b654d}
+.garden-care-actions button span{color:#925341}
+@media(min-width:1440px){.garden-care{margin-inline:auto}}
+@media(max-width:760px){.garden-care{margin:12px 16px 0;padding:12px 14px;gap:8px}.garden-care-actions{flex-basis:100%}}
 /* Keep the editor reachable from the scene without competing with the first egg. */
 .scene-decorate{position:absolute;z-index:4;top:56px;right:24px;min-height:44px;padding:7px 11px;border:1px solid #dce5ba8c;border-radius:14px;background:#18372ce8;color:#fff7dd;font-size:12px;font-weight:700}
 .scene-decorate span{display:inline-block;margin-inline-end:3px;color:#e0edaf}

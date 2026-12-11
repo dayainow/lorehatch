@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {IDS,initialState,selectEgg,confirmReady,earn,parseSave,setPartner,renamePet,MODES,chooseGardenTheme,toggleGardenProp,hiddenGardenProps} from '../app/domain.mjs';
+import {IDS,initialState,selectEgg,confirmReady,earn,parseSave,setPartner,renamePet,MODES,chooseGardenTheme,toggleGardenProp,hiddenGardenProps,dailyCare,recordDailyCare,gardenProps} from '../app/domain.mjs';
 import {load,persist,keyFor} from '../app/storage.mjs';
 const date='2026-10-29';
 const start=()=>confirmReady(selectEgg(initialState('demo',date),'D01'));
@@ -167,4 +167,34 @@ test('previous draft décor and invalid cosmetic fields are safely normalized',(
  const mixed=parse({theme:'forest',hiddenByTheme:{sea:['shell','mushrooms'],winter:5,meadow:['wateringcan','wateringcan'],unknown:['shell']}});
  assert.deepEqual(mixed.settings.garden,{theme:'forest',hiddenByTheme:{sea:['shell'],meadow:['wateringcan']}});
  for(const theme of ['__proto__',{toString:42},null])assert.deepEqual(parse({theme,hidden:['lighthouse']}),original);
+});
+
+test('new props are independent in four themes, including the default forest',()=>{
+ const rooms=[['forest','birdhouse'],['sea','sandcastle'],['winter','sled'],['meadow','pinwheel']];
+ let s=start();assert.equal(gardenProps.forest.length,2);
+ for(const [theme,prop] of rooms){
+  s=toggleGardenProp(chooseGardenTheme(s,theme),prop);
+  assert.deepEqual(hiddenGardenProps(s),[prop]);
+ }
+ s=parseSave(JSON.stringify(s),'demo');
+ for(const [theme,prop] of rooms)assert.deepEqual(hiddenGardenProps(chooseGardenTheme(s,theme)),[prop]);
+});
+test('snack and play are optional daily pet marks, not growth or penalties',()=>{
+ const base=advance(start(),5), id=base.partner;
+ assert.strictEqual(recordDailyCare(base,'unowned','feed',date),base);
+ assert.strictEqual(recordDailyCare(base,id,'sleep',date),base);
+ assert.strictEqual(recordDailyCare(base,id,'feed','2026-02-31'),base);
+ const fed=recordDailyCare(base,id,'feed',date);
+ assert.strictEqual(recordDailyCare(fed,id,'feed',date),fed);
+ const played=recordDailyCare(fed,id,'play',date);
+ const reopened=parseSave(JSON.stringify(played),'demo');
+ assert.deepEqual(dailyCare(reopened.pets[0],date),['feed','play']);
+ assert.deepEqual(dailyCare(reopened.pets[0],'2026-10-30'),[]);
+ assert.equal(reopened.active.progress,base.active.progress);
+ assert.deepEqual(reopened.pets[0].care,base.pets[0].care);
+ assert.equal(reopened.total,base.total);
+ const invalid={...played,pets:[{...played.pets[0],dailyCare:{day:'2026-02-31',done:['feed']}}]};
+ assert.deepEqual(parseSave(JSON.stringify(invalid),'demo'),base);
+ const next=recordDailyCare(reopened,id,'play','2026-10-30');
+ assert.deepEqual(dailyCare(next.pets[0],'2026-10-30'),['play']);
 });

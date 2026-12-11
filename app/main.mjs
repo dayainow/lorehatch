@@ -91,13 +91,13 @@ function decorateGarden(){
 function scene() {
  const partner=state.pets.find(p=>p.id===state.partner);
  const egg=['incubating','hatch_ready'].includes(state.phase);
- const firstHatch=egg&&!state.pets.length;
+ const firstHatch=state.phase==='hatch_ready'&&!state.pets.length;
  const theme=state.settings.garden?.theme??'forest';
  const hidden=hiddenGardenProps(state);
  return `<section class="scene" data-region="${partner?habitatOf(partner.id):0}" data-theme="${theme}" aria-label="${themeNames[theme]}"><div class="scene-top"><span class="scene-label"><i></i> ${theme==='forest'?habitatNames[partner?habitatOf(partner.id):0]:themeNames[theme]}</span><span class="scene-counter">${state.pets.filter(p=>p.stage==='adult').length} / ${Object.keys(content).length} 진화</span></div><div class="sunbeam"></div><div class="scene-island" aria-hidden="true"></div><div class="firefly f1"></div><div class="firefly f2"></div><div class="firefly f3"></div>
  ${theme==='forest'?`<div class="garden-decor ${state.settings.decoration}" aria-hidden="true">${state.settings.decoration==='flowers'?'<i>✿</i><i>✿</i><i>✿</i>':state.settings.decoration==='mushrooms'?'<i>♠</i><i>♠</i><i>♠</i>':'<i>◆</i><i>◆</i><i>◆</i>'}</div>`:`<div class="scene-props" aria-hidden="true">${gardenProps[theme].map((id,i)=>hidden.includes(id)?'':`<img class="scene-prop slot-${i}" src="./assets/garden-themes/${id}.svg" alt="" width="64" height="64">`).join('')}</div>`}
  ${partner?`<button data-mood="${running?'focus':'idle'}" data-act="${petAct(partner.id)}" class="scene-pet ${egg?'with-egg':''}" data-action="pet" aria-label="${esc(name(partner.id))} 쓰다듬기">${sprite(partner.id,partner.finalForm?'final':partner.stage)}<span class="pet-heart" aria-hidden="true">♥</span><span class="pet-tag">${esc(name(partner.id))}<small>파트너</small></span></button>`:''}
- ${egg?`<div class="scene-egg ${partner?'secondary':''} ${state.phase==='hatch_ready'?'ready':''}">${firstHatch?shell(state.active.id):sprite('egg')}<span class="pet-tag">${state.phase==='hatch_ready'?'만날 준비가 됐어요':'알을 품고 있어요'}</span></div>`:''}
+ ${firstHatch?`<button class="scene-egg ready first-hatch-target" data-action="confirm" ${canWrite()?'':'disabled'}>${shell(state.active.id)}<span class="pet-tag">알을 톡 눌러 부화시키기</span></button>`:egg?`<div class="scene-egg ${partner?'secondary':''} ${state.phase==='hatch_ready'?'ready':''}">${sprite('egg')}<span class="pet-tag">${state.phase==='hatch_ready'?'만날 준비가 됐어요':'알을 품고 있어요'}</span></div>`:''}
  ${!partner&&!egg?`<div class="empty-nest">${sprite('egg')}<p>작은 만남이 기다리고 있어요</p></div>`:''}
  <div class="scene-bottom"><span>${running?'같이 작업하는 중':partner?'오늘도 함께, 천천히.':'당신의 첫 번째 작은 동료'}</span><button data-action="compact" class="scene-small">${document.body.classList.contains('compact')?'크게 보기':'작게 보기'} ↗</button></div></section>`;
 }
@@ -376,7 +376,7 @@ document.addEventListener('click',event=>{
   const next=selectEgg(state,b.dataset.egg);if(next===state)return;
   const first=!state.tutorialClaimed;
   closeModal();if(first)page='garden';commit(next);
-  if(first&&!saveBlocked){window.scrollTo(0,0);$('.focus-panel [data-action="confirm"]')?.focus({preventScroll:true});}
+  if(first&&!saveBlocked){window.scrollTo(0,0);$('.first-hatch-target')?.focus();}
   notify('알을 골랐어요. 첫 인사를 나눠보세요.');return;
  }
  if(b.dataset.care){

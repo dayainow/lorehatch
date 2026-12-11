@@ -39,6 +39,8 @@ test('every rendered catalog and dialog has English copy, including composed lab
  context.storage.getItem=key=>savedEggs.get(key)??null;
  context.storage.setItem=(key,value)=>savedEggs.set(key,value);
  context.window.scrollTo=()=>{};
+ let focusedFirstEgg=false;
+ get('.first-hatch-target').focus=()=>{focusedFirstEgg=true;};
  const clickEgg=(dataset)=>events.get('click')({target:{closest:()=>({dataset,hasAttribute:()=>false})}});
  const shells=['sprout','cloud','glimmer'];
  for(const gardenMode of ['normal','demo']){
@@ -57,13 +59,21 @@ test('every rendered catalog and dialog has English copy, including composed lab
    const picker=get('#modal').innerHTML;
    check(picker);
    assert.doesNotMatch(picker,/-baby-0\.svg/);
+   focusedFirstEgg=false;
    clickEgg({egg:id});
+   assert.equal(focusedFirstEgg,true);
    assert.equal(run('state.phase'),'hatch_ready');
    assert.equal(run('state.pets.length'),0);
    const hatchView=run('gardenPage()');
    assert.ok(hatchView.includes('/eggs/'+shells[i]+'.svg'));
    assert.ok(!hatchView.includes(catalog.content[id].name));
    check(hatchView);
+   assert.match(hatchView,/<button class="scene-egg ready first-hatch-target" data-action="confirm"[^>]*>/);
+   run('lockOwned=false');
+   assert.match(run('scene()'),/data-action="confirm" disabled>/);
+   clickEgg({action:'confirm'});
+   assert.equal(run('state.pets.length'),0);
+   run('lockOwned=true');
    context.reopened=storageModule.load(context.storage,gardenMode).state;
    assert.equal(context.reopened.active.id,id);
    run('state=reopened');
@@ -76,6 +86,8 @@ test('every rendered catalog and dialog has English copy, including composed lab
    clickEgg({action:'confirm'});
    assert.equal(run('state.pets[0].id'),id);
    assert.ok(get('#modal').innerHTML.includes(id+'-baby-0.svg'));
+   clickEgg({action:'confirm'});
+   assert.equal(run('state.pets.length'),1);
    assert.equal(storageModule.load(context.storage,gardenMode).state.pets[0].id,id);
   }
   if(gardenMode==='normal')assert.equal(storageModule.load(context.storage,'demo').state.pets.length,0);

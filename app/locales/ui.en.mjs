@@ -40,6 +40,7 @@ export const ui = Object.fromEntries(`
 성장까지|Grows in
 확인해 주세요|Ready to reveal
 알 부화시키기|Hatch your egg
+알을 톡 눌러 부화시키기|Tap the egg to hatch
 성장한 모습 보기|Reveal grown form
 완성한 도감 보기|See your complete collection
 다음 알 고르기|Choose the next egg

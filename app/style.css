@@ -68,6 +68,14 @@ dialog{padding:32px;width:min(740px,calc(100% - 32px));border-radius:10px;scroll
 .starter-egg:disabled{opacity:.7;cursor:not-allowed}
 dialog .starter-eggs{margin:24px auto 8px}
 .scene-egg>.first-shell{width:142px}
+.first-hatch-target{min-width:44px;min-height:44px;padding:4px 8px 2px;border-radius:16px}
+.first-hatch-target .pet-tag{display:block;width:max-content;max-width:calc(100vw - 100px);margin:1px auto 0;padding:7px 10px;border-radius:14px;background:#17372c;color:#fff8e1;line-height:1.25}
+.first-hatch-target:focus-visible{outline:3px solid #ffe8a1;outline-offset:3px}
+.first-hatch-target:not(:disabled)>.first-shell{transform-origin:50% 82%;animation:first-shell-wobble .72s ease-out both}
+@keyframes first-shell-wobble{0%,100%{transform:rotate(0)}28%{transform:rotate(-6deg)}56%{transform:rotate(5deg)}79%{transform:rotate(-2deg)}}
+.reduce-motion .first-hatch-target>.first-shell{animation:none!important}
+@media(forced-colors:active){.first-hatch-target:focus-visible{outline-color:Highlight}.first-hatch-target .pet-tag{border:1px solid ButtonText}}
+
 .portrait>.first-shell{width:48px}
 @media(max-width:760px){.starter-eggs{gap:6px}.starter-egg strong{font-size:12px}.starter-egg .first-shell{width:72px}.scene-egg>.first-shell{width:110px}}
 @media(forced-colors:active){.starter-egg{border-color:ButtonText}.starter-egg:focus-visible{outline-color:Highlight}}

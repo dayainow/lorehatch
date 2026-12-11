@@ -32,6 +32,22 @@ function sprite(id,stage='baby',extra='') {
  const base=id==='egg'?'egg':`${id}-${stage}`;
  return `<span class="sprite ${extra}" aria-hidden="true"><img src="./assets/sprites/${base}-0.svg" alt=""><img src="./assets/sprites/${base}-1.svg" alt=""></span>`;
 }
+// The shell is a clue, not a preview of the companion inside.
+const firstEggs={
+ G02:{name:'새싹 알',look:'sprout'},
+ G01:{name:'구름 알',look:'cloud'},
+ D01:{name:'반짝 알',look:'glimmer'}
+};
+function shell(id){
+ const egg=firstEggs[id];
+ return egg?`<span class="first-shell" aria-hidden="true"><img src="./assets/eggs/${egg.look}.svg" alt="" width="96" height="96"></span>`:sprite('egg');
+}
+function firstEggChoices(){
+ return `<div class="starter-eggs" role="group" aria-label="첫 알 고르기">${starters.map(id=>{
+  const egg=firstEggs[id];
+  return `<button class="starter-egg ${egg.look}" data-egg="${id}" ${canWrite()?'':'disabled'}>${shell(id)}<strong>${egg.name}</strong></button>`;
+ }).join('')}</div>`;
+}
 const translateMessage=message=>t(message);
 function notify(message) { const t=$('#toast'); if(!t)return; t.textContent=translateMessage(message);t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),4000); }
 function save() {
@@ -63,19 +79,21 @@ function icon(type){return type==='settings'?'<svg viewBox="0 0 24 24" fill="non
 function scene() {
  const partner=state.pets.find(p=>p.id===state.partner);
  const egg=['incubating','hatch_ready'].includes(state.phase);
+ const firstHatch=egg&&!state.pets.length;
  return `<section class="scene" data-region="${partner?habitatOf(partner.id):0}" aria-label="숲속 정원"><div class="scene-top"><span class="scene-label"><i></i> ${habitatNames[partner?habitatOf(partner.id):0]}</span><span class="scene-counter">${state.pets.filter(p=>p.stage==='adult').length} / ${Object.keys(content).length} 진화</span></div><div class="sunbeam"></div><div class="scene-island" aria-hidden="true"></div><div class="firefly f1"></div><div class="firefly f2"></div><div class="firefly f3"></div>
  <div class="garden-decor ${state.settings.decoration}" aria-hidden="true">${state.settings.decoration==='flowers'?'<i>✿</i><i>✿</i><i>✿</i>':state.settings.decoration==='mushrooms'?'<i>♠</i><i>♠</i><i>♠</i>':'<i>◆</i><i>◆</i><i>◆</i>'}</div>
  ${partner?`<button data-mood="${running?'focus':'idle'}" class="scene-pet ${egg?'with-egg':''}" data-action="pet" aria-label="${esc(name(partner.id))} 쓰다듬기">${sprite(partner.id,partner.finalForm?'final':partner.stage)}<span class="pet-heart" aria-hidden="true">♥</span><span class="pet-tag">${esc(name(partner.id))}<small>파트너</small></span></button>`:''}
- ${egg?`<div class="scene-egg ${partner?'secondary':''} ${state.phase==='hatch_ready'?'ready':''}">${sprite('egg')}<span class="pet-tag">${state.phase==='hatch_ready'?'만날 준비가 됐어요':'알을 품고 있어요'}</span></div>`:''}
+ ${egg?`<div class="scene-egg ${partner?'secondary':''} ${state.phase==='hatch_ready'?'ready':''}">${firstHatch?shell(state.active.id):sprite('egg')}<span class="pet-tag">${state.phase==='hatch_ready'?'만날 준비가 됐어요':'알을 품고 있어요'}</span></div>`:''}
  ${!partner&&!egg?`<div class="empty-nest">${sprite('egg')}<p>작은 만남이 기다리고 있어요</p></div>`:''}
  <div class="scene-bottom"><span>${running?'같이 작업하는 중':partner?'오늘도 함께, 천천히.':'당신의 첫 번째 작은 동료'}</span><button data-action="compact" class="scene-small">${document.body.classList.contains('compact')?'크게 보기':'작게 보기'} ↗</button></div></section>`;
 }
 function stageText() {return ({idle:'새로운 만남',incubating:'알을 품는 중',hatch_ready:'첫 인사를 나눠요',raising:'조금씩 자라고 있어요',growth_ready:'진화할 준비가 됐어요',complete:'우리 정원이 완성됐어요'})[state.phase];}
 function focusPanel() {
  const active=state.active, ready=state.phase.endsWith('ready'), growing=state.phase==='raising', incubation=state.phase==='incubating';
+ const firstHatch=state.phase==='hatch_ready'&&!state.pets.length;
  const progress=active?Math.min(100,active.progress/targetSeconds(state)*100):0;
- return `<aside class="focus-panel"><div class="eyebrow">MY LITTLE COMPANION</div><h1>${stageText()}</h1><p class="panel-description">${state.phase==='idle'?'작업하는 시간에 작은 친구를 키워보세요.':state.phase==='complete'?'모든 친구가 자랐어요. 좋아하는 파트너와 계속 함께할 수 있어요.':!running&&!ready?'아래에서 같이 작업하기를 누르면 시간이 쌓여요.':ready?`${esc(name(active.id))}${state.phase==='hatch_ready'?'의 부화를 확인해 주세요.':'의 진화 모습을 만나보세요.'}`:`${incubation?esc(name(active.id))+'의 알을 품고 있어요.':esc(name(active.id))+'의 성장 시간이 쌓이고 있어요.'}`}</p>
- ${active?`<div class="active-pet"><span class="portrait ${content[active.id].color}">${sprite(incubation||state.phase==='hatch_ready'?'egg':active.id)}</span><div><span class="caption">${incubation||state.phase==='hatch_ready'?'품고 있는 알':'키우는 펫'}</span><strong>${esc(name(active.id))}</strong><span class="species-label">${content[active.id].kind}</span></div></div><div class="progress-heading"><span>${ready?'준비 완료':incubation?'부화까지':'진화까지'}</span><strong id="remaining">${ready?'확인해 주세요':duration(targetSeconds(state)-active.progress)}</strong></div><progress value="${progress}" max="100" aria-label="${incubation||state.phase==='hatch_ready'?'부화':'진화'} 진행">${Math.round(progress)}%</progress>`:''}
+ return `<aside class="focus-panel"><div class="eyebrow">MY LITTLE COMPANION</div><h1>${stageText()}</h1><p class="panel-description">${state.phase==='idle'?'작업하는 시간에 작은 친구를 키워보세요.':state.phase==='complete'?'모든 친구가 자랐어요. 좋아하는 파트너와 계속 함께할 수 있어요.':!running&&!ready?'아래에서 같이 작업하기를 누르면 시간이 쌓여요.':firstHatch?'알이 살짝 흔들려요. 톡 하고 열어볼까요?':ready?`${esc(name(active.id))}${state.phase==='hatch_ready'?'의 부화를 확인해 주세요.':'의 진화 모습을 만나보세요.'}`:`${incubation?esc(name(active.id))+'의 알을 품고 있어요.':esc(name(active.id))+'의 성장 시간이 쌓이고 있어요.'}`}</p>
+ ${active?`<div class="active-pet"><span class="portrait ${content[active.id].color}">${firstHatch?shell(active.id):sprite(incubation||state.phase==='hatch_ready'?'egg':active.id)}</span><div><span class="caption">${incubation||state.phase==='hatch_ready'?'품고 있는 알':'키우는 펫'}</span><strong>${firstHatch?(firstEggs[active.id]?.name??'첫 번째 알'):esc(name(active.id))}</strong>${firstHatch?'':`<span class="species-label">${content[active.id].kind}</span>`}</div></div><div class="progress-heading"><span>${ready?'준비 완료':incubation?'부화까지':'진화까지'}</span><strong id="remaining">${ready?'확인해 주세요':duration(targetSeconds(state)-active.progress)}</strong></div><progress value="${progress}" max="100" aria-label="${incubation||state.phase==='hatch_ready'?'부화':'진화'} 진행">${Math.round(progress)}%</progress>`:''}
  ${ready?`<button class="primary full" data-action="confirm">${state.phase==='hatch_ready'?'알 부화시키기':'진화시키기'} ${icon('arrow')}</button>`:''}
  ${['idle','complete'].includes(state.phase)?`<button class="primary full" data-action="${state.phase==='complete'?'collection':'eggs'}">${state.phase==='complete'?'완성한 도감 보기':state.tutorialClaimed?'다음 알 고르기':'첫 알 고르기'} ${icon('arrow')}</button>`:''}
  ${(growing||incubation||state.phase==='complete')?`<div class="session"><div class="session-label"><span>함께한 시간</span><span id="session-clock">${time(sessionElapsed)}</span></div><div class="duration-options" aria-label="함께한 시간 선택">${[5,15,30,0].map(n=>`<button data-duration="${n}" aria-pressed="${sessionLimit===n*60}" ${running?'disabled':''}>${n?n+'분':'계속 함께'}</button>`).join('')}</div><button class="primary full ${running?'pause':''}" data-action="toggle"><span>${running?'Ⅱ 일시정지':'▶ 같이 작업하기'}</span><span class="button-time">${mode==='demo'?'빠른 체험':sessionLimit?time(sessionLimit):'자유롭게'}</span></button><p class="hint">${mode==='demo'?'체험: 부화 15초 · 진화 30초':petFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요.':desktop?.backgroundFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요.':'이 화면이 보이는 동안만 시간이 쌓여요.'}</p></div>`:''}
@@ -113,11 +131,10 @@ function gardenPage(){
  const firstVisit = state.phase === 'idle' && !state.tutorialClaimed;
  const opening = `<main id="main-content" tabindex="-1" class="forest-cover">
    <div class="cover-copy"><span class="cover-label">MOAMON &nbsp; / &nbsp; 책상 위 알 키우기</span>
-   <h1>같이 작업하는 동안,<br>작은 친구가 자라요.</h1>
-   <p>첫 알을 골라 숲용, 페가수스, 불씨 강아지 중 한 친구를 만나세요.<br>정원을 열어 두고 같이 작업하면 친구가 자라요.</p>
-   <button class="primary" data-action="eggs">첫 알 고르기 ${icon('arrow')}</button>
+   <h1>이 알에는<br>누가 살까요?</h1>
+   <p>마음에 드는 알을 골라요.<br>첫 알은 기다림 없이 바로 만날 수 있어요.</p>
    <button class="cover-demo" data-action="${mode==='demo'?'normal':'demo'}">${mode==='demo'?'일반 정원 열기':'30초 성장 체험'} ↗</button><p class="trial-note">체험 정원은 일반 정원과 따로 저장돼요.</p></div>
-   <div class="cover-cast" aria-label="만날 수 있는 세 친구">${starters.map(id=>[id,content[id]]).map(([id,pet])=>`<figure>${sprite(id,'baby')}<figcaption>${elements[id]} · ${pet.name}</figcaption></figure>`).join('')}</div>
+   ${firstEggChoices()}
  </main>`;
  return `${firstVisit ? opening : `<main id="main-content" tabindex="-1" class="workspace">${scene()}${focusPanel()}</main>${nextCare()}${visitorSection()}`}<section class="below-garden"><div><span class="eyebrow">A LITTLE EVERY DAY</span><p>작은 알 하나에서,<br><strong>나만의 정원으로.</strong></p></div><ol class="journey"><li class="${state.tutorialClaimed?'done':''}"><span>01</span>알 고르기</li><li class="${state.pets.length?'done':''}"><span>02</span>함께 자라기</li><li class="${state.pets.some(p=>p.stage==='adult')?'done':''}"><span>03</span>진화시키기</li></ol><span class="local-label">◌ ${desktop?"이 Mac에 저장됩니다":"이 브라우저에 저장됩니다"}</span></section>`;}
 let guideHabitat=0;
@@ -145,7 +162,8 @@ function menuCare(){
 let previousMenu='';
 function updateMenu(){
  if(!desktop?.menu)return;
- const line=state.active ? name(state.active.id)+' · '+(state.phase.endsWith('ready')?'준비 완료':duration(targetSeconds(state)-state.active.progress)+' 남음') : stageText();
+ const activeName=state.active&&state.phase==='hatch_ready'&&!state.pets.length?(firstEggs[state.active.id]?.name??'첫 번째 알'):name(state.active?.id);
+ const line=state.active ? activeName+' · '+(state.phase.endsWith('ready')?'준비 완료':duration(targetSeconds(state)-state.active.progress)+' 남음') : stageText();
  const label=menuCare()[1];
  const pet=state.pets.find(p=>p.id===(state.partner || state.active?.id));
  const spriteKey=pet ? pet.id+'-'+(pet.finalForm?'final':pet.stage) : 'egg';
@@ -216,10 +234,13 @@ function openModal(html,kind){const modal=$('#modal');
  if(!modal.contains(el)){for(const key of ['action','page','detail'])if(el?.dataset?.[key]){modalReturnFocus='[data-'+key+'="'+CSS.escape(el.dataset[key])+'"]';break;}}
 modal.innerHTML=`<button class="close-modal" data-action="close" aria-label="닫기">×</button>${html}`;modal.dataset.kind=kind;localize(modal);modal.showModal();}
 function eggs(){
- let available=(state.tutorialClaimed?Object.keys(content):starters).filter(id=>habitatOf(id)<=openHabitat(state)&&!state.pets.some(p=>p.id===id));
- const recommended=state.tutorialClaimed?recommendFriend(available,state.pets):null;
+ if(!state.tutorialClaimed){
+  openModal(`<span class="eyebrow">A NEW FRIEND</span><h2 id="modal-title">첫 번째 알을 골라주세요</h2><p>첫 알은 기다림 없이 바로 만날 수 있어요.</p>${firstEggChoices()}`,'eggs');return;
+ }
+ let available=Object.keys(content).filter(id=>habitatOf(id)<=openHabitat(state)&&!state.pets.some(p=>p.id===id));
+ const recommended=recommendFriend(available,state.pets);
  if(recommended)available=[recommended,...available.filter(id=>id!==recommended)];
- openModal(`<span class="eyebrow">A NEW FRIEND</span><h2 id="modal-title">${state.tutorialClaimed?'다음 친구를 만나볼까요?':'첫 번째 알을 골라주세요'}</h2><p>${state.tutorialClaimed?`함께한 시간 ${duration(MODES[mode].hatch)} 후 부화해요.`:'첫 알은 기다림 없이 바로 만날 수 있어요.'}</p><div class="egg-choices">${available.map(id=>`<button class="egg-choice ${content[id].color}" data-egg="${id}"><div>${sprite(id)}</div><strong>${content[id].name}${id===recommended?' · 추천':''}</strong><span>${elements[id]} 속성 · ${content[id].kind}</span><small>${content[id].description}</small><small>${state.pets.some(p=>p.id===friendship(id,state.pets).other)?'정원의 친구와 함께할 수 있어요 · ':''}${content[friendship(id,state.pets).other].name}와 이어지는 이야기 · ${friendship(id,state.pets).title}</small><b>이 친구의 알 고르기 →</b></button>`).join('')}</div><p class="modal-note">세샘숲에서는 불이 가시풀을 태우고, 풀이 물을 머금고, 물이 불씨를 식혀요. 첫 친구가 다 자라면 호롱·토리·여울의 알도 고를 수 있어요.</p>`,'eggs');
+ openModal(`<span class="eyebrow">A NEW FRIEND</span><h2 id="modal-title">다음 친구를 만나볼까요?</h2><p>함께한 시간 ${duration(MODES[mode].hatch)} 후 부화해요.</p><div class="egg-choices">${available.map(id=>`<button class="egg-choice ${content[id].color}" data-egg="${id}"><div>${sprite(id)}</div><strong>${content[id].name}${id===recommended?' · 추천':''}</strong><span>${elements[id]} 속성 · ${content[id].kind}</span><small>${content[id].description}</small><small>${state.pets.some(p=>p.id===friendship(id,state.pets).other)?'정원의 친구와 함께할 수 있어요 · ':''}${content[friendship(id,state.pets).other].name}와 이어지는 이야기 · ${friendship(id,state.pets).title}</small><b>이 친구의 알 고르기 →</b></button>`).join('')}</div><p class="modal-note">세샘숲에서는 불이 가시풀을 태우고, 풀이 물을 머금고, 물이 불씨를 식혀요. 첫 친구가 다 자라면 호롱·토리·여울의 알도 고를 수 있어요.</p>`,'eggs');
 }
 function performCare(id,quick=false){
  if(!canWrite())return;
@@ -327,7 +348,14 @@ document.addEventListener('click',event=>{
   return;
  }
  if(b.dataset.page){page=b.dataset.page;render();window.scrollTo(0,0);$('#main-content')?.focus({preventScroll:true});return;}
- if(b.dataset.egg){if(!canWrite())return;closeModal();commit(selectEgg(state,b.dataset.egg));notify('알을 골랐어요. 첫 인사를 나눠보세요.');return;}
+ if(b.dataset.egg){
+  if(!canWrite()||(!state.tutorialClaimed&&!starters.includes(b.dataset.egg)))return;
+  const next=selectEgg(state,b.dataset.egg);if(next===state)return;
+  const first=!state.tutorialClaimed;
+  closeModal();if(first)page='garden';commit(next);
+  if(first&&!saveBlocked){window.scrollTo(0,0);$('.focus-panel [data-action="confirm"]')?.focus({preventScroll:true});}
+  notify('알을 골랐어요. 첫 인사를 나눠보세요.');return;
+ }
  if(b.dataset.care){
   if(!canWrite())return;
   performCare(b.dataset.care);return;

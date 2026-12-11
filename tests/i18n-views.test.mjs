@@ -34,6 +34,54 @@ test('every rendered catalog and dialog has English copy, including composed lab
  };
  const run=expression=>vm.runInContext(expression,context);
  for(const expression of ['gardenPage()','collectionPage()','journalPage()'])check(run(expression));
+ // Three distinct shells are the first entry point and keep their secret across reload.
+ const savedEggs=new Map();
+ context.storage.getItem=key=>savedEggs.get(key)??null;
+ context.storage.setItem=(key,value)=>savedEggs.set(key,value);
+ context.window.scrollTo=()=>{};
+ const clickEgg=(dataset)=>events.get('click')({target:{closest:()=>({dataset,hasAttribute:()=>false})}});
+ const shells=['sprout','cloud','glimmer'];
+ for(const gardenMode of ['normal','demo']){
+  context.start=domain.initialState(gardenMode);
+  run('state=start;lockOwned=false');
+  assert.equal((run('gardenPage()').match(/data-egg="[A-Z0-9]+" disabled/g)??[]).length,3);
+  run('lockOwned=true');
+  for(const [i,id] of catalog.starters.entries()){
+   run('state=start;page="garden"');
+   const cover=run('gardenPage()');
+   assert.equal((cover.match(/data-egg=/g)??[]).length,3);
+   assert.doesNotMatch(cover,/-baby-0\.svg/);
+   shells.forEach(shell=>assert.ok(cover.includes('/eggs/'+shell+'.svg')));
+   catalog.starters.forEach(starter=>assert.ok(!cover.includes(catalog.content[starter].name)));
+   run('eggs()');
+   const picker=get('#modal').innerHTML;
+   check(picker);
+   assert.doesNotMatch(picker,/-baby-0\.svg/);
+   clickEgg({egg:id});
+   assert.equal(run('state.phase'),'hatch_ready');
+   assert.equal(run('state.pets.length'),0);
+   const hatchView=run('gardenPage()');
+   assert.ok(hatchView.includes('/eggs/'+shells[i]+'.svg'));
+   assert.ok(!hatchView.includes(catalog.content[id].name));
+   check(hatchView);
+   context.reopened=storageModule.load(context.storage,gardenMode).state;
+   assert.equal(context.reopened.active.id,id);
+   run('state=reopened');
+   const menu=[];
+   context.desktop={menu:(...args)=>menu.push(args)};
+   run('previousMenu="";updateMenu()');
+   assert.equal(menu[0][2],'egg');
+   assert.ok(!menu[0][0].includes(i18n.translateText(catalog.content[id].name,'en')));
+   context.desktop=null;
+   clickEgg({action:'confirm'});
+   assert.equal(run('state.pets[0].id'),id);
+   assert.ok(get('#modal').innerHTML.includes(id+'-baby-0.svg'));
+   assert.equal(storageModule.load(context.storage,gardenMode).state.pets[0].id,id);
+  }
+  if(gardenMode==='normal')assert.equal(storageModule.load(context.storage,'demo').state.pets.length,0);
+ }
+ assert.equal(storageModule.load(context.storage,'normal').state.pets[0].id,catalog.starters.at(-1));
+ run('state=initialState();lockOwned=false');
  for(const id of domain.IDS){run(`detail('${id}')`);check(get('#modal').innerHTML);}
  const full=domain.initialState();full.tutorialClaimed=true;full.phase='complete';full.partner='G02';full.pets=domain.IDS.map(id=>({id,stage:'adult',nickname:'',hatchedAt:'2026-11-11T00:00:00Z',grownAt:'2026-11-11T01:00:00Z',care:['baby','adult']}));
  context.fixture=full;run('state=fixture');

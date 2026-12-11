@@ -44,6 +44,14 @@ export const ui = Object.fromEntries(`
 완성한 도감 보기|See your complete collection
 다음 알 고르기|Choose the next egg
 첫 알 고르기|Choose your first egg
+이 알에는|Who's hiding
+누가 살까요?|in these eggs?
+마음에 드는 알을 골라요.|Pick the egg that feels like yours.
+새싹 알|Sprout Egg
+구름 알|Cloud Egg
+반짝 알|Twinkle Egg
+첫 번째 알|First Egg
+알이 살짝 흔들려요. 톡 하고 열어볼까요?|The egg is wobbling. Ready to tap it open?
 함께한 시간 선택|Session length
 오늘 함께한 시간|Time together today
 함께한 시간|Time together

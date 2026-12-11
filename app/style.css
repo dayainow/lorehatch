@@ -54,6 +54,25 @@ dialog{padding:32px;width:min(740px,calc(100% - 32px));border-radius:10px;scroll
 .cover-cast figure:nth-child(2) {align-self: flex-start; transform: translateY(-16%)}
 .cover-cast .sprite {width: clamp(65px, 10vw, 160px); height: auto; aspect-ratio: 1}
 .cover-cast figcaption {color: #fffbe7; background: #254437; padding: 4px 10px; font-size: 12px; border-radius: 2px}
+/* First nest: three original pixel shells with recognizable marks, even without color. */
+.starter-eggs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,430px);align-self:center;justify-self:center}
+.starter-egg{--card:#f4efda;--wash:#efe3b6;display:grid;place-items:center;align-content:center;gap:5px;min-width:0;min-height:104px;padding:9px 4px 12px;color:#254337;background:radial-gradient(ellipse at 50% 75%,var(--wash),var(--card) 74%);border:2px solid #fffaf0;border-radius:48% 48% 13px 13px;box-shadow:0 4px 0 #18392f66;text-align:center;line-height:1.2}
+.starter-egg.sprout{--card:#f4f8e5;--wash:#d8ebbd}
+.starter-egg.cloud{--card:#f4f5fc;--wash:#d9e2f9}
+.starter-egg.glimmer{--card:#fff3e9;--wash:#f8d9ce}
+.starter-egg strong{padding-inline:2px;font-size:clamp(12px,1.5vw,16px)}
+.first-shell{display:inline-grid;place-items:center;width:96px;max-width:100%;aspect-ratio:1}
+.first-shell img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.starter-egg:hover:not(:disabled),.starter-egg:focus-visible{box-shadow:0 4px 0 #18392f66,inset 0 0 0 2px #537360}
+.starter-egg:focus-visible{outline:3px solid #bd7e34;outline-offset:2px}
+.starter-egg:disabled{opacity:.7;cursor:not-allowed}
+dialog .starter-eggs{margin:24px auto 8px}
+.scene-egg>.first-shell{width:142px}
+.portrait>.first-shell{width:48px}
+@media(max-width:760px){.starter-eggs{gap:6px}.starter-egg strong{font-size:12px}.starter-egg .first-shell{width:72px}.scene-egg>.first-shell{width:110px}}
+@media(forced-colors:active){.starter-egg{border-color:ButtonText}.starter-egg:focus-visible{outline-color:Highlight}}
+
+
 .primary.pause {color: #fff}
 @media (max-width: 700px) {
   .forest-cover {grid-template-columns: 1fr; padding: 28px 24px 20px; gap: 18px; min-height: 0}

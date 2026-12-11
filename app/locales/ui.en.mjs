@@ -272,6 +272,7 @@ iPhone·iPad Safari: 공유 → 홈 화면에 추가|iPhone / iPad Safari: Share
 성장한 모습이 도감에 기록됐어요.|The grown form is recorded in your field guide.
 정원으로 돌아가기|Return to the garden
 나중에 키우기|Grow together later
+첫 추억 만들기|Make our first memory
 성장한 친구 돌보기|Care for your grown friend
 잠시 쉬어가요. 지금까지의 시간은 저장했어요.|Take a break. Your time together is saved.
 오늘 적립할 수 있는 시간을 모두 채웠어요. 내일 다시 함께해요.|You have reached today’s growth limit. Come back tomorrow.

@@ -359,8 +359,13 @@ document.addEventListener('click',event=>{
  if(action==='confirm'&&state.phase.endsWith('ready')){
   const id=state.active.id, hatch=state.phase==='hatch_ready';state=confirmReady(state);save();render();
   if(hatch){
-   openModal(`<span class="eyebrow">HELLO, LITTLE ONE</span><h2 id="modal-title">만나서 반가워요, ${esc(name(id))}!</h2><div class="celebration ${content[id].color}">${sprite(id,'baby')}<span>✧</span><span>✧</span><span>✧</span></div><p>${content[id].description}</p><p class="modal-note">아기 모습이 도감에 기록됐어요.</p><button class="primary full" data-action="start-after-hatch">${mode==='demo'?'30초 같이 작업하기':'같이 작업하기'}</button><button class="text-button full" data-action="close">나중에 키우기</button>`,'celebration');
+   openModal(`<span class="eyebrow">HELLO, LITTLE ONE</span><h2 id="modal-title">만나서 반가워요, ${esc(name(id))}!</h2><div class="celebration ${content[id].color}">${sprite(id,'baby')}<span>✧</span><span>✧</span><span>✧</span></div><p>${content[id].description}</p><p class="modal-note">아기 모습이 도감에 기록됐어요.</p><button class="primary full" data-action="start-after-hatch">${mode==='demo'?'30초 같이 작업하기':'같이 작업하기'}</button>${state.pets.length===1&&canWrite()?'<button class="secondary full" data-action="first-memory">첫 추억 만들기</button>':''}<button class="text-button full" data-action="close">나중에 키우기</button>`,'celebration');
   }else revealEvolution(id);
+ }
+ if(action==='first-memory'&&canWrite()&&state.pets.length===1&&$('#modal').dataset.kind==='celebration'){
+  encounterPage(state.pets[0].id);
+  modalReturnFocus='main [data-action="toggle"]';
+  return;
  }
  if(action==='start-after-hatch')closeModal();
  if(action==='toggle'||action==='start-after-hatch')toggleSession();

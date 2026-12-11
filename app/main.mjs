@@ -5,7 +5,7 @@ import {fieldnotes,habitatLore,friendship,pairs,recommendFriend} from './fieldno
 import { desktop, storage, downloadFile, SITE } from './platform.mjs';
 import { installed, installationAvailable, installApp, registerApp, applyUpdate } from './install.mjs';
 import { content, profiles, sourceLinks, starters, elements, affinity } from './content.mjs';
-import { publicURL, shareText } from './share.mjs';
+import { shareableURL, shareText } from './share.mjs';
 import { beginFinal, initialState, habitatNames, habitatOf, openHabitat, MODES, selectEgg, confirmReady, earn, earnInterval, setPartner, recordCare, renamePet, parseSave, targetSeconds, dayKey, gardenProps, chooseGardenTheme, toggleGardenProp, hiddenGardenProps } from './domain.mjs';
 import { load, persist, keyFor } from './storage.mjs';
 const REPOSITORY = 'https://github.com/dayainow/lorehatch';
@@ -325,11 +325,14 @@ function settings(){pause();openModal(`<span class="eyebrow">MAKE YOURSELF AT HO
 function help(){
  pause();openModal(`<span class="eyebrow">WELCOME TO MOAMON</span><h2 id="modal-title">작은 정원 이용 안내</h2><ol class="help-steps"><li><strong>첫 알 고르기</strong><p>세 친구 중 하나를 고르세요. 첫 알은 바로 부화해요.</p></li><li><strong>같이 작업하기</strong><p>일반 정원은 부화 5분 · 성장 15분, 빠른 체험은 부화 15초 · 성장 30초예요. 하루 최대 150분이 성장에 반영돼요.</p></li><li><strong>진화시키고 다음 알 고르기</strong><p>도감에서 진화 전후를 보고 파트너를 바꿀 수 있어요.</p></li></ol><details open><summary>화면을 닫아도 자라나요?</summary><p>${desktop?.backgroundFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요. 잠자기 전에는 자동으로 멈춰요.':'이 화면이 보이는 동안만 적립돼요. 탭 이동·화면 잠금·긴 대기에는 멈추고, 다시 돌아오면 같이 작업하기을 눌러주세요. 다른 앱 작업 중의 지속 적립은 데스크톱 버전에서 검증할 예정이에요.'}</p></details><details><summary>진행은 어디에 저장되나요?</summary><p>이 브라우저의 저장소에 저장돼요. 기기·브라우저·사이트 주소가 바뀌면 별도 정원으로 열려요. 설정에서 파일을 내보내 보관하고 같은 모드에 가져올 수 있어요. 브라우저 데이터를 지우면 진행도 사라져요.</p></details><details><summary>어떤 정보를 수집하나요?</summary><p>앱은 집중 세션의 시간만 로컬에서 계산해요. 작업 내용·키보드 입력·클립보드를 수집하지 않으며 분석 추적 도구를 사용하지 않아요. 사이트를 제공하는 호스팅 서비스는 접속 로그를 처리할 수 있어요. GitHub 링크는 외부 사이트를 열어요.</p></details><p>브라우저 알파 버전이에요. 문제가 생기면 사용한 브라우저와 재현 순서를 알려주세요. 저장 파일에는 별명이 있으니 공개 이슈에 첨부하기 전에 확인해 주세요.</p><a class="secondary feedback-link" href="${REPOSITORY}/issues" target="_blank" rel="noopener noreferrer">GitHub에 의견 남기기 ↗</a>`,'help');
 }
+const localShareNote='이 미리보기는 내 기기에서만 열려요. 공유하려면 카드 이미지를 저장하세요.';
 function share(){
- pause();openModal(`<span class="eyebrow">A LITTLE GARDEN TO SHARE</span><h2 id="modal-title">작은 정원을 나눠보세요</h2><div class="share-preview">${state.pets.length?state.pets.map(p=>sprite(p.id,p.stage)).join(''):sprite('egg')}<strong>내 펫 도감</strong><span>${state.pets.length} / ${Object.keys(content).length}종 · ${state.pets.filter(p=>p.stage==='adult').length}종 성장</span></div><p>카드에는 모은 펫과 성장 수만 담아요. 별명과 함께한 시간은 포함하지 않아요.</p><div class="button-row"><button class="primary" data-action="share-image">카드 이미지 저장</button><button class="secondary" data-action="share-link">링크 공유</button></div><label class="share-label" for="share-url">공유할 주소</label><input id="share-url" class="share-url" readonly value="${esc(publicURL(desktop?SITE:location.href))}"><p class="modal-note">다른 사람은 자신의 새 정원에서 시작해요.</p>`,'share');
+ const url=shareableURL(desktop?SITE:location.href);
+ pause();openModal(`<span class="eyebrow">A LITTLE GARDEN TO SHARE</span><h2 id="modal-title">작은 정원을 나눠보세요</h2><div class="share-preview">${state.pets.length?state.pets.map(p=>sprite(p.id,p.stage)).join(''):sprite('egg')}<strong>내 펫 도감</strong><span>${state.pets.length} / ${Object.keys(content).length}종 · ${state.pets.filter(p=>p.stage==='adult').length}종 성장</span></div><p>카드에는 모은 펫과 성장 수만 담아요. 별명과 함께한 시간은 포함하지 않아요.</p><div class="button-row"><button class="primary" data-action="share-image">카드 이미지 저장</button>${url?'<button class="secondary" data-action="share-link">링크 공유</button>':''}</div>${url?`<label class="share-label" for="share-url">공유할 주소</label><input id="share-url" class="share-url" readonly value="${esc(url)}"><p class="modal-note">다른 사람은 자신의 새 정원에서 시작해요.</p>`:`<p class="modal-note">${localShareNote}</p>`}`,'share');
 }
 async function shareLink(){
- const data={title:t('모아몬'),text:shareText(desktop?SITE:location.href,locale),url:publicURL(desktop?SITE:location.href)};
+ const url=shareableURL(desktop?SITE:location.href);if(!url){notify(localShareNote);return;}
+ const data={title:t('모아몬'),text:shareText(url,locale),url};
  try {if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(data.text);notify('공유 문구와 주소를 복사했어요.');}else{$('#share-url')?.select();notify('주소를 선택했어요. 복사해서 공유해 주세요.');}}
  catch(err){if(err.name!=='AbortError'){$('#share-url')?.select();notify('공유 주소를 직접 복사해 주세요.');}}
 }

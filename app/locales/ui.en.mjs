@@ -258,6 +258,7 @@ GitHub에 의견 남기기|Send feedback on GitHub
 내 펫 도감|My companion collection
 카드에는 모은 펫과 성장 수만 담아요. 별명과 함께한 시간은 포함하지 않아요.|Cards show your collection and growth counts, without nicknames or session time.
 카드 이미지 저장|Save card image
+이 미리보기는 내 기기에서만 열려요. 공유하려면 카드 이미지를 저장하세요.|This preview only opens on this device. Save the card image to share it.
 링크 공유|Share link
 공유할 주소|Link to share
 다른 사람은 자신의 새 정원에서 시작해요.|Other players begin in their own new garden.

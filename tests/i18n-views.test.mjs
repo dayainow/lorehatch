@@ -9,6 +9,7 @@ import * as journal from '../app/journal.mjs';
 import * as activity from '../app/activity.mjs';
 import * as storageModule from '../app/storage.mjs';
 import * as i18n from '../app/i18n.mjs';
+import {shareableURL,shareText} from '../app/share.mjs';
 // Exercise the real view templates without starting a browser, timers, downloads, or native APIs.
 test('every rendered catalog and dialog has English copy, including composed labels',async()=>{
  i18n.setLocale('en');
@@ -22,7 +23,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
   document:{documentElement:{},body:{classList:{toggle(){},contains:()=>false}},activeElement:null,querySelector:selector=>selector==='dialog[open]'?null:get(selector),querySelectorAll:()=>[],addEventListener:(name,listener)=>events.set(name,listener)},
   window:{addEventListener:(name,listener)=>events.set(name,listener),matchMedia:()=>({matches:false})},
   performance:{now:()=>monotonicTime},setInterval:callback=>{tick=callback;},setTimeout(){},clearTimeout(){},
-  installed:()=>false,installationAvailable:()=>false,publicURL:s=>s,SITE:'https://dayainow.github.io/lorehatch/',shareText:()=>''
+  installed:()=>false,installationAvailable:()=>false,shareableURL,SITE:'https://dayainow.github.io/lorehatch/',shareText
  });
  let source=(await readFile(new URL('../app/main.mjs',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
  source=source.slice(0,source.lastIndexOf('\nrender();\nif(desktop)'));
@@ -122,6 +123,26 @@ test('every rendered catalog and dialog has English copy, including composed lab
  }
  run('running=false');
  context.desktop=null;
+ const shareAttempts=[];
+ context.navigator.share=msg=>shareAttempts.push(msg);
+ run('share()');
+ assert.match(get('#modal').innerHTML,/data-action="share-image"/);
+ assert.doesNotMatch(get('#modal').innerHTML,/data-action="share-link"|id="share-url"/);
+ await run('shareLink()');
+ assert.equal(shareAttempts.length,0);
+ const previewHref=context.location.href;
+ context.location.href='https://dayainow.github.io/lorehatch/?mode=demo#garden';
+ run('share()');
+ assert.match(get('#modal').innerHTML,/data-action="share-link"/);
+ await run('shareLink()');
+ assert.equal(shareAttempts.at(-1).url,'https://dayainow.github.io/lorehatch/');
+ context.location.href=previewHref;
+ context.desktop={};
+ await run('shareLink()');
+ assert.equal(shareAttempts.length,2);
+ assert.equal(shareAttempts.at(-1).url,'https://dayainow.github.io/lorehatch/');
+ context.desktop=null;
+
  check(run('gardenPage()'));check(run('journalPage()'));
  for(const expression of ['settings()','help()','share()','showInstall()']){run(expression);check(get('#modal').innerHTML);}
  context.desktop={companion:()=>({visible:true,size:144})};run('state.activity={enabled:true}');

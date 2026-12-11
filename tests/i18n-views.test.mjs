@@ -68,6 +68,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
    assert.ok(hatchView.includes('/eggs/'+shells[i]+'.svg'));
    assert.ok(!hatchView.includes(catalog.content[id].name));
    check(hatchView);
+   assert.doesNotMatch(hatchView,/data-action="decorate"/);
    assert.match(hatchView,/<button class="scene-egg ready first-hatch-target" data-action="confirm"[^>]*>/);
    run('lockOwned=false');
    assert.match(run('scene()'),/data-action="confirm" disabled>/);
@@ -153,6 +154,19 @@ test('every rendered catalog and dialog has English copy, including composed lab
  // Theme and decoration changes are playable without ending an active focus session.
  assert.equal(run('running'),true);
  const gardenClick=dataset=>events.get('click')({target:{closest:()=>({dataset,hasAttribute:()=>false})}});
+ let editorFocused=false,editorScrolled=false;
+ get('#garden-customizer summary').focus=()=>{editorFocused=true;};
+ get('#garden-customizer').scrollIntoView=options=>{editorScrolled=options.behavior==='instant';};
+ const gardenScene=run('scene()');
+ assert.match(gardenScene,/data-action="decorate" aria-controls="garden-customizer"/);
+ check(gardenScene);
+ gardenClick({action:'decorate'});
+ assert.equal(get('#garden-customizer').open,true);
+ assert.equal(editorFocused,true);
+ assert.equal(editorScrolled,true);
+ assert.equal(run('running'),true);
+ assert.equal(run('state.active.progress'),1);
+ assert.match(run('decorateGarden()'),/id="garden-customizer" class="garden-customizer" open/);
  for(const [theme,prop] of [['sea','shell'],['winter','snowfriend'],['meadow','tulips']]){
   gardenClick({theme});
   assert.equal(run('running'),true);

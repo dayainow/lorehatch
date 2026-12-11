@@ -241,6 +241,13 @@ dialog[data-kind=detail],dialog[data-kind=evolution]{max-width:640px}
 .scene-props{position:absolute;inset:0;pointer-events:none;z-index:2}
 .scene-prop{position:absolute;top:65%;width:clamp(44px,10%,76px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 4px 1px #253c3b38)}
 .scene-prop.slot-0{left:15%;top:71%}.scene-prop.slot-1{right:15%}
+/* Keep the editor reachable from the scene without competing with the first egg. */
+.scene-decorate{position:absolute;z-index:4;top:56px;right:24px;min-height:44px;padding:7px 11px;border:1px solid #dce5ba8c;border-radius:14px;background:#18372ce8;color:#fff7dd;font-size:12px;font-weight:700}
+.scene-decorate span{display:inline-block;margin-inline-end:3px;color:#e0edaf}
+.scene-decorate:focus-visible{outline:3px solid #ffe8a1;outline-offset:2px}
+.garden-customizer{scroll-margin-block-start:16px}
+@media(max-width:760px){.scene-decorate{top:53px;right:12px}}
+@media(forced-colors:active){.scene-decorate{border-color:ButtonText}.scene-decorate:focus-visible{outline-color:Highlight}}
 .garden-customizer{max-width:1360px;margin:18px 40px 0;border:1px solid #c8d2b9;border-radius:14px;background:#faf6e9;color:#2c4a3c}
 .garden-customizer summary{min-height:44px;padding:12px 16px;font-weight:700;cursor:pointer}
 .garden-customizer summary small{font-weight:500;color:#526548;margin-inline-start:6px}

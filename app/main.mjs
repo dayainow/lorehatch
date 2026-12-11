@@ -83,7 +83,7 @@ const petAct=id=>id==='G02'?'perk':id==='G01'?'flutter':id==='D01'?'pounce':({'�
 function decorateGarden(){
  const theme=state.settings.garden?.theme??'forest';
  const hidden=hiddenGardenProps(state);
- return `<details class="garden-customizer" ${decorOpen?'open':''}><summary>정원 꾸미기 <small>${themeNames[theme]}</small></summary><div class="garden-customizer-body">
+ return `<details id="garden-customizer" class="garden-customizer" ${decorOpen?'open':''}><summary>정원 꾸미기 <small>${themeNames[theme]}</small></summary><div class="garden-customizer-body">
   <div class="garden-theme-list" role="group" aria-label="정원 테마">${Object.entries(themeNames).map(([id,label])=>`<button data-theme="${id}" aria-pressed="${theme===id}" ${!canWrite()?'disabled':''}><span class="theme-swatch ${id}" aria-hidden="true"></span><strong>${label}</strong></button>`).join('')}</div>
   ${gardenProps[theme].length?`<div class="garden-prop-list" role="group" aria-label="정원 소품">${gardenProps[theme].map(id=>`<button data-prop="${id}" aria-pressed="${!hidden.includes(id)}" ${!canWrite()?'disabled':''}>${propNames[id]}</button>`).join('')}</div>`:''}
  </div></details>`;
@@ -99,6 +99,7 @@ function scene() {
  ${partner?`<button data-mood="${running?'focus':'idle'}" data-act="${petAct(partner.id)}" class="scene-pet ${egg?'with-egg':''}" data-action="pet" aria-label="${esc(name(partner.id))} 쓰다듬기">${sprite(partner.id,partner.finalForm?'final':partner.stage)}<span class="pet-heart" aria-hidden="true">♥</span><span class="pet-tag">${esc(name(partner.id))}<small>파트너</small></span></button>`:''}
  ${firstHatch?`<button class="scene-egg ready first-hatch-target" data-action="confirm" ${canWrite()?'':'disabled'}>${shell(state.active.id)}<span class="pet-tag">알을 톡 눌러 부화시키기</span></button>`:egg?`<div class="scene-egg ${partner?'secondary':''} ${state.phase==='hatch_ready'?'ready':''}">${sprite('egg')}<span class="pet-tag">${state.phase==='hatch_ready'?'만날 준비가 됐어요':'알을 품고 있어요'}</span></div>`:''}
  ${!partner&&!egg?`<div class="empty-nest">${sprite('egg')}<p>작은 만남이 기다리고 있어요</p></div>`:''}
+ ${partner?`<button class="scene-decorate" data-action="decorate" aria-controls="garden-customizer"><span aria-hidden="true">✿</span> 정원 꾸미기</button>`:''}
  <div class="scene-bottom"><span>${running?'같이 작업하는 중':partner?'오늘도 함께, 천천히.':'당신의 첫 번째 작은 동료'}</span><button data-action="compact" class="scene-small">${document.body.classList.contains('compact')?'크게 보기':'작게 보기'} ↗</button></div></section>`;
 }
 function stageText() {return ({idle:'새로운 만남',incubating:'알을 품는 중',hatch_ready:'첫 인사를 나눠요',raising:'조금씩 자라고 있어요',growth_ready:'진화할 준비가 됐어요',complete:'우리 정원이 완성됐어요'})[state.phase];}
@@ -405,6 +406,14 @@ document.addEventListener('click',event=>{
  if(action==='share-image')shareImage().catch(()=>notify('이미지를 만들지 못했어요. 링크 공유를 이용해 주세요.'));
  if(action==='collection'){page='collection';render();}
  if(action==='demo'||action==='normal')switchMode(action);
+ if(action==='decorate'){
+  const editor=$('#garden-customizer');
+  if(!editor)return;
+  decorOpen=editor.open=true;
+  $('#garden-customizer summary')?.focus({preventScroll:true});
+  editor.scrollIntoView({block:'start',behavior:'instant'});
+  return;
+ }
  if(action==='compact'){document.body.classList.toggle('compact');render();}
  if(action==='pet'){const el=$('.scene-pet');el.classList.remove('petted');const act=petAct(state.partner);if(lastPetReaction!==state.partner){lastPetReaction=state.partner;lastPetReactionIndex=0;}el.dataset.affection=({perk:['nuzzle','wiggle'],flutter:['flutter','nuzzle'],pounce:['bounce','wiggle']})[act][lastPetReactionIndex++%2];void el.offsetWidth;el.classList.add('petted');clearTimeout(reactionTimer);reactionTimer=setTimeout(()=>el.classList.remove('petted'),1400);notify(fieldnotes[state.partner][state.pets.find(p=>p.id===state.partner)?.stage==='adult'?3:2]);}
  if(action==='confirm'&&state.phase.endsWith('ready')){

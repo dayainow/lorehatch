@@ -33,8 +33,11 @@ export function rememberEncounter(state,id,choice){
 export function visitorFor(state,day){
  const ids=IDS.filter(id=>state.pets.some(p=>p.id===id));
  if(!ids.length)return null;
+ const memories=new Set(state.memories??[]);
+ const unseen=ids.filter(id=>!memories.has(id));
+ const candidates=unseen.length?unseen:ids;
  const n=[...day].reduce((sum,c)=>sum+c.charCodeAt(0),0);
- return ids[n%ids.length];
+ return candidates[n%candidates.length];
 }
 export function milestones(state){
  const adults=state.pets.filter(p=>p.stage==='adult'),stories=pairs.filter(([a])=>friendship(a,state.pets).complete).length;

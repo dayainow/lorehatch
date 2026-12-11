@@ -29,6 +29,23 @@ test('visitors are stable owned friends and milestones are bounded',()=>{
 });
 
 
+test('returning to the garden surfaces uncollected stories before revisiting memories',()=>{
+ const owned=['D01','G01','G02'];
+ const state={pets:owned.map(id=>({id}))};
+ const days=['2026-12-10','2026-12-11','2026-12-12'];
+ const original=days.map(day=>visitorFor(state,day));
+ assert.equal(new Set(original).size,3);
+ assert.deepEqual(days.map(day=>visitorFor(state,day)),original);
+ const partial={...state,memories:['D01','G01']};
+ for(const day of days)assert.equal(visitorFor(partial,day),'G02');
+ const complete={...partial,memories:[...partial.memories,'G02']};
+ assert.deepEqual(days.map(day=>visitorFor(complete,day)),original);
+ assert.deepEqual(partial.memories,['D01','G01']);
+ const next=rememberEncounter(partial,'G02',encounters.G02[2]);
+ assert.deepEqual(next.memories,owned);
+ assert.ok(encounters.D01[3]);
+});
+
 test('expansion preserves earned original collection milestones',()=>{
  const old={pets:IDS.slice(0,18).map(id=>({id,stage:'adult',care:['adult']})),memories:IDS.slice(0,18)};
  const marks=milestones(old);

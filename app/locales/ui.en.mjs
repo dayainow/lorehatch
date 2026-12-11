@@ -213,7 +213,7 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 파일 가져오기|Import progress
 일반 정원으로 돌아가기|Return to your regular garden
 먼저 짧게 체험해 보기|Try a quick demo first
-체험 모드에서는 부화 15초, 성장 30초로 친구들을 만나볼 수 있어요. 일반 진행과 섞이지 않아요.|In the demo, eggs hatch in 15 seconds and friends grow in 30. Your regular progress stays separate.
+체험에서는 첫 알이 바로 부화하고, 30초 뒤 1차 진화, 60초 더 함께하면 최종 진화를 할 수 있어요. 일반 진행과는 별도로 저장돼요.|Hatch your first egg right away in the demo, then evolve after 30 seconds together and reach the final form after another 60. Regular progress stays separate.
 빠른 체험 열기|Open the quick demo
 현재 정원|Current garden
 체험|Demo
@@ -221,13 +221,14 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 로그인 · 광고 · 분석 수집 없음|No login, ads, or analytics
 화면을 벗어나거나 잠자기 상태가 되면 함께한 시간 적립이 멈춥니다.|Growth pauses when this view is hidden or your device sleeps.
 작은 정원 이용 안내|How to enjoy your garden
-세 친구 중 하나를 고르세요. 첫 알은 바로 부화해요.|Choose one of three friends. Your first egg hatches immediately.
-일반 정원은 부화 5분 · 성장 15분, 빠른 체험은 부화 15초 · 성장 30초예요. 하루 최대 150분이 성장에 반영돼요.|Regular eggs hatch in 5 minutes and friends grow in 15. Demo times are 15 and 30 seconds. Up to 150 minutes count each day.
-성장 확인하고 다음 알 고르기|Reveal growth and choose another egg
-도감에서 아기와 성장한 모습을 보고 파트너를 바꿀 수 있어요.|See baby and grown forms in the field guide and choose your partner.
+첫 알은 고른 뒤 ‘부화시키기’를 눌러 바로 만날 수 있어요. 다음 알은 일반 5분, 체험 15초가 걸려요.|Choose your first egg and select Hatch to meet your friend right away. Later eggs take 5 minutes, or 15 seconds in the demo.
+일반 정원은 15분, 빠른 체험은 30초 같이 작업하면 1차 진화를 할 수 있어요. 하루 최대 150분까지 성장에 반영돼요.|Work together for 15 minutes in the regular garden or 30 seconds in the demo to unlock the first evolution. Up to 150 minutes count each day.
+최종 모습 키우기|Raise the final form
+1차 진화 뒤 ‘내 펫’에서 ‘최종 모습 키우기’를 선택하세요. 일반 정원은 30분, 빠른 체험은 60초가 더 걸려요.|After the first evolution, choose Raise the final form in My pets. It takes another 30 minutes, or 60 seconds in the demo.
 화면을 닫아도 자라나요?|Will my friend grow with the view closed?
-이 화면이 보이는 동안만 적립돼요. 탭 이동·화면 잠금·긴 대기에는 멈추고, 다시 돌아오면 같이 작업하기을 눌러주세요. 다른 앱 작업 중의 지속 적립은 데스크톱 버전에서 검증할 예정이에요.|Growth counts only while this view is visible. Switching tabs, locking the screen, or sleeping pauses it. Choose Work together when you return. Background growth is not implemented.
+웹에서는 정원이 보이는 동안만 시간이 쌓여요. 탭을 옮기거나 화면을 잠그면 멈춰요. 돌아오면 ‘같이 작업하기’를 눌러 이어가세요.|In the browser, time counts only while the garden is visible. Switching tabs or locking the screen pauses it. Select Work together to resume.
 진행은 어디에 저장되나요?|Where is progress saved?
+진행은 이 Mac에 저장돼요. 다른 기기로 옮기려면 설정에서 파일을 내보낸 뒤 같은 모드에 가져오세요.|Progress stays on this Mac. To move to another device, export a copy in settings and import it into the same mode.
 이 브라우저의 저장소에 저장돼요. 기기·브라우저·사이트 주소가 바뀌면 별도 정원으로 열려요. 설정에서 파일을 내보내 보관하고 같은 모드에 가져올 수 있어요. 브라우저 데이터를 지우면 진행도 사라져요.|Progress stays in this browser. Another device, browser, or site address has a separate garden. Export a copy in settings and import it into the same mode. Clearing browser data removes progress.
 어떤 정보를 수집하나요?|What information is collected?
 앱은 집중 세션의 시간만 로컬에서 계산해요. 작업 내용·키보드 입력·클립보드를 수집하지 않으며 분석 추적 도구를 사용하지 않아요. 사이트를 제공하는 호스팅 서비스는 접속 로그를 처리할 수 있어요. GitHub 링크는 외부 사이트를 열어요.|The app counts session time locally. It does not collect task content, keystrokes, or clipboard data, and uses no analytics. Hosting providers may process access logs. GitHub links open an external site.

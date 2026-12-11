@@ -63,6 +63,16 @@ test('every rendered catalog and dialog has English copy, including composed lab
  context.desktop=null;
  check(run('gardenPage()'));check(run('journalPage()'));
  for(const expression of ['settings()','help()','share()','showInstall()']){run(expression);check(get('#modal').innerHTML);}
+ // First-run help explains both evolutions and does not interrupt the timer.
+ run('running=true; sessionElapsed=12; help()');
+ assert.equal(run('running'),true);
+ assert.equal(run('sessionElapsed'),12);
+ const helpMarkup=get('#modal').innerHTML;
+ assert.match(helpMarkup,/첫 알은 고른 뒤/);
+ assert.match(helpMarkup,/30분, 빠른 체험은 60초/);
+ assert.match(helpMarkup,/이 브라우저의 저장소/);
+ check(helpMarkup);
+ run('running=false');
  context.desktop={companion:()=>({visible:true,size:144})};run('state.activity={enabled:true}');
  check(run('activitySettings()'));check(run('desktopSettings()'));
 
@@ -75,6 +85,10 @@ test('every rendered catalog and dialog has English copy, including composed lab
  context.document.hidden=true;
  run('state=fixture; lockOwned=true');
  assert.equal(run('toggleSession()'),'started');
+ run('help()');
+ assert.equal(run('petFocus'),true);
+ assert.match(get('#modal').innerHTML,/진행은 이 Mac에 저장돼요/);
+ check(get('#modal').innerHTML);
  check(run('quickActions()'));
  assert.match(run('quickActions()'), /data-running="true"/);
  events.get('moamon-garden-closed')();

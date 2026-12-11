@@ -221,14 +221,50 @@ dialog[data-kind=detail],dialog[data-kind=evolution]{max-width:640px}
 .evolution-form{font-size:11px}
 @media(max-width:420px){.evolution-forms{gap:1px;grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr)}.evolution-form{padding:2px;font-size:10px}.evolution-arrow svg{width:12px}}
 
+/* Cozy dressing room: independent of habitat progression and the focus clock. */
+.scene:not([data-theme=forest]){filter:none;background-blend-mode:normal}
+.scene[data-theme=sea],.theme-swatch.sea{background-image:url('../assets/garden-themes/sea.svg')}
+.scene[data-theme=winter],.theme-swatch.winter{background-image:url('../assets/garden-themes/winter.svg')}
+.scene[data-theme=meadow],.theme-swatch.meadow{background-image:url('../assets/garden-themes/meadow.svg')}
+.scene:not([data-theme=forest]) :is(.sunbeam,.firefly){display:none}
+.scene[data-theme=sea] .scene-island{background:#feddb376}
+.scene[data-theme=winter] .scene-island{background:#edfdff80}
+.scene[data-theme=meadow] .scene-island{background:#dbe9a270}
+.scene-props{position:absolute;inset:0;pointer-events:none;z-index:2}
+.scene-prop{position:absolute;top:65%;width:clamp(44px,10%,76px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 4px 1px #253c3b38)}
+.scene-prop.slot-0{left:15%;top:71%}.scene-prop.slot-1{right:15%}
+.garden-customizer{max-width:1360px;margin:18px 40px 0;border:1px solid #c8d2b9;border-radius:14px;background:#faf6e9;color:#2c4a3c}
+.garden-customizer summary{min-height:44px;padding:12px 16px;font-weight:700;cursor:pointer}
+.garden-customizer summary small{font-weight:500;color:#526548;margin-inline-start:6px}
+.garden-customizer-body{padding:0 14px 14px}
+.garden-theme-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.garden-theme-list button,.garden-prop-list button{min-height:44px;border:1px solid #bccbb1;border-radius:9px;background:#f5f0e1;padding:6px;color:#2c4a3c;font-size:13px}
+.garden-theme-list button[aria-pressed=true],.garden-prop-list button[aria-pressed=true]{outline:2px solid #426244;outline-offset:-2px;background:#e8efdc}
+.theme-swatch{display:block;height:clamp(28px,6vw,58px);border-radius:5px;background-position:center;background-size:cover;margin-bottom:5px}
+.theme-swatch.forest{background-image:url('../assets/garden.svg')}
+.garden-prop-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.garden-prop-list button{padding-inline:10px}
+.garden-customizer :is(button,summary):focus-visible{outline:3px solid #9d5832;outline-offset:1px}
+@media(min-width:1440px){.garden-customizer{margin-inline:auto}}
+@media(max-width:760px){.garden-customizer{margin:12px 16px 0}.scene-prop.slot-0{left:12%}.scene-prop.slot-1{right:12%}}
+@media(max-width:420px){.garden-theme-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* Pet acting: long idle rests, brief focused nods, three affectionate responses. */
 .scene-pet>.sprite{transform-origin:50% 92%}
 .scene-pet[data-mood=idle]>.sprite{animation:pet-idle-life 19s steps(2,end) infinite}
+.scene-pet[data-mood=idle][data-act=perk]>.sprite{animation-name:pet-perk;animation-duration:15s}
+.scene-pet[data-mood=idle][data-act=flutter]>.sprite{animation-name:pet-drift;animation-duration:13s}
+.scene-pet[data-mood=idle][data-act=pounce]>.sprite{animation-name:pet-tiptoe;animation-duration:17s}
+@keyframes pet-perk{0%,39%,62%,100%{transform:none}45%,51%{transform:rotate(-4deg) scale(.98,1.03)}56%{transform:rotate(3deg)}}
+@keyframes pet-drift{0%,37%,66%,100%{transform:none}44%{transform:translate(-2px,-5px) rotate(-3deg)}52%{transform:translate(2px,-8px) rotate(3deg)}59%{transform:translate(1px,-3px)}}
+@keyframes pet-tiptoe{0%,49%,73%,100%{transform:none}54%{transform:translateY(2px) scale(1.03,.96)}60%{transform:translate(2px,-6px)}66%{transform:translateX(3px)}}
 .scene-pet[data-mood=focus]>.sprite{animation:pet-working 4s steps(2,end) infinite}
 .scene-pet[data-mood=focus]::after{content:"···";position:absolute;right:5%;top:0;color:#f3efce;background:#294c3b;padding:0 8px;border-radius:4px;font:700 20px monospace}
-.scene-pet.petted[data-affection=bounce]>.sprite{animation:pet-love-bounce 1.4s steps(3,end) both}
-.scene-pet.petted[data-affection=nuzzle]>.sprite{animation:pet-love-nuzzle 1.4s steps(3,end) both}
-.scene-pet.petted[data-affection=wiggle]>.sprite{animation:pet-love-wiggle 1.4s steps(3,end) both}
+.scene-pet[data-act].petted[data-affection=bounce]>.sprite{animation:pet-love-bounce 1.4s steps(3,end) both}
+.scene-pet[data-act].petted[data-affection=nuzzle]>.sprite{animation:pet-love-nuzzle 1.4s steps(3,end) both}
+.scene-pet[data-act].petted[data-affection=wiggle]>.sprite{animation:pet-love-wiggle 1.4s steps(3,end) both}
+.scene-pet[data-act].petted[data-affection=flutter]>.sprite{animation:pet-affection-flutter 1.4s steps(3,end) both}
+@keyframes pet-affection-flutter{0%,100%{transform:none}27%{transform:translate(-4px,-12px) rotate(-5deg)}52%{transform:translate(4px,-10px) rotate(5deg)}75%{transform:translateY(-4px)}}
 @keyframes pet-idle-life{0%,25%,50%,70%,100%{transform:translateY(0)}12%,38%{transform:translateY(-2px)}74%{transform:translateX(-3px) rotate(-3deg)}78%{transform:translateX(3px) rotate(3deg)}82%{transform:translateX(0)}90%,96%{transform:scaleY(.95)}}
 @keyframes pet-working{0%,82%,100%{transform:translateY(0)}88%,94%{transform:translateY(2px) scaleY(.98)}}
 @keyframes pet-love-bounce{0%,35%,70%,100%{transform:translateY(0)}18%,52%{transform:translateY(-10px)}80%{transform:scale(1.04,.96)}}

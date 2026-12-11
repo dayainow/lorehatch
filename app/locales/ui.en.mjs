@@ -209,6 +209,18 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 정원 설정|Garden settings
 편안하게 보기|Comfort settings
 동작 줄이기|Reduce motion
+정원 꾸미기|Decorate the garden
+정원 테마|Garden themes
+숲 정원|Forest Garden
+조개해변 정원|Seashell Garden
+눈꽃 정원|Snowbell Garden
+꽃바람 정원|Blossom Garden
+조개껍데기|Seashell
+꼬마 등대|Little lighthouse
+눈사람 친구|Snow friend
+눈빛 랜턴|Snowlight lantern
+튤립 화단|Tulip bed
+작은 물뿌리개|Little watering can
 정원 소품|Garden decorations
 들꽃|Wildflowers
 버섯|Mushrooms

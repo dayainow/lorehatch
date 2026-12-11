@@ -138,6 +138,31 @@ test('every rendered catalog and dialog has English copy, including composed lab
  tick();
  assert.equal(run('state.active.progress'),1);
 
+ // Theme and decoration changes are playable without ending an active focus session.
+ assert.equal(run('running'),true);
+ const gardenClick=dataset=>events.get('click')({target:{closest:()=>({dataset,hasAttribute:()=>false})}});
+ for(const [theme,prop] of [['sea','shell'],['winter','snowfriend'],['meadow','tulips']]){
+  gardenClick({theme});
+  assert.equal(run('running'),true);
+  assert.equal(run('state.active.progress'),1);
+  assert.match(run('scene()'),new RegExp('data-theme="'+theme+'"'));
+  assert.ok(run('scene()').includes(prop+'.svg'));
+  check(run('decorateGarden()'));
+  gardenClick({prop});
+  assert.ok(!run('scene()').includes(prop+'.svg'));
+  assert.match(run('decorateGarden()'),new RegExp('data-prop="'+prop+'" aria-pressed="false"'));
+ }
+ gardenClick({theme:'forest'});
+ assert.match(run('scene()'),/data-theme="forest"/);
+ for(const [id,act,touch] of [['G02','perk','nuzzle'],['G01','flutter','flutter'],['D01','pounce','bounce']]){
+  context.testPet=domain.confirmReady(domain.selectEgg(domain.initialState(),id));
+  run('state=testPet');
+  assert.match(run('scene()'),new RegExp('data-act="'+act+'"'));
+  gardenClick({action:'pet'});
+  assert.equal(get('.scene-pet').dataset.affection,touch);
+ }
+ run('state=fixture');
+
  // The same action works from the garden, mobile quick bar, and Mac menu.
  const id=catalog.starters[0];
  run(`detail('${id}')`);

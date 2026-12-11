@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {IDS,initialState,selectEgg,confirmReady,earn,parseSave,setPartner,renamePet,MODES} from '../app/domain.mjs';
+import {IDS,initialState,selectEgg,confirmReady,earn,parseSave,setPartner,renamePet,MODES,chooseGardenTheme,toggleGardenProp} from '../app/domain.mjs';
 import {load,persist,keyFor} from '../app/storage.mjs';
 const date='2026-10-29';
 const start=()=>confirmReady(selectEgg(initialState('demo',date),'D01'));
@@ -133,4 +133,24 @@ test('old normal saves keep earned time when moving to faster growth',()=>{
  s.phase='growth_ready';s.active.progress=4500;s.total=4500;s.daily=4500;
  const ready=parseSave(JSON.stringify(s));assert.equal(ready.bank,3600);assert.equal(ready.active.progress,900);
  s.active.progress=4501;assert.throws(()=>parseSave(JSON.stringify(s)));
+});
+
+test('garden themes and props survive reload without changing pets or other saves',()=>{
+ const store=memory(), original=advance(start(),5);
+ persist(store,original);
+ const normal=initialState('normal',date);persist(store,normal);
+ assert.deepEqual(parseSave(JSON.stringify(original)),original);
+ for(const [theme,prop] of [['sea','shell'],['winter','snowfriend'],['meadow','tulips']]){
+  let s=chooseGardenTheme(original,theme);
+  assert.equal(toggleGardenProp(s,'unknown'),s);
+  assert.deepEqual(s.settings.garden,{theme,hidden:[]});
+  s=toggleGardenProp(s,prop);persist(store,s);
+  const reopened=load(store,'demo').state;
+  assert.deepEqual(reopened.settings.garden,{theme,hidden:[prop]});
+  assert.deepEqual({...reopened,settings:original.settings},original);
+  assert.deepEqual(toggleGardenProp(reopened,prop).settings.garden,{theme,hidden:[]});
+  assert.deepEqual(load(store,'normal').state,normal);
+ }
+ const malformed={...original,settings:{...original.settings,garden:{theme:'__proto__',hidden:['not-a-prop']}}};
+ assert.deepEqual(parseSave(JSON.stringify(malformed)),original);
 });

@@ -5,6 +5,20 @@ export const habitatOf=id=>Math.floor(IDS.indexOf(id)/6);
 export const openHabitat=s=>Math.min(habitatNames.length-1,Math.floor(s.pets.filter(p=>p.stage==='adult').length/6));
 export const MODES = Object.freeze({ normal: { hatch: 300, growth: 900, cap: 9000 }, demo: { hatch: 15, growth: 30, cap: 9000 } });
 export const SAVE_VERSION = 1;
+export const gardenProps=Object.freeze({
+  forest:Object.freeze([]), sea:Object.freeze(['shell','lighthouse']),
+  winter:Object.freeze(['snowfriend','lantern']), meadow:Object.freeze(['tulips','wateringcan'])
+});
+export function chooseGardenTheme(state,theme){
+  if(!Object.hasOwn(gardenProps,theme)||state.settings.garden?.theme===theme)return state;
+  return {...state,settings:{...state.settings,garden:{theme,hidden:[]}}};
+}
+export function toggleGardenProp(state,prop){
+  const garden=state.settings.garden;
+  if(!garden||!gardenProps[garden.theme].includes(prop))return state;
+  const hidden=garden.hidden.includes(prop)?garden.hidden.filter(id=>id!==prop):[...garden.hidden,prop];
+  return {...state,settings:{...state.settings,garden:{...garden,hidden}}};
+}
 export function dayKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 }
@@ -94,6 +108,9 @@ export function parseSave(text, expectedMode) {
   if (!number(s.bank,s.mode==='normal'?18000:135) || !number(s.daily,cfg.cap) || !number(s.total,Number.MAX_SAFE_INTEGER) || s.daily > s.total) fail();
   if (typeof s.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.day) || !validDate(`${s.day}T12:00:00Z`) || new Date(`${s.day}T12:00:00Z`).toISOString().slice(0,10)!==s.day || typeof s.tutorialClaimed !== 'boolean') fail();
   if (!s.settings || typeof s.settings.reducedMotion !== 'boolean' || !['flowers','mushrooms','stones'].includes(s.settings.decoration)) fail();
+  // An invalid cosmetic preference falls back to the old forest without losing pets.
+  const garden=s.settings.garden;
+  const validGarden=garden&&Object.hasOwn(gardenProps,garden.theme)&&Array.isArray(garden.hidden);
   const activePhase = ['incubating','hatch_ready','raising','growth_ready'].includes(s.phase);
   if (activePhase) {
     if (!s.active || !IDS.includes(s.active.id) || !number(s.active.progress,validationTarget)) fail();
@@ -118,7 +135,7 @@ export function parseSave(text, expectedMode) {
     bank:s.bank, day:s.day, daily:s.daily, total:s.total, tutorialClaimed:s.tutorialClaimed,
     ...(s.activity?{activity:{enabled:s.activity.enabled,lastBucket:s.activity.lastBucket,since:s.activity.since}}:{}),
     ...(s.memories?{memories:[...s.memories]}:{}),
-    settings:{ reducedMotion:s.settings.reducedMotion, decoration:s.settings.decoration } };
+    settings:{ reducedMotion:s.settings.reducedMotion, decoration:s.settings.decoration,...(validGarden?{garden:{theme:garden.theme,hidden:gardenProps[garden.theme].filter(id=>garden.hidden.includes(id))}}:{}) } };
 }
 
 // Split short active ticks at local midnight; neither side can reopen a past bucket.

@@ -356,7 +356,13 @@ async function shareImage(){
 function showInstall(){
  pause();openModal(`<span class="eyebrow">어디서든 나의 작은 정원</span><h2 id="modal-title">모아몬 설치하기</h2><p>원하는 방식으로 정원을 가까이 두세요. 웹과 데스크톱 앱의 진행은 파일로 옮길 수 있어요.</p><section class="setting-section"><h3>macOS 앱 다운로드</h3><p>Mac용 앱은 배포 준비 중이에요. 공개된 설치 파일이 있는지 릴리스 목록에서 확인해 주세요.</p><a class="primary" href="${REPOSITORY}/releases" target="_blank" rel="noopener noreferrer">공개 릴리스 확인 ↗</a><p class="hint">개발자 서명·공증 전의 알파 버전입니다. macOS가 실행을 제한하면 아래 안내를 확인하세요.</p></section><section class="setting-section"><h3>브라우저 앱으로 설치</h3>${installationAvailable()?'<button class="primary full" data-action="install-now">이 기기에 앱 설치</button>':''}<p>Chrome·Edge: 주소창의 설치 아이콘 또는 메뉴의 ‘앱 설치’<br>Mac Safari: 파일 → Dock에 추가<br>iPhone·iPad Safari: 공유 → 홈 화면에 추가</p><p>설치 메뉴의 이름과 지원 여부는 브라우저에 따라 달라요. 한 번 온라인으로 연 뒤 앱 화면을 오프라인에서도 다시 열 수 있어요.</p></section><section class="setting-section"><h3>기존 펫 옮기기</h3><p>지금 정원의 설정에서 ‘파일 내보내기’를 누른 뒤, 새 앱의 같은 모드에서 ‘파일 가져오기’를 선택하세요. 브라우저와 앱 저장은 자동으로 합쳐지지 않아요.</p><a class="source-link" href="${REPOSITORY}/blob/main/docs/17-install.md" target="_blank" rel="noopener noreferrer">설치·업데이트·복구 안내 ↗</a></section>`,'install');
 }
-function closeModal(){const modal=$('#modal');modal.close();render();if(modalReturnFocus)document.querySelector(modalReturnFocus)?.focus({preventScroll:true});}
+function closeModal(){
+ const modal=$('#modal');
+ // The hatch button is replaced by the focus action once the egg becomes a companion.
+ const returnFocus=modal.dataset.kind==='celebration'?'main [data-action="toggle"]':modalReturnFocus;
+ modal.close();render();
+ if(returnFocus)$(returnFocus)?.focus({preventScroll:true});
+}
 function switchMode(next){pause();location.href='./?lang='+locale+(next==='demo'?'&mode=demo':'');}
 const mutations=new Set(['confirm','toggle','start-after-hatch','reset']);
 document.addEventListener('click',event=>{

@@ -44,6 +44,8 @@ test('every rendered catalog and dialog has English copy, including composed lab
  get('.first-hatch-target').focus=()=>{focusedFirstEgg=true;};
  const clickEgg=(dataset)=>events.get('click')({target:{closest:()=>({dataset,hasAttribute:()=>false})}});
  const shells=['sprout','cloud','glimmer'];
+ let nextStepFocus=0;
+ get('main [data-action="toggle"]').focus=()=>nextStepFocus++;
  for(const gardenMode of ['normal','demo']){
   context.start=domain.initialState(gardenMode);
   run('state=start;lockOwned=false');
@@ -88,6 +90,15 @@ test('every rendered catalog and dialog has English copy, including composed lab
    clickEgg({action:'confirm'});
    assert.equal(run('state.pets[0].id'),id);
    assert.ok(get('#modal').innerHTML.includes(id+'-baby-0.svg'));
+   assert.match(run('gardenPage()'),/data-action="toggle"/);
+   const priorFocus=nextStepFocus;
+   if(i%2===0){
+    let handled=false;
+    events.get('cancel')({target:{id:'modal'},preventDefault(){handled=true;}});
+    assert.equal(handled,true);
+   }else clickEgg({action:'close'});
+   assert.equal(nextStepFocus,priorFocus+1);
+   assert.equal(run('running'),false);
    clickEgg({action:'confirm'});
    assert.equal(run('state.pets.length'),1);
    assert.equal(storageModule.load(context.storage,gardenMode).state.pets[0].id,id);

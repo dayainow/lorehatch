@@ -238,6 +238,12 @@ dialog[data-kind=detail],dialog[data-kind=evolution]{max-width:640px}
 .scene[data-theme=sea] .scene-island{background:#feddb376}
 .scene[data-theme=winter] .scene-island{background:#edfdff80}
 .scene[data-theme=meadow] .scene-island{background:#dbe9a270}
+/* Keep the garden caption and size control legible over sand, snow and flowers. */
+.scene:not([data-theme=forest]) .scene-bottom{gap:8px}
+.scene:not([data-theme=forest]) .scene-bottom>span,
+.scene:not([data-theme=forest]) .scene-small{background:#18372ce8;color:#fff7dd;border-radius:12px;padding:6px 9px}
+.scene:not([data-theme=forest]) .scene-small{flex-shrink:0}
+.scene:not([data-theme=forest]) .scene-small:focus-visible{outline:3px solid #fff7dd;outline-offset:-4px}
 .scene-props{position:absolute;inset:0;pointer-events:none;z-index:2}
 .scene-prop{position:absolute;top:65%;width:clamp(44px,10%,76px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 4px 1px #253c3b38)}
 .scene-prop.slot-0{left:15%;top:71%}.scene-prop.slot-1{right:15%}

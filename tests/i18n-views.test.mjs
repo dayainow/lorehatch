@@ -111,4 +111,35 @@ test('every rendered catalog and dialog has English copy, including composed lab
  run(`detail('${id}')`);
  assert.match(get('#modal').innerHTML,/data-stage="adult" aria-pressed="true"/);
 
+ // Each starter can make the first memory straight from its hatch celebration.
+ const memorySaves=new Map();
+ context.storage={getItem:key=>memorySaves.get(key)??null,setItem:(key,value)=>memorySaves.set(key,value)};
+ const click=dataset=>events.get('click')({target:{closest:()=>({dataset,hasAttribute:()=>false})}});
+ let previousNormal;
+ for(const saveMode of ['normal','demo'])for(const starter of catalog.starters){
+  context.fixture=domain.selectEgg(domain.initialState(saveMode),starter);
+  run('state=fixture; lockOwned=true; saveBlocked=false; running=false');
+  click({action:'confirm'});
+  const celebration=get('#modal').innerHTML;
+  assert.match(celebration,/data-action="start-after-hatch"[^]*data-action="first-memory"/);
+  assert.match(i18n.translateText('첫 추억 만들기','en'),/Make our first memory/);
+  check(celebration);
+  click({action:'first-memory'});
+  const [question,,correct]=journal.encounters[starter];
+  assert.ok(get('#modal').innerHTML.includes(question));
+  assert.equal(run('running'),false);
+  click({memoryId:starter,choice:String((correct+1)%3)});
+  assert.ok(get('#modal').innerHTML.includes('다른 방법도 생각해 볼까요?'));
+  assert.equal(storageModule.load(context.storage,saveMode).state.memories,undefined);
+  click({memoryId:starter,choice:String(correct)});
+  const saved=storageModule.load(context.storage,saveMode).state;
+  assert.deepEqual(saved.memories,[starter]);
+  assert.equal(saved.total,0);
+  context.fixture=saved;
+  run(`state=fixture; encounterPage('${starter}')`);
+  assert.match(get('#modal').innerHTML,/추억 수첩에 기록했어요/);
+  if(saveMode==='normal')previousNormal=memorySaves.get(storageModule.keyFor('normal'));
+  else assert.equal(memorySaves.get(storageModule.keyFor('normal')),previousNormal);
+ }
+
 });

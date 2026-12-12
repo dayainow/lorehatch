@@ -29,8 +29,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const name=id=>{const nickname=state.pets.find(p=>p.id===id)?.nickname;return nickname?'\uE000'+nickname.replace(/[\uE000\uE001]/g,'')+'\uE001':t(content[id]?.name??'');};
 const time=s=>`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,'0')}`;
 const duration=s=>mode==='demo'?`${Math.ceil(s)}초`:`${Math.floor(Math.ceil(Math.max(0,s))/60)}분 ${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}초`;
+const spriteBase=(id,stage)=>id==='egg'?'egg':`${id}-${stage}`;
+const portraitStage=pet=>pet.finalForm?'final':pet.stage;
 function sprite(id,stage='baby',extra='') {
- const base=id==='egg'?'egg':`${id}-${stage}`;
+ const base=spriteBase(id,stage);
  return `<span class="sprite ${extra}" aria-hidden="true"><img src="./assets/sprites/${base}-0.svg" alt=""><img src="./assets/sprites/${base}-1.svg" alt=""></span>`;
 }
 // The shell is a clue, not a preview of the companion inside.
@@ -128,7 +130,7 @@ function scene() {
   const art=`<img ${id==='picnic'?'':`class="scene-prop slot-${i}"`} src="./assets/garden-themes/${id}.svg" alt="" width="64" height="64">`;
   return id==='picnic'?`<button class="scene-prop slot-${i} picnic-basket" data-ritual="feed" data-picnic aria-label="소풍 간식 주기" aria-describedby="garden-care-response" ${canWrite()?'':'disabled'}>${art}<span aria-hidden="true">✦</span></button>`:art;
  }).join('')}</div>`:''}
- ${partner?`<button data-mood="${running?'focus':'idle'}" data-act="${petAct(partner.id)}" class="scene-pet ${egg?'with-egg':''}" data-action="pet" aria-label="${esc(name(partner.id))} 쓰다듬기">${sprite(partner.id,partner.finalForm?'final':partner.stage)}<span class="pet-heart" aria-hidden="true">♥</span>${hasPicnic()?'<span class="picnic-bite" aria-hidden="true"><img src="./assets/garden-themes/berry-bite.svg" alt="" width="24" height="24"></span>':''}<span class="pet-tag">${esc(name(partner.id))}<small>파트너</small></span></button>`:''}
+ ${partner?`<button data-mood="${running?'focus':'idle'}" data-act="${petAct(partner.id)}" class="scene-pet ${egg?'with-egg':''}" data-action="pet" aria-label="${esc(name(partner.id))} 쓰다듬기">${sprite(partner.id,portraitStage(partner))}<span class="pet-heart" aria-hidden="true">♥</span>${hasPicnic()?'<span class="picnic-bite" aria-hidden="true"><img src="./assets/garden-themes/berry-bite.svg" alt="" width="24" height="24"></span>':''}<span class="pet-tag">${esc(name(partner.id))}<small>파트너</small></span></button>`:''}
  ${firstHatch?`<button class="scene-egg ready first-hatch-target" data-action="confirm" ${canWrite()?'':'disabled'}>${shell(state.active.id)}<span class="pet-tag">알을 톡 눌러 부화시키기</span></button>`:egg?`<div class="scene-egg ${partner?'secondary':''} ${state.phase==='hatch_ready'?'ready':''}">${sprite('egg')}<span class="pet-tag">${state.phase==='hatch_ready'?'만날 준비가 됐어요':'알을 품고 있어요'}</span></div>`:''}
  ${!partner&&!egg?`<div class="empty-nest">${sprite('egg')}<p>작은 만남이 기다리고 있어요</p></div>`:''}
  ${partner?`<button class="scene-decorate" data-action="decorate" aria-controls="garden-customizer"><span aria-hidden="true">✿</span> 정원 꾸미기</button>`:''}
@@ -361,7 +363,7 @@ function help(){
 const localShareNote='이 미리보기는 내 기기에서만 열려요. 공유하려면 카드 이미지를 저장하세요.';
 function share(){
  const url=shareableURL(desktop?SITE:location.href);
- pause();openModal(`<span class="eyebrow">A LITTLE GARDEN TO SHARE</span><h2 id="modal-title">작은 정원을 나눠보세요</h2><div class="share-preview">${state.pets.length?state.pets.map(p=>sprite(p.id,p.stage)).join(''):sprite('egg')}<strong>내 펫 도감</strong><span>${state.pets.length} / ${Object.keys(content).length}종 · ${state.pets.filter(p=>p.stage==='adult').length}종 성장</span></div><p>카드에는 모은 펫과 성장 수만 담아요. 별명과 함께한 시간은 포함하지 않아요.</p><div class="button-row"><button class="primary" data-action="share-image">카드 이미지 저장</button>${url?'<button class="secondary" data-action="share-link">링크 공유</button>':''}</div>${url?`<label class="share-label" for="share-url">공유할 주소</label><input id="share-url" class="share-url" readonly value="${esc(url)}"><p class="modal-note">다른 사람은 자신의 새 정원에서 시작해요.</p>`:`<p class="modal-note">${localShareNote}</p>`}`,'share');
+ pause();openModal(`<span class="eyebrow">A LITTLE GARDEN TO SHARE</span><h2 id="modal-title">작은 정원을 나눠보세요</h2><div class="share-preview">${state.pets.length?state.pets.map(p=>sprite(p.id,portraitStage(p))).join(''):sprite('egg')}<strong>내 펫 도감</strong><span>${state.pets.length} / ${Object.keys(content).length}종 · ${state.pets.filter(p=>p.stage==='adult').length}종 성장</span></div><p>카드에는 모은 펫과 성장 수만 담아요. 별명과 함께한 시간은 포함하지 않아요.</p><div class="button-row"><button class="primary" data-action="share-image">카드 이미지 저장</button>${url?'<button class="secondary" data-action="share-link">링크 공유</button>':''}</div>${url?`<label class="share-label" for="share-url">공유할 주소</label><input id="share-url" class="share-url" readonly value="${esc(url)}"><p class="modal-note">다른 사람은 자신의 새 정원에서 시작해요.</p>`:`<p class="modal-note">${localShareNote}</p>`}`,'share');
 }
 async function shareLink(){
  const url=shareableURL(desktop?SITE:location.href);if(!url){notify(localShareNote);return;}
@@ -379,7 +381,7 @@ async function shareImage(){
  ctx.fillStyle='#e5ead0';ctx.font='18px sans-serif';ctx.fillText(locale==='en'?'MOAMON · MY LITTLE GARDEN':'모아몬 · 나의 작은 정원',72,88);
  ctx.font='bold 46px sans-serif';ctx.fillText(t('내 펫 도감'),72,160);
  const pets=state.pets.map(p=>({...p}));const ids=pets.length?pets:[{id:'egg'}];
- const images=await Promise.all(ids.map(p=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=new URL(`../assets/sprites/${p.id==='egg'?'egg':p.id+'-'+p.stage}-0.svg`,import.meta.url).href;})));
+ const images=await Promise.all(ids.map(p=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=new URL(`../assets/sprites/${spriteBase(p.id,portraitStage(p))}-0.svg`,import.meta.url).href;})));
  const tile=Math.min(224,Math.floor(864/images.length));ctx.imageSmoothingEnabled=false;images.forEach((img,i)=>ctx.drawImage(img,480-images.length*tile/2+i*tile,430-tile,tile,tile));
  ctx.fillStyle='#315a42';ctx.font='bold 26px sans-serif';ctx.fillText(t(`${pets.length} / ${Object.keys(content).length}종 · ${pets.filter(p=>p.stage==='adult').length}종 성장`),64,528);
  ctx.font='18px sans-serif';ctx.fillText(t('알에서 시작하는 작은 만남. 함께 키워보세요.'),64,567);

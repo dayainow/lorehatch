@@ -165,6 +165,48 @@ test('every rendered catalog and dialog has English copy, including composed lab
  assert.doesNotMatch(get('#modal').innerHTML,/data-action="share-link"|id="share-url"/);
  await run('shareLink()');
  assert.equal(shareAttempts.length,0);
+ // The preview and PNG compose the visible form of each owned pet, never its nickname or focus history.
+ const savedShareState=run('state');
+ context.sharedPets=[
+  {id:'D01',stage:'baby',nickname:'Private nickname'},
+  {id:'G01',stage:'adult'},
+  {id:'G02',stage:'adult',finalForm:true},
+ ];
+ run('state={...state,pets:sharedPets,partner:"G02",total:123456}');
+ const calls=[];
+ context.document.createElement=tag=>{
+  assert.equal(tag,'canvas');
+  const context2d={fillRect(){},fillText(text){calls.push(['text',text]);},
+   drawImage(img){calls.push(['sprite',new URL(img.src).pathname.split('/').at(-1)]);}};
+  return {getContext:()=>context2d,toBlob(cb,type){calls.push(['mime',type]);cb({type});}};
+ };
+ context.Image=class {set src(url){this.url=url;this.onload();}get src(){return this.url;}};
+ context.downloadFile=async(_blob,fileName)=>calls.push(['filename',fileName]);
+ const forms=['D01-baby-0.svg','G01-adult-0.svg','G02-final-0.svg'];
+ for(const cardLocale of ['en','ko']){
+  context.locale=cardLocale;i18n.setLocale(cardLocale);
+  calls.length=0;
+  run('share()');
+  const preview=get('#modal').innerHTML;
+  assert.deepEqual([...preview.matchAll(/assets\/sprites\/([^"/]+-0[.]svg)/g)].map(m=>m[1]),forms);
+  assert.match(preview,/3 \/ 30종 · 2종 성장/);
+  assert.doesNotMatch(preview,/Private nickname|123456/);
+  await run('shareImage()');
+  assert.deepEqual(calls.filter(([op])=>op==='sprite').map(([,file])=>file),forms);
+  assert.ok(calls.some(([op,text])=>op==='text'&&text===(cardLocale==='ko'?'모아몬 · 나의 작은 정원':'MOAMON · MY LITTLE GARDEN')));
+  assert.match(calls.filter(([op])=>op==='text').map(([,text])=>text).join(' '),/3 \/ 30/);
+  assert.doesNotMatch(JSON.stringify(calls),/Private nickname|123456/);
+  assert.deepEqual(calls.slice(-2),[['mime','image/png'],['filename','lorehatch-garden.png']]);
+ }
+ for(const file of forms)await readFile(new URL('../assets/sprites/'+file,import.meta.url));
+ run('state={...state,pets:[],partner:null};share()');
+ assert.match(get('#modal').innerHTML,/assets\/sprites\/egg-0[.]svg/);
+ calls.length=0;
+ await run('shareImage()');
+ assert.deepEqual(calls.filter(([op])=>op==='sprite'),[['sprite','egg-0.svg']]);
+ context.oldShareState=savedShareState;
+ run('state=oldShareState');
+ context.locale='en';i18n.setLocale('en');
  // A sprite load failure must only suggest share options available in this build.
  context.document.createElement=tag=>{
   assert.equal(tag,'canvas');

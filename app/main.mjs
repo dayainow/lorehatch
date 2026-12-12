@@ -97,10 +97,12 @@ const gardenCareActions={
  feed:{label:'간식 주기',symbol:'✿',response:'간식을 오물오물 먹고 눈을 반짝여요.'},
  play:{label:'같이 놀기',symbol:'✦',response:'신나서 폴짝! 한 번 더 놀고 싶은가 봐요.'}
 };
+const picnicResponse='모아몬이 딸기 간식을 오물오물 먹어요.';
+const hasPicnic=()=>gardenTheme()==='meadow'&&!hiddenGardenProps(state).includes('picnic');
 function gardenCare(){
  const pet=state.pets.find(p=>p.id===state.partner);if(!pet)return '';
  const done=dailyCare(pet);
- const caption=done.length===2?'오늘도 다정한 시간을 보냈어요.':'간식 하나, 놀이 한 번. 천천히 친해져요.';
+ const caption=hasPicnic()&&canWrite()?'소풍 바구니를 눌러 딸기 간식을 나눠봐요.':done.length===2?'오늘도 다정한 시간을 보냈어요.':'간식 하나, 놀이 한 번. 천천히 친해져요.';
  return `<section class="garden-care" aria-labelledby="garden-care-title"><div class="garden-care-peek" aria-hidden="true">${sprite(pet.id,pet.finalForm?'final':pet.stage)}</div><div class="garden-care-copy"><span class="eyebrow">LITTLE DAILY RITUALS</span><h2 id="garden-care-title">오늘의 돌봄</h2><p id="garden-care-response" role="status">${caption}</p></div><div class="garden-care-actions">${Object.entries(gardenCareActions).map(([id,item])=>`<button class="secondary" data-ritual="${id}" ${canWrite()?'':'disabled'}><span aria-hidden="true">${item.symbol}</span> ${item.label}${done.includes(id)?'<small>오늘 했어요</small>':''}</button>`).join('')}</div></section>`;
 }
 function reactInGarden(kind){
@@ -108,7 +110,7 @@ function reactInGarden(kind){
  el.classList.remove('petted');
  const act=petAct(state.partner);
  if(lastPetReaction!==state.partner){lastPetReaction=state.partner;lastPetReactionIndex=0;}
- el.dataset.affection=kind==='feed'?'nuzzle':kind==='play'?({perk:'bounce',pounce:'wiggle',flutter:'flutter'})[act]:({perk:['nuzzle','wiggle'],flutter:['flutter','nuzzle'],pounce:['bounce','wiggle']})[act][lastPetReactionIndex++%2];
+ el.dataset.affection=kind==='picnic'?'picnic':kind==='feed'?'nuzzle':kind==='play'?({perk:'bounce',pounce:'wiggle',flutter:'flutter'})[act]:({perk:['nuzzle','wiggle'],flutter:['flutter','nuzzle'],pounce:['bounce','wiggle']})[act][lastPetReactionIndex++%2];
  void el.offsetWidth;
  el.classList.add('petted');
  clearTimeout(reactionTimer);reactionTimer=setTimeout(()=>el.classList.remove('petted'),1400);
@@ -121,8 +123,12 @@ function scene() {
  const hidden=hiddenGardenProps(state);
  return `<section class="scene" data-region="${partner?habitatOf(partner.id):0}" data-theme="${theme}" aria-label="${themeNames[theme]}"><div class="scene-top"><span class="scene-label"><i></i> ${theme==='forest'?habitatNames[partner?habitatOf(partner.id):0]:themeNames[theme]}</span><span class="scene-counter">${state.pets.filter(p=>p.stage==='adult').length} / ${Object.keys(content).length} 진화</span></div><div class="sunbeam"></div><div class="scene-island" aria-hidden="true"></div><div class="firefly f1"></div><div class="firefly f2"></div><div class="firefly f3"></div>
  ${theme==='forest'?`<div class="garden-decor ${state.settings.decoration}" aria-hidden="true">${state.settings.decoration==='flowers'?'<i>✿</i><i>✿</i><i>✿</i>':state.settings.decoration==='mushrooms'?'<i>♠</i><i>♠</i><i>♠</i>':'<i>◆</i><i>◆</i><i>◆</i>'}</div>`:''}
- ${partner?`<div class="scene-props" aria-hidden="true">${gardenProps[theme].map((id,i)=>hidden.includes(id)?'':`<img class="scene-prop slot-${i}" src="./assets/garden-themes/${id}.svg" alt="" width="64" height="64">`).join('')}</div>`:''}
- ${partner?`<button data-mood="${running?'focus':'idle'}" data-act="${petAct(partner.id)}" class="scene-pet ${egg?'with-egg':''}" data-action="pet" aria-label="${esc(name(partner.id))} 쓰다듬기">${sprite(partner.id,partner.finalForm?'final':partner.stage)}<span class="pet-heart" aria-hidden="true">♥</span><span class="pet-tag">${esc(name(partner.id))}<small>파트너</small></span></button>`:''}
+ ${partner?`<div class="scene-props">${gardenProps[theme].map((id,i)=>{
+  if(hidden.includes(id))return '';
+  const art=`<img ${id==='picnic'?'':`class="scene-prop slot-${i}"`} src="./assets/garden-themes/${id}.svg" alt="" width="64" height="64">`;
+  return id==='picnic'?`<button class="scene-prop slot-${i} picnic-basket" data-ritual="feed" data-picnic aria-label="소풍 간식 주기" aria-describedby="garden-care-response" ${canWrite()?'':'disabled'}>${art}<span aria-hidden="true">✦</span></button>`:art;
+ }).join('')}</div>`:''}
+ ${partner?`<button data-mood="${running?'focus':'idle'}" data-act="${petAct(partner.id)}" class="scene-pet ${egg?'with-egg':''}" data-action="pet" aria-label="${esc(name(partner.id))} 쓰다듬기">${sprite(partner.id,partner.finalForm?'final':partner.stage)}<span class="pet-heart" aria-hidden="true">♥</span>${hasPicnic()?'<span class="picnic-bite" aria-hidden="true"><img src="./assets/garden-themes/berry-bite.svg" alt="" width="24" height="24"></span>':''}<span class="pet-tag">${esc(name(partner.id))}<small>파트너</small></span></button>`:''}
  ${firstHatch?`<button class="scene-egg ready first-hatch-target" data-action="confirm" ${canWrite()?'':'disabled'}>${shell(state.active.id)}<span class="pet-tag">알을 톡 눌러 부화시키기</span></button>`:egg?`<div class="scene-egg ${partner?'secondary':''} ${state.phase==='hatch_ready'?'ready':''}">${sprite('egg')}<span class="pet-tag">${state.phase==='hatch_ready'?'만날 준비가 됐어요':'알을 품고 있어요'}</span></div>`:''}
  ${!partner&&!egg?`<div class="empty-nest">${sprite('egg')}<p>작은 만남이 기다리고 있어요</p></div>`:''}
  ${partner?`<button class="scene-decorate" data-action="decorate" aria-controls="garden-customizer"><span aria-hidden="true">✿</span> 정원 꾸미기</button>`:''}
@@ -423,15 +429,18 @@ document.addEventListener('click',event=>{
  }
  if(Object.hasOwn(gardenCareActions,b.dataset.ritual)){
   if(!canWrite()||!state.partner)return;
-  const action=b.dataset.ritual,next=recordDailyCare(state,state.partner,action);
+  const fromBasket=b.dataset.picnic!==undefined;
+  if(fromBasket&&!hasPicnic())return;
+  const action=b.dataset.ritual,picnic=action==='feed'&&hasPicnic();
+  const next=recordDailyCare(state,state.partner,action);
   if(next!==state)commit(next);
   if(saveBlocked){$('#garden-notice')?.focus();return;}
-  $(`button[data-ritual="${action}"]`)?.focus({preventScroll:true});
-  reactInGarden(action);
+  $(fromBasket?'button[data-picnic]':`.garden-care-actions button[data-ritual="${action}"]`)?.focus({preventScroll:true});
+  reactInGarden(picnic?'picnic':action);
   const peek=$('.garden-care-peek');
   if(peek){delete peek.dataset.reaction;void peek.offsetWidth;peek.dataset.reaction=action;}
   const response=$('#garden-care-response');
-  if(response)response.textContent=t(gardenCareActions[action].response);
+  if(response)response.textContent=t(picnic?picnicResponse:gardenCareActions[action].response);
   return;
  }
  if(b.dataset.care){

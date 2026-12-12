@@ -1,5 +1,8 @@
 // Korean source phrases map to reviewed English display strings only, never save data.
 export const ui = Object.fromEntries(`
+소풍 간식 주기|Share a picnic snack
+소풍 바구니를 눌러 딸기 간식을 나눠봐요.|Tap the picnic basket to share a strawberry snack.
+모아몬이 딸기 간식을 오물오물 먹어요.|Your Moamon happily munches on a strawberry.
 부화|Hatching
 모아몬 홈|Moamon home
 모아몬 도감|Moamon Field Guide

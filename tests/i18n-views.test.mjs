@@ -229,7 +229,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
  get('#garden-customizer').scrollIntoView=options=>{editorScrolled=options.behavior==='instant';};
  const petBeforeRitual=run('state.partner');
  let restoredCareFocus=0;
- get('button[data-ritual="feed"]').focus=()=>restoredCareFocus++;
+ get('.garden-care-actions button[data-ritual="feed"]').focus=()=>restoredCareFocus++;
  check(run('gardenCare()'));
  gardenClick({ritual:'feed'});
  assert.equal(get('.scene-pet').dataset.affection,'nuzzle');
@@ -274,6 +274,35 @@ test('every rendered catalog and dialog has English copy, including composed lab
   assert.ok(!run('scene()').includes(prop+'.svg'));
   assert.match(run('decorateGarden()'),new RegExp('data-prop="'+prop+'" aria-pressed="false"'));
  }
+ // A visible meadow basket opens the same snack ritual, with no new reward or focus side effect.
+ run('state={...state,pets:state.pets.map(p=>p.id===state.partner?{...p,dailyCare:undefined}:p)};render()');
+ let basketFocused=0;
+ get('button[data-picnic]').focus=()=>basketFocused++;
+ assert.match(run('scene()'),/<button[^>]+data-picnic[^>]+aria-label="소풍 간식 주기"/);
+ check(run('scene()'));check(run('gardenCare()'));
+ gardenClick({ritual:'feed',picnic:''});
+ assert.equal(get('.scene-pet').dataset.affection,'picnic');
+ assert.match(get('#garden-care-response').textContent,/strawberry/);
+ assert.equal(basketFocused,1);
+ assert.deepEqual([...run('dailyCare(state.pets.find(p=>p.id===state.partner))')],['feed']);
+ const beforePicnic=run('state');
+ assert.equal(run('running'),true);
+ assert.equal(run('state.active.progress'),1);
+ gardenClick({ritual:'feed'});
+ assert.equal(get('.scene-pet').dataset.affection,'picnic');
+ assert.equal(run('state'),beforePicnic);
+ run('lockOwned=false');
+ assert.match(run('scene()'),/data-picnic[^>]+disabled>/);
+ assert.doesNotMatch(run('gardenCare()'),/소풍 바구니를 눌러/);
+ gardenClick({ritual:'feed',picnic:''});
+ assert.equal(basketFocused,1);
+ run('lockOwned=true');
+ gardenClick({prop:'picnic'});
+ assert.doesNotMatch(run('scene()'),/data-picnic|berry-bite[.]svg/);
+ gardenClick({ritual:'feed',picnic:''});
+ assert.equal(basketFocused,1);
+ gardenClick({ritual:'feed'});
+ assert.equal(get('.scene-pet').dataset.affection,'nuzzle');
  // Revisit a previously decorated room without resetting its prop selection.
  gardenClick({theme:'sea'});
  assert.ok(!run('scene()').includes('shell.svg'));

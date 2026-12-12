@@ -26,3 +26,16 @@ test('garden window palettes keep themed text and focus rings readable',async()=
   await access(new URL(motif,new URL('../app/style.css',import.meta.url)));
  }
 });
+
+test('garden scene focus has two edges for light and dark art',async()=>{
+ const css=await readFile(new URL('../app/style.css',import.meta.url),'utf8');
+ const gardenRule=/:root\[data-garden-theme\] \.scene :is\(button,a\):focus-visible \{/;
+ const [,gold]=css.match(new RegExp(gardenRule.source+'outline-color:(#[a-f0-9]{6})'))??[];
+ const [,green]=css.match(new RegExp(gardenRule.source+'box-shadow:0 0 0 8px (#[a-f0-9]{6})'))??[];
+ assert.ok(gold&&green);
+ assert.ok(contrast(gold,green)>=3);
+ // Source palette samples; not a contrast scan of the rendered viewport.
+ for(const snow of ['#dfeef0','#e2ecf1','#9db7cf'])assert.ok(contrast(green,snow)>=3);
+ assert.ok(contrast(gold,'#163c39')>=3);
+ assert.match(css,/box-shadow:none;outline-color:Highlight/);
+});

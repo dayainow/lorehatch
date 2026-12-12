@@ -54,6 +54,33 @@ dialog{padding:32px;width:min(740px,calc(100% - 32px));border-radius:10px;scroll
 .cover-cast figure:nth-child(2) {align-self: flex-start; transform: translateY(-16%)}
 .cover-cast .sprite {width: clamp(65px, 10vw, 160px); height: auto; aspect-ratio: 1}
 .cover-cast figcaption {color: #fffbe7; background: #254437; padding: 4px 10px; font-size: 12px; border-radius: 2px}
+/* First nest: three original pixel shells with recognizable marks, even without color. */
+.starter-eggs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,430px);align-self:center;justify-self:center}
+.starter-egg{--card:#f4efda;--wash:#efe3b6;display:grid;place-items:center;align-content:center;gap:5px;min-width:0;min-height:104px;padding:9px 4px 12px;color:#254337;background:radial-gradient(ellipse at 50% 75%,var(--wash),var(--card) 74%);border:2px solid #fffaf0;border-radius:48% 48% 13px 13px;box-shadow:0 4px 0 #18392f66;text-align:center;line-height:1.2}
+.starter-egg.sprout{--card:#f4f8e5;--wash:#d8ebbd}
+.starter-egg.cloud{--card:#f4f5fc;--wash:#d9e2f9}
+.starter-egg.glimmer{--card:#fff3e9;--wash:#f8d9ce}
+.starter-egg strong{padding-inline:2px;font-size:clamp(12px,1.5vw,16px)}
+.first-shell{display:inline-grid;place-items:center;width:96px;max-width:100%;aspect-ratio:1}
+.first-shell img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.starter-egg:hover:not(:disabled),.starter-egg:focus-visible{box-shadow:0 4px 0 #18392f66,inset 0 0 0 2px #537360}
+.starter-egg:focus-visible{outline:3px solid #bd7e34;outline-offset:2px}
+.starter-egg:disabled{opacity:.7;cursor:not-allowed}
+dialog .starter-eggs{margin:24px auto 8px}
+.scene-egg>.first-shell{width:142px}
+.first-hatch-target{min-width:44px;min-height:44px;padding:4px 8px 2px;border-radius:16px}
+.first-hatch-target .pet-tag{display:block;width:max-content;max-width:calc(100vw - 100px);margin:1px auto 0;padding:7px 10px;border-radius:14px;background:#17372c;color:#fff8e1;line-height:1.25}
+.first-hatch-target:focus-visible{outline:3px solid #ffe8a1;outline-offset:3px}
+.first-hatch-target:not(:disabled)>.first-shell{transform-origin:50% 82%;animation:first-shell-wobble .72s ease-out both}
+@keyframes first-shell-wobble{0%,100%{transform:rotate(0)}28%{transform:rotate(-6deg)}56%{transform:rotate(5deg)}79%{transform:rotate(-2deg)}}
+.reduce-motion .first-hatch-target>.first-shell{animation:none!important}
+@media(forced-colors:active){.first-hatch-target:focus-visible{outline-color:Highlight}.first-hatch-target .pet-tag{border:1px solid ButtonText}}
+
+.portrait>.first-shell{width:48px}
+@media(max-width:760px){.starter-eggs{gap:6px}.starter-egg strong{font-size:12px}.starter-egg .first-shell{width:72px}.scene-egg>.first-shell{width:110px}}
+@media(forced-colors:active){.starter-egg{border-color:ButtonText}.starter-egg:focus-visible{outline-color:Highlight}}
+
+
 .primary.pause {color: #fff}
 @media (max-width: 700px) {
   .forest-cover {grid-template-columns: 1fr; padding: 28px 24px 20px; gap: 18px; min-height: 0}
@@ -202,14 +229,83 @@ dialog[data-kind=detail],dialog[data-kind=evolution]{max-width:640px}
 .evolution-form{font-size:11px}
 @media(max-width:420px){.evolution-forms{gap:1px;grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr)}.evolution-form{padding:2px;font-size:10px}.evolution-arrow svg{width:12px}}
 
+/* Cozy dressing room: independent of habitat progression and the focus clock. */
+.scene:not([data-theme=forest]){filter:none;background-blend-mode:normal}
+.scene[data-theme=sea],.theme-swatch.sea{background-image:url('../assets/garden-themes/sea.svg')}
+.scene[data-theme=winter],.theme-swatch.winter{background-image:url('../assets/garden-themes/winter.svg')}
+.scene[data-theme=meadow],.theme-swatch.meadow{background-image:url('../assets/garden-themes/meadow.svg')}
+.scene:not([data-theme=forest]) :is(.sunbeam,.firefly){display:none}
+.scene[data-theme=sea] .scene-island{background:#feddb376}
+.scene[data-theme=winter] .scene-island{background:#edfdff80}
+.scene[data-theme=meadow] .scene-island{background:#dbe9a270}
+/* Keep the garden caption and size control legible over sand, snow and flowers. */
+.scene:not([data-theme=forest]) .scene-bottom{gap:8px}
+.scene:not([data-theme=forest]) .scene-bottom>span,
+.scene:not([data-theme=forest]) .scene-small{background:#18372ce8;color:#fff7dd;border-radius:12px;padding:6px 9px}
+.scene:not([data-theme=forest]) .scene-small{flex-shrink:0}
+.scene:not([data-theme=forest]) .scene-small:focus-visible{outline:3px solid #fff7dd;outline-offset:-4px}
+.scene-props{position:absolute;inset:0;pointer-events:none;z-index:2}
+.scene-prop{position:absolute;top:65%;width:clamp(44px,10%,76px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 4px 1px #253c3b38)}
+.scene-prop.slot-0{left:15%;top:71%}.scene-prop.slot-1{right:15%}
+.scene-prop.slot-2,.scene-prop.slot-3{width:clamp(32px,8%,60px)}
+.scene-prop.slot-2{left:6%;top:53%}.scene-prop.slot-3{right:6%;top:51%}
+.garden-care{max-width:1360px;margin:16px 40px 0;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#fbf3e6;border:1px solid #dacbb7;border-radius:15px;color:#294a3b}
+.garden-care-peek{display:grid;place-items:center;width:60px;height:60px;flex:none;border-radius:50%;background:#e8edd4}
+.garden-care-peek .sprite{width:56px;height:56px}
+.garden-care-copy{flex:1 1 145px;min-width:0}
+.garden-care-peek[data-reaction=feed]{animation:garden-snack .65s ease-out}
+.garden-care-peek[data-reaction=play]{animation:garden-play .65s ease-out}
+@keyframes garden-snack{35%,70%{transform:scale(1.09,.92)}}
+@keyframes garden-play{40%{transform:translateY(-7px) rotate(-7deg)}70%{transform:translateY(-3px) rotate(4deg)}}
+.reduce-motion .garden-care-peek{animation:none}
+@media(prefers-reduced-motion:reduce){.garden-care-peek{animation:none}}
+.garden-care h2{font-size:18px;letter-spacing:-.4px;margin:3px 0 0}.garden-care p{font-size:13px;margin:2px 0 0}
+.garden-care-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:0 1 240px}
+.garden-care-actions button{min-height:44px;padding:8px;font-size:13px;background:#f3e7d5;color:#2e4940}
+.garden-care-actions button small{display:block;font-size:11px;color:#4b654d}
+.garden-care-actions button span{color:#925341}
+@media(min-width:1440px){.garden-care{margin-inline:auto}}
+@media(max-width:760px){.garden-care{margin:12px 16px 0;padding:12px 14px;gap:8px}.garden-care-actions{flex-basis:100%}}
+/* Keep the editor reachable from the scene without competing with the first egg. */
+.scene-decorate{position:absolute;z-index:4;top:56px;right:24px;min-height:44px;padding:7px 11px;border:1px solid #dce5ba8c;border-radius:14px;background:#18372ce8;color:#fff7dd;font-size:12px;font-weight:700}
+.scene-decorate span{display:inline-block;margin-inline-end:3px;color:#e0edaf}
+.scene-decorate:focus-visible{outline:3px solid #ffe8a1;outline-offset:2px}
+.garden-customizer{scroll-margin-block-start:16px}
+@media(max-width:760px){.scene-decorate{top:53px;right:12px}}
+@media(forced-colors:active){.scene-decorate{border-color:ButtonText}.scene-decorate:focus-visible{outline-color:Highlight}}
+.garden-customizer{max-width:1360px;margin:18px 40px 0;border:1px solid #c8d2b9;border-radius:14px;background:#faf6e9;color:#2c4a3c}
+.garden-customizer summary{min-height:44px;padding:12px 16px;font-weight:700;cursor:pointer}
+.garden-customizer summary small{font-weight:500;color:#526548;margin-inline-start:6px}
+.garden-customizer-body{padding:0 14px 14px}
+.garden-theme-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.garden-theme-list button,.garden-prop-list button{min-height:44px;border:1px solid #bccbb1;border-radius:9px;background:#f5f0e1;padding:6px;color:#2c4a3c;font-size:13px}
+.garden-theme-list button[aria-pressed=true],.garden-prop-list button[aria-pressed=true]{outline:2px solid #426244;outline-offset:-2px;background:#e8efdc}
+.theme-swatch{display:block;height:clamp(28px,6vw,58px);border-radius:5px;background-position:center;background-size:cover;margin-bottom:5px}
+.theme-swatch.forest{background-image:url('../assets/garden.svg')}
+.garden-prop-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.garden-prop-list button{padding-inline:10px}
+.garden-decor-done{display:block;min-height:44px;margin:12px 0 0 auto}
+.garden-customizer :is(button,summary):focus-visible{outline:3px solid #9d5832;outline-offset:1px}
+@media(min-width:1440px){.garden-customizer{margin-inline:auto}}
+@media(max-width:760px){.garden-customizer{margin:12px 16px 0}.scene-prop.slot-0{left:12%}.scene-prop.slot-1{right:12%}}
+@media(max-width:420px){.garden-theme-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* Pet acting: long idle rests, brief focused nods, three affectionate responses. */
 .scene-pet>.sprite{transform-origin:50% 92%}
 .scene-pet[data-mood=idle]>.sprite{animation:pet-idle-life 19s steps(2,end) infinite}
+.scene-pet[data-mood=idle][data-act=perk]>.sprite{animation-name:pet-perk;animation-duration:15s}
+.scene-pet[data-mood=idle][data-act=flutter]>.sprite{animation-name:pet-drift;animation-duration:13s}
+.scene-pet[data-mood=idle][data-act=pounce]>.sprite{animation-name:pet-tiptoe;animation-duration:17s}
+@keyframes pet-perk{0%,39%,62%,100%{transform:none}45%,51%{transform:rotate(-4deg) scale(.98,1.03)}56%{transform:rotate(3deg)}}
+@keyframes pet-drift{0%,37%,66%,100%{transform:none}44%{transform:translate(-2px,-5px) rotate(-3deg)}52%{transform:translate(2px,-8px) rotate(3deg)}59%{transform:translate(1px,-3px)}}
+@keyframes pet-tiptoe{0%,49%,73%,100%{transform:none}54%{transform:translateY(2px) scale(1.03,.96)}60%{transform:translate(2px,-6px)}66%{transform:translateX(3px)}}
 .scene-pet[data-mood=focus]>.sprite{animation:pet-working 4s steps(2,end) infinite}
 .scene-pet[data-mood=focus]::after{content:"···";position:absolute;right:5%;top:0;color:#f3efce;background:#294c3b;padding:0 8px;border-radius:4px;font:700 20px monospace}
-.scene-pet.petted[data-affection=bounce]>.sprite{animation:pet-love-bounce 1.4s steps(3,end) both}
-.scene-pet.petted[data-affection=nuzzle]>.sprite{animation:pet-love-nuzzle 1.4s steps(3,end) both}
-.scene-pet.petted[data-affection=wiggle]>.sprite{animation:pet-love-wiggle 1.4s steps(3,end) both}
+.scene-pet[data-act].petted[data-affection=bounce]>.sprite{animation:pet-love-bounce 1.4s steps(3,end) both}
+.scene-pet[data-act].petted[data-affection=nuzzle]>.sprite{animation:pet-love-nuzzle 1.4s steps(3,end) both}
+.scene-pet[data-act].petted[data-affection=wiggle]>.sprite{animation:pet-love-wiggle 1.4s steps(3,end) both}
+.scene-pet[data-act].petted[data-affection=flutter]>.sprite{animation:pet-affection-flutter 1.4s steps(3,end) both}
+@keyframes pet-affection-flutter{0%,100%{transform:none}27%{transform:translate(-4px,-12px) rotate(-5deg)}52%{transform:translate(4px,-10px) rotate(5deg)}75%{transform:translateY(-4px)}}
 @keyframes pet-idle-life{0%,25%,50%,70%,100%{transform:translateY(0)}12%,38%{transform:translateY(-2px)}74%{transform:translateX(-3px) rotate(-3deg)}78%{transform:translateX(3px) rotate(3deg)}82%{transform:translateX(0)}90%,96%{transform:scaleY(.95)}}
 @keyframes pet-working{0%,82%,100%{transform:translateY(0)}88%,94%{transform:translateY(2px) scaleY(.98)}}
 @keyframes pet-love-bounce{0%,35%,70%,100%{transform:translateY(0)}18%,52%{transform:translateY(-10px)}80%{transform:scale(1.04,.96)}}
@@ -217,3 +313,101 @@ dialog[data-kind=detail],dialog[data-kind=evolution]{max-width:640px}
 @keyframes pet-love-wiggle{0%,100%{transform:scale(1)}20%,60%{transform:scale(1.08,.92) rotate(-4deg)}40%,80%{transform:scale(.96,1.04) rotate(4deg)}}
 .reduce-motion .scene-pet>.sprite{animation:none!important;transform:none!important}
 @media(prefers-reduced-motion:reduce){.scene-pet>.sprite{animation:none!important;transform:none!important}}
+
+/* Stationery for each garden. Keep the illustrated scene and egg choices untouched. */
+:root {
+  --trim-paper:#f5f0e5; --trim-card:#eef0e1; --trim-wash:#e4ead9;
+  --trim-edge:#bec9af; --trim-accent:#396048; --trim-strong:#284b37;
+  --trim-focus:#754319; --trim-motif:url('../assets/garden-themes/birdhouse.svg');
+}
+:root[data-garden-theme="sea"] {
+  --trim-paper:#f2f7f5; --trim-card:#e8f2ef; --trim-wash:#deede9;
+  --trim-edge:#abc7c0; --trim-accent:#28645f; --trim-strong:#174e4d;
+  --trim-focus:#70401e; --trim-motif:url('../assets/garden-themes/shell.svg');
+}
+:root[data-garden-theme="winter"] {
+  --trim-paper:#f4f6fa; --trim-card:#edf0f8; --trim-wash:#e4e9f4;
+  --trim-edge:#b6c1d7; --trim-accent:#455a83; --trim-strong:#334769;
+  --trim-focus:#6c4381; --trim-motif:url('../assets/garden-themes/snowfriend.svg');
+}
+:root[data-garden-theme="meadow"] {
+  --trim-paper:#f9f3f3; --trim-card:#f8ebed; --trim-wash:#f1e0e7;
+  --trim-edge:#d7b9c3; --trim-accent:#83475f; --trim-strong:#673248;
+  --trim-focus:#76364e; --trim-motif:url('../assets/garden-themes/tulips.svg');
+}
+:root,body {background:var(--trim-paper)}
+.header {background:transparent;border-color:var(--trim-edge)}
+.header .nav-button.active {color:var(--trim-strong)}
+.nav-button.active::after {background:var(--trim-accent);border-radius:2px}
+.focus-panel {background:var(--trim-card);border-color:var(--trim-edge)}
+.focus-panel :is(.active-pet,.daily,.activity-status) {border-color:var(--trim-edge)}
+.focus-panel .eyebrow {color:var(--trim-strong)}
+.focus-panel .eyebrow::before {
+  content:""; display:inline-block; width:20px; height:20px; margin-inline-end:6px;
+  vertical-align:middle; image-rendering:pixelated;
+  background:var(--trim-motif) center / contain no-repeat;
+}
+.garden-care,.garden-customizer,.quick-actions {
+  background-color:var(--trim-card);border-color:var(--trim-edge);
+}
+.garden-care-actions .secondary,.garden-prop-list button,.duration-options {
+  background-color:var(--trim-wash);color:var(--trim-strong);
+}
+.garden-care-actions .secondary :is(span,small),.duration-options button,
+.garden-customizer summary small {color:var(--trim-strong)}
+.garden-theme-list button[aria-pressed=true],.garden-prop-list button[aria-pressed=true] {
+  background-color:var(--trim-wash);outline-color:var(--trim-accent);color:var(--trim-strong);
+}
+.primary:not(.pause) {background-color:var(--trim-accent);box-shadow:0 3px 0 var(--trim-strong);color:#fffaf2}
+.primary:not(.pause):hover:not(:disabled) {background-color:var(--trim-strong)}
+.primary:not(.pause):active:not(:disabled) {box-shadow:none}
+dialog {
+  background:linear-gradient(180deg,var(--trim-wash) 0 8px,var(--trim-paper) 8px);
+  border-color:var(--trim-edge);border-radius:19px;
+}
+.close-modal {color:var(--trim-strong)}
+:root[data-garden-theme] :is(button,a,summary):focus-visible {outline-color:var(--trim-focus)}
+:root[data-garden-theme] .scene :is(button,a):focus-visible {outline-color:#ffe8a1}
+@media(forced-colors:active) {
+  :root[data-garden-theme] :is(button,a,summary):focus-visible,
+  :root[data-garden-theme] .scene :is(button,a):focus-visible {outline-color:Highlight}
+}
+
+/* A visible basket doubles as a snack button without another control in the rail. */
+.scene-props {z-index:auto}
+.scene-props > img {z-index:2}
+.scene-prop.picnic-basket {
+  z-index:4;pointer-events:auto;width:clamp(44px,8%,60px);aspect-ratio:1;
+  display:grid;place-items:center;padding:0;border-radius:28%;line-height:1;
+}
+.picnic-basket img {display:block;width:100%;height:auto;pointer-events:none}
+.picnic-basket:not(:disabled) {background:#fff9e8b8;box-shadow:inset 0 0 0 1px #926854}
+.picnic-basket span {
+  position:absolute;inset-inline-end:-3px;top:-3px;display:grid;place-items:center;
+  width:17px;height:17px;background:#643f4d;color:#fff7e6;border-radius:50%;font-size:10px;
+}
+.picnic-basket:disabled span {display:none}
+.picnic-basket:disabled {opacity:1}
+.picnic-bite {
+  display:none;position:absolute;inset-inline-end:8%;top:8%;z-index:1;pointer-events:none;
+  width:34px;height:34px;place-items:center;border:2px solid #764b5b;
+  border-radius:12px 12px 12px 4px;background:#fff4e2;
+}
+.picnic-bite img {image-rendering:pixelated}
+.scene-pet.petted[data-affection=picnic] .picnic-bite {display:grid}
+.scene-pet.petted[data-affection=picnic] .pet-heart {animation:none}
+.scene-pet.petted[data-affection=picnic]>.sprite {animation:picnic-munch .65s steps(2,end) 2}
+@keyframes picnic-munch {
+  0%,100% {transform:none}
+  26%,66% {transform:translateY(3px) scale(1.03,.94)}
+  45%,83% {transform:translateY(-2px) scale(.98,1.02)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .scene-pet.petted[data-affection=picnic]>.sprite {animation:none}
+}
+/* Keep keyboard focus visible both over dark forest and over snow. */
+:root[data-garden-theme] .scene :is(button,a):focus-visible {box-shadow:0 0 0 8px #17372c}
+@media(forced-colors:active) {
+  :root[data-garden-theme] .scene :is(button,a):focus-visible {box-shadow:none;outline-color:Highlight}
+  .picnic-basket:not(:disabled) {border:1px solid ButtonText}
+}

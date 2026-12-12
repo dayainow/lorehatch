@@ -9,6 +9,7 @@ import * as journal from '../app/journal.mjs';
 import * as activity from '../app/activity.mjs';
 import * as storageModule from '../app/storage.mjs';
 import * as i18n from '../app/i18n.mjs';
+import {shareableURL,shareText} from '../app/share.mjs';
 // Exercise the real view templates without starting a browser, timers, downloads, or native APIs.
 test('every rendered catalog and dialog has English copy, including composed labels',async()=>{
  i18n.setLocale('en');
@@ -19,10 +20,10 @@ test('every rendered catalog and dialog has English copy, including composed lab
  const context=vm.createContext({...domain,...catalog,...notes,...journal,...activity,...storageModule,...i18n,t:i18n.translateText,localize:()=>{},
   desktop:null,storage:{getItem:()=>null},localStorage:{getItem:()=>null},navigator:{language:'en'},URL,URLSearchParams,Date,Math,JSON,CSS:{escape:s=>s},
   location:{search:'?lang=en',href:'http://localhost/?lang=en'},
-  document:{documentElement:{},body:{classList:{toggle(){},contains:()=>false}},activeElement:null,querySelector:selector=>selector==='dialog[open]'?null:get(selector),querySelectorAll:()=>[],addEventListener:(name,listener)=>events.set(name,listener)},
+  document:{documentElement:{setAttribute(key,value){this[key]=value;}},body:{classList:{toggle(){},contains:()=>false}},activeElement:null,querySelector:selector=>selector==='dialog[open]'?null:get(selector),querySelectorAll:()=>[],addEventListener:(name,listener)=>events.set(name,listener)},
   window:{addEventListener:(name,listener)=>events.set(name,listener),matchMedia:()=>({matches:false})},
   performance:{now:()=>monotonicTime},setInterval:callback=>{tick=callback;},setTimeout(){},clearTimeout(){},
-  installed:()=>false,installationAvailable:()=>false,publicURL:s=>s,SITE:'https://dayainow.github.io/lorehatch/',shareText:()=>''
+  installed:()=>false,installationAvailable:()=>false,shareableURL,SITE:'https://dayainow.github.io/lorehatch/',shareText
  });
  let source=(await readFile(new URL('../app/main.mjs',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
  source=source.slice(0,source.lastIndexOf('\nrender();\nif(desktop)'));
@@ -34,6 +35,102 @@ test('every rendered catalog and dialog has English copy, including composed lab
  };
  const run=expression=>vm.runInContext(expression,context);
  for(const expression of ['gardenPage()','collectionPage()','journalPage()'])check(run(expression));
+ // Three distinct shells are the first entry point and keep their secret across reload.
+ const savedEggs=new Map();
+ context.storage.getItem=key=>savedEggs.get(key)??null;
+ context.storage.setItem=(key,value)=>savedEggs.set(key,value);
+ context.window.scrollTo=()=>{};
+ let focusedFirstEgg=false;
+ get('.first-hatch-target').focus=()=>{focusedFirstEgg=true;};
+ const clickEgg=(dataset)=>events.get('click')({target:{closest:()=>({dataset,hasAttribute:()=>false})}});
+ const shells=['sprout','cloud','glimmer'];
+ let nextStepFocus=0;
+ get('main [data-action="toggle"]').focus=()=>nextStepFocus++;
+ for(const gardenMode of ['normal','demo']){
+  context.start=domain.initialState(gardenMode);
+  run('state=start;lockOwned=false');
+  assert.equal((run('gardenPage()').match(/data-egg="[A-Z0-9]+" disabled/g)??[]).length,3);
+  run('lockOwned=true');
+  for(const [i,id] of catalog.starters.entries()){
+   run('state=start;page="garden"');
+   const cover=run('gardenPage()');
+   assert.equal((cover.match(/data-egg=/g)??[]).length,3);
+   assert.doesNotMatch(cover,/-baby-0\.svg/);
+   shells.forEach(shell=>assert.ok(cover.includes('/eggs/'+shell+'.svg')));
+   catalog.starters.forEach(starter=>assert.ok(!cover.includes(catalog.content[starter].name)));
+   run('eggs()');
+   const picker=get('#modal').innerHTML;
+   check(picker);
+   assert.doesNotMatch(picker,/-baby-0\.svg/);
+   focusedFirstEgg=false;
+   clickEgg({egg:id});
+   assert.equal(focusedFirstEgg,true);
+   assert.equal(run('state.phase'),'hatch_ready');
+   assert.equal(run('state.pets.length'),0);
+   const hatchView=run('gardenPage()');
+   assert.ok(hatchView.includes('/eggs/'+shells[i]+'.svg'));
+   assert.ok(!hatchView.includes(catalog.content[id].name));
+   check(hatchView);
+   assert.doesNotMatch(hatchView,/data-action="decorate"/);
+   assert.doesNotMatch(hatchView,/data-ritual=|birdhouse\.svg/);
+   assert.match(hatchView,/<button class="scene-egg ready first-hatch-target" data-action="confirm"[^>]*>/);
+   run('lockOwned=false');
+   assert.match(run('scene()'),/data-action="confirm" disabled>/);
+   clickEgg({action:'confirm'});
+   assert.equal(run('state.pets.length'),0);
+   run('lockOwned=true');
+   context.reopened=storageModule.load(context.storage,gardenMode).state;
+   assert.equal(context.reopened.active.id,id);
+   run('state=reopened');
+   const menu=[];
+   context.desktop={menu:(...args)=>menu.push(args)};
+   run('previousMenu="";updateMenu()');
+   assert.equal(menu[0][2],'egg');
+   assert.ok(!menu[0][0].includes(i18n.translateText(catalog.content[id].name,'en')));
+   context.desktop=null;
+   clickEgg({action:'confirm'});
+   assert.equal(run('state.pets[0].id'),id);
+   assert.ok(get('#modal').innerHTML.includes(id+'-baby-0.svg'));
+   assert.match(run('gardenPage()'),/data-action="toggle"/);
+   const priorFocus=nextStepFocus;
+   if(i%2===0){
+    let handled=false;
+    events.get('cancel')({target:{id:'modal'},preventDefault(){handled=true;}});
+    assert.equal(handled,true);
+   }else clickEgg({action:'close'});
+   assert.equal(nextStepFocus,priorFocus+1);
+   assert.equal(run('running'),false);
+   clickEgg({action:'confirm'});
+   assert.equal(run('state.pets.length'),1);
+   assert.equal(storageModule.load(context.storage,gardenMode).state.pets[0].id,id);
+  }
+  if(gardenMode==='normal')assert.equal(storageModule.load(context.storage,'demo').state.pets.length,0);
+ }
+ assert.equal(storageModule.load(context.storage,'normal').state.pets[0].id,catalog.starters.at(-1));
+ // When disk writes fail, the warning wins over the egg toast or hatch celebration.
+ const successfulSet=context.storage.setItem;
+ context.storage.setItem=()=>{throw new Error('storage quota');};
+ let noticeFocus=0;
+ get('#garden-notice').focus=()=>noticeFocus++;
+ get('#toast').textContent='';
+ run('state=initialState();lockOwned=true');
+ clickEgg({egg:catalog.starters[0]});
+ assert.equal(run('saveBlocked'),true);
+ assert.equal(noticeFocus,1);
+ assert.equal(get('#toast').textContent,'');
+ assert.match(get('#app').innerHTML,/id="garden-notice"[^>]*>저장 공간에 기록하지 못했어요/);
+ assert.match(run('scene()'),/data-action="confirm" disabled>/);
+ assert.equal(i18n.translateText(run('notice'),'en'),'Could not save progress. Export a copy from settings.');
+ get('#modal').innerHTML='';
+ run('saveBlocked=false');
+ clickEgg({action:'confirm'});
+ assert.equal(run('saveBlocked'),true);
+ assert.equal(noticeFocus,2);
+ assert.equal(get('#modal').innerHTML,'');
+ assert.equal(run('state.pets[0].id'),catalog.starters[0]); // still available for manual export
+ context.storage.setItem=successfulSet;
+ run('saveBlocked=false;notice=""');
+ run('state=initialState();lockOwned=false');
  for(const id of domain.IDS){run(`detail('${id}')`);check(get('#modal').innerHTML);}
  const full=domain.initialState();full.tutorialClaimed=true;full.phase='complete';full.partner='G02';full.pets=domain.IDS.map(id=>({id,stage:'adult',nickname:'',hatchedAt:'2026-11-11T00:00:00Z',grownAt:'2026-11-11T01:00:00Z',care:['baby','adult']}));
  context.fixture=full;run('state=fixture');
@@ -61,6 +158,82 @@ test('every rendered catalog and dialog has English copy, including composed lab
  }
  run('running=false');
  context.desktop=null;
+ const shareAttempts=[];
+ context.navigator.share=msg=>shareAttempts.push(msg);
+ run('share()');
+ assert.match(get('#modal').innerHTML,/data-action="share-image"/);
+ assert.doesNotMatch(get('#modal').innerHTML,/data-action="share-link"|id="share-url"/);
+ await run('shareLink()');
+ assert.equal(shareAttempts.length,0);
+ // The preview and PNG compose the visible form of each owned pet, never its nickname or focus history.
+ const savedShareState=run('state');
+ context.sharedPets=[
+  {id:'D01',stage:'baby',nickname:'Private nickname'},
+  {id:'G01',stage:'adult'},
+  {id:'G02',stage:'adult',finalForm:true},
+ ];
+ run('state={...state,pets:sharedPets,partner:"G02",total:123456}');
+ const calls=[];
+ context.document.createElement=tag=>{
+  assert.equal(tag,'canvas');
+  const context2d={fillRect(){},fillText(text){calls.push(['text',text]);},
+   drawImage(img){calls.push(['sprite',new URL(img.src).pathname.split('/').at(-1)]);}};
+  return {getContext:()=>context2d,toBlob(cb,type){calls.push(['mime',type]);cb({type});}};
+ };
+ context.Image=class {set src(url){this.url=url;this.onload();}get src(){return this.url;}};
+ context.downloadFile=async(_blob,fileName)=>calls.push(['filename',fileName]);
+ const forms=['D01-baby-0.svg','G01-adult-0.svg','G02-final-0.svg'];
+ for(const cardLocale of ['en','ko']){
+  context.locale=cardLocale;i18n.setLocale(cardLocale);
+  calls.length=0;
+  run('share()');
+  const preview=get('#modal').innerHTML;
+  assert.deepEqual([...preview.matchAll(/assets\/sprites\/([^"/]+-0[.]svg)/g)].map(m=>m[1]),forms);
+  assert.match(preview,/3 \/ 30종 · 2종 성장/);
+  assert.doesNotMatch(preview,/Private nickname|123456/);
+  await run('shareImage()');
+  assert.deepEqual(calls.filter(([op])=>op==='sprite').map(([,file])=>file),forms);
+  assert.ok(calls.some(([op,text])=>op==='text'&&text===(cardLocale==='ko'?'모아몬 · 나의 작은 정원':'MOAMON · MY LITTLE GARDEN')));
+  assert.match(calls.filter(([op])=>op==='text').map(([,text])=>text).join(' '),/3 \/ 30/);
+  assert.doesNotMatch(JSON.stringify(calls),/Private nickname|123456/);
+  assert.deepEqual(calls.slice(-2),[['mime','image/png'],['filename','lorehatch-garden.png']]);
+ }
+ for(const file of forms)await readFile(new URL('../assets/sprites/'+file,import.meta.url));
+ run('state={...state,pets:[],partner:null};share()');
+ assert.match(get('#modal').innerHTML,/assets\/sprites\/egg-0[.]svg/);
+ calls.length=0;
+ await run('shareImage()');
+ assert.deepEqual(calls.filter(([op])=>op==='sprite'),[['sprite','egg-0.svg']]);
+ context.oldShareState=savedShareState;
+ run('state=oldShareState');
+ context.locale='en';i18n.setLocale('en');
+ // A sprite load failure must only suggest share options available in this build.
+ context.document.createElement=tag=>{
+  assert.equal(tag,'canvas');
+  return {getContext:()=>({fillRect(){},fillText(){}})};
+ };
+ let rejectedSprites=0;
+ context.Image=class {set src(url){assert.match(url,/assets\/sprites\//);rejectedSprites++;this.onerror(new Error('sprite unavailable'));}};
+ clickEgg({action:'share-image'});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.ok(rejectedSprites>0);
+ assert.equal(get('#toast').textContent,'Could not create the card image. Reopen this page and try again.');
+ const previewHref=context.location.href;
+ context.location.href='https://dayainow.github.io/lorehatch/?mode=demo#garden';
+ run('share()');
+ assert.match(get('#modal').innerHTML,/data-action="share-link"/);
+ clickEgg({action:'share-image'});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(get('#toast').textContent,'Could not create the image. Please share a link instead.');
+ await run('shareLink()');
+ assert.equal(shareAttempts.at(-1).url,'https://dayainow.github.io/lorehatch/');
+ context.location.href=previewHref;
+ context.desktop={};
+ await run('shareLink()');
+ assert.equal(shareAttempts.length,2);
+ assert.equal(shareAttempts.at(-1).url,'https://dayainow.github.io/lorehatch/');
+ context.desktop=null;
+
  check(run('gardenPage()'));check(run('journalPage()'));
  for(const expression of ['settings()','help()','share()','showInstall()']){run(expression);check(get('#modal').innerHTML);}
  context.desktop={companion:()=>({visible:true,size:144})};run('state.activity={enabled:true}');
@@ -89,6 +262,125 @@ test('every rendered catalog and dialog has English copy, including composed lab
  monotonicTime=2000;
  tick();
  assert.equal(run('state.active.progress'),1);
+
+ // Theme and decoration changes are playable without ending an active focus session.
+ assert.equal(run('running'),true);
+ const gardenClick=dataset=>events.get('click')({target:{closest:()=>({dataset,hasAttribute:()=>false})}});
+ let editorFocused=false,editorScrolled=false;
+ get('#garden-customizer summary').focus=()=>{editorFocused=true;};
+ get('#garden-customizer').scrollIntoView=options=>{editorScrolled=options.behavior==='instant';};
+ const petBeforeRitual=run('state.partner');
+ let restoredCareFocus=0;
+ get('.garden-care-actions button[data-ritual="feed"]').focus=()=>restoredCareFocus++;
+ check(run('gardenCare()'));
+ gardenClick({ritual:'feed'});
+ assert.equal(get('.scene-pet').dataset.affection,'nuzzle');
+ assert.match(get('#garden-care-response').textContent,/munch/);
+ assert.equal(restoredCareFocus,1);
+ assert.match(run('gardenCare()'),/오늘 했어요/);
+ gardenClick({ritual:'play'});
+ assert.equal(get('.garden-care-peek').dataset.reaction,'play');
+ assert.match(get('#garden-care-response').textContent,/happy hop/);
+ assert.equal(run('running'),true);
+ assert.equal(run('state.active.progress'),1);
+ assert.equal(run('state.partner'),petBeforeRitual);
+ assert.equal(run('dailyCare(state.pets[0]).length'),2);
+ check(run('gardenCare()'));
+ const gardenScene=run('scene()');
+ assert.match(gardenScene,/data-action="decorate" aria-controls="garden-customizer"/);
+ check(gardenScene);
+ gardenClick({action:'decorate'});
+ assert.equal(get('#garden-customizer').open,true);
+ assert.equal(editorFocused,true);
+ assert.equal(editorScrolled,true);
+ assert.equal(run('running'),true);
+ assert.equal(run('state.active.progress'),1);
+ assert.match(run('decorateGarden()'),/id="garden-customizer" class="garden-customizer" open/);
+ context.storage.setItem=(key,value)=>savedEggs.set(key,value);
+ for(const [theme,prop] of [['sea','shell'],['winter','snowfriend'],['meadow','tulips']]){
+  gardenClick({theme});
+  assert.equal(run('running'),true);
+  assert.equal(run('state.active.progress'),1);
+  assert.match(run('scene()'),new RegExp('data-theme="'+theme+'"'));
+  assert.equal(context.document.documentElement['data-garden-theme'],theme);
+  run('page="journal";render()');
+  assert.equal(context.document.documentElement['data-garden-theme'],theme);
+  run('page="garden";render()');
+  assert.ok(run('scene()').includes(prop+'.svg'));
+  check(run('decorateGarden()'));
+  context.themeReopened=storageModule.load(context.storage,run('mode')).state;
+  assert.equal(context.themeReopened.settings.garden.theme,theme);
+  run('state=themeReopened;render()');
+  assert.equal(context.document.documentElement['data-garden-theme'],theme);
+  gardenClick({prop});
+  assert.ok(!run('scene()').includes(prop+'.svg'));
+  assert.match(run('decorateGarden()'),new RegExp('data-prop="'+prop+'" aria-pressed="false"'));
+ }
+ // A visible meadow basket opens the same snack ritual, with no new reward or focus side effect.
+ run('state={...state,pets:state.pets.map(p=>p.id===state.partner?{...p,dailyCare:undefined}:p)};render()');
+ let basketFocused=0;
+ get('button[data-picnic]').focus=()=>basketFocused++;
+ assert.match(run('scene()'),/<button[^>]+data-picnic[^>]+aria-label="소풍 간식 주기"/);
+ check(run('scene()'));check(run('gardenCare()'));
+ gardenClick({ritual:'feed',picnic:''});
+ assert.equal(get('.scene-pet').dataset.affection,'picnic');
+ assert.match(get('#garden-care-response').textContent,/strawberry/);
+ assert.equal(basketFocused,1);
+ assert.deepEqual([...run('dailyCare(state.pets.find(p=>p.id===state.partner))')],['feed']);
+ const beforePicnic=run('state');
+ assert.equal(run('running'),true);
+ assert.equal(run('state.active.progress'),1);
+ gardenClick({ritual:'feed'});
+ assert.equal(get('.scene-pet').dataset.affection,'picnic');
+ assert.equal(run('state'),beforePicnic);
+ run('lockOwned=false');
+ assert.match(run('scene()'),/data-picnic[^>]+disabled>/);
+ assert.doesNotMatch(run('gardenCare()'),/소풍 바구니를 눌러/);
+ gardenClick({ritual:'feed',picnic:''});
+ assert.equal(basketFocused,1);
+ run('lockOwned=true');
+ gardenClick({prop:'picnic'});
+ assert.doesNotMatch(run('scene()'),/data-picnic|berry-bite[.]svg/);
+ gardenClick({ritual:'feed',picnic:''});
+ assert.equal(basketFocused,1);
+ gardenClick({ritual:'feed'});
+ assert.equal(get('.scene-pet').dataset.affection,'nuzzle');
+ // Revisit a previously decorated room without resetting its prop selection.
+ gardenClick({theme:'sea'});
+ assert.ok(!run('scene()').includes('shell.svg'));
+ assert.ok(run('scene()').includes('lighthouse.svg'));
+ assert.equal(run('state.active.progress'),1);
+ assert.equal(run('running'),true);
+ assert.match(run('decorateGarden()'),/data-action="finish-decorating"/);
+ let sceneFocused=false,sceneScrolled=false;
+ get('.scene-decorate').focus=options=>{sceneFocused=options.preventScroll;};
+ get('.scene').scrollIntoView=options=>{sceneScrolled=options.behavior==='instant';};
+ gardenClick({action:'finish-decorating'});
+ assert.equal(get('#garden-customizer').open,false);
+ assert.equal(sceneFocused,true);
+ assert.equal(sceneScrolled,true);
+ assert.doesNotMatch(run('decorateGarden()'),/class="garden-customizer" open/);
+ assert.equal(run('state.active.progress'),1);
+ assert.equal(run('running'),true);
+ assert.ok(!run('scene()').includes('shell.svg'));
+ gardenClick({action:'decorate'});
+ gardenClick({theme:'forest'});
+ assert.match(run('scene()'),/data-theme="forest"/);
+ assert.equal(context.document.documentElement['data-garden-theme'],'forest');
+ assert.ok(run('scene()').includes('birdhouse.svg'));
+ gardenClick({prop:'birdhouse'});
+ assert.ok(!run('scene()').includes('birdhouse.svg'));
+
+ for(const [id,act,touch] of [['G02','perk','nuzzle'],['G01','flutter','flutter'],['D01','pounce','bounce']]){
+  context.testPet=domain.confirmReady(domain.selectEgg(domain.initialState(),id));
+  run('state=testPet');
+  assert.match(run('scene()'),new RegExp('data-act="'+act+'"'));
+  gardenClick({action:'pet'});
+  assert.equal(get('.scene-pet').dataset.affection,touch);
+ }
+ run('state={...fixture,settings:{...fixture.settings,garden:{theme:"invalid-theme"}}};render()');
+ assert.equal(context.document.documentElement['data-garden-theme'],'forest');
+ run('state=fixture');
 
  // The same action works from the garden, mobile quick bar, and Mac menu.
  const id=catalog.starters[0];

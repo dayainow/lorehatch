@@ -1,5 +1,8 @@
 // Korean source phrases map to reviewed English display strings only, never save data.
 export const ui = Object.fromEntries(`
+소풍 간식 주기|Share a picnic snack
+소풍 바구니를 눌러 딸기 간식을 나눠봐요.|Tap the picnic basket to share a strawberry snack.
+모아몬이 딸기 간식을 오물오물 먹어요.|Your Moamon happily munches on a strawberry.
 부화|Hatching
 모아몬 홈|Moamon home
 모아몬 도감|Moamon Field Guide
@@ -40,10 +43,19 @@ export const ui = Object.fromEntries(`
 성장까지|Grows in
 확인해 주세요|Ready to reveal
 알 부화시키기|Hatch your egg
+알을 톡 눌러 부화시키기|Tap the egg to hatch
 성장한 모습 보기|Reveal grown form
 완성한 도감 보기|See your complete collection
 다음 알 고르기|Choose the next egg
 첫 알 고르기|Choose your first egg
+이 알에는|Who's hiding
+누가 살까요?|in these eggs?
+마음에 드는 알을 골라요.|Pick the egg that feels like yours.
+새싹 알|Sprout Egg
+구름 알|Cloud Egg
+반짝 알|Twinkle Egg
+첫 번째 알|First Egg
+알이 살짝 흔들려요. 톡 하고 열어볼까요?|The egg is wobbling. Ready to tap it open?
 함께한 시간 선택|Session length
 오늘 함께한 시간|Time together today
 함께한 시간|Time together
@@ -201,7 +213,36 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 정원 설정|Garden settings
 편안하게 보기|Comfort settings
 동작 줄이기|Reduce motion
+정원 꾸미기|Decorate the garden
+꾸미기 완료|Done decorating
+정원 테마|Garden themes
+숲 정원|Forest Garden
+조개해변 정원|Seashell Garden
+눈꽃 정원|Snowbell Garden
+꽃바람 정원|Blossom Garden
+조개껍데기|Seashell
+꼬마 등대|Little lighthouse
+눈사람 친구|Snow friend
+눈빛 랜턴|Snowlight lantern
+튤립 화단|Tulip bed
+작은 물뿌리개|Little watering can
 정원 소품|Garden decorations
+버섯 그루터기|Mushroom stump
+작은 새집|Little birdhouse
+꼬마 게|Little crab
+모래성|Sandcastle
+나무 썰매|Wooden sled
+벙어리장갑|Mittens
+꽃잎 바람개비|Petal pinwheel
+소풍 바구니|Picnic basket
+오늘의 돌봄|Today's care
+오늘도 다정한 시간을 보냈어요.|A sweet little day together.
+간식 하나, 놀이 한 번. 천천히 친해져요.|A snack and a moment of play. Get to know each other at your own pace.
+간식 주기|Give a snack
+같이 놀기|Play together
+오늘 했어요|Done today
+간식을 오물오물 먹고 눈을 반짝여요.|They munch on the snack, eyes sparkling.
+신나서 폴짝! 한 번 더 놀고 싶은가 봐요.|A happy hop! Looks like they'd play again.
 들꽃|Wildflowers
 버섯|Mushrooms
 조약돌|Pebbles
@@ -237,6 +278,7 @@ GitHub에 의견 남기기|Send feedback on GitHub
 내 펫 도감|My companion collection
 카드에는 모은 펫과 성장 수만 담아요. 별명과 함께한 시간은 포함하지 않아요.|Cards show your collection and growth counts, without nicknames or session time.
 카드 이미지 저장|Save card image
+이 미리보기는 내 기기에서만 열려요. 공유하려면 카드 이미지를 저장하세요.|This preview only opens on this device. Save the card image to share it.
 링크 공유|Share link
 공유할 주소|Link to share
 다른 사람은 자신의 새 정원에서 시작해요.|Other players begin in their own new garden.
@@ -266,6 +308,7 @@ iPhone·iPad Safari: 공유 → 홈 화면에 추가|iPhone / iPad Safari: Share
 설치 메뉴에서 다시 시도해 주세요.|Please try again from the install menu.
 진행을 내보내 보관한 뒤 새로고침해 주세요.|Export your progress before reloading.
 이미지를 만들지 못했어요. 링크 공유를 이용해 주세요.|Could not create the image. Please share a link instead.
+카드 이미지를 만들지 못했어요. 화면을 다시 연 뒤 한 번 더 시도해 주세요.|Could not create the card image. Reopen this page and try again.
 만나서 반가워요,|Hello there,
 다 자랐어요,|All grown up,
 아기 모습이 도감에 기록됐어요.|The baby form is recorded in your field guide.

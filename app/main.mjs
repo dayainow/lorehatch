@@ -98,7 +98,12 @@ function decorateGarden(){
 }
 const gardenCareActions={
  feed:{label:'간식 주기',symbol:'✿',response:'간식을 오물오물 먹고 눈을 반짝여요.'},
- play:{label:'같이 놀기',symbol:'✦',response:'신나서 폴짝! 한 번 더 놀고 싶은가 봐요.'}
+ play:{label:'같이 놀기',symbol:'✦'}
+};
+const playByAct={
+ perk:{motion:'bounce',caption:'신이 나서 제자리에서 폴짝 뛰어요.'},
+ flutter:{motion:'flutter',caption:'사뿐히 떠올랐다가 살며시 내려와요.'},
+ pounce:{motion:'wiggle',caption:'몸을 씰룩씰룩 흔들어요.'}
 };
 const picnicResponse='모아몬이 딸기 간식을 오물오물 먹어요.';
 const hasPicnic=()=>gardenTheme()==='meadow'&&!hiddenGardenProps(state).includes('picnic');
@@ -127,12 +132,12 @@ function gardenCare(){
  const day=dayKey(),done=dailyCare(pet,day),caption=careCaption(done);
  return `<section class="garden-care" data-care-day="${day}" aria-labelledby="garden-care-title"><div class="garden-care-peek" aria-hidden="true">${sprite(pet.id,pet.finalForm?'final':pet.stage)}</div><div class="garden-care-copy"><span class="eyebrow">LITTLE DAILY RITUALS</span><h2 id="garden-care-title">오늘의 돌봄</h2><p id="garden-care-response" role="status">${caption}</p></div><div class="garden-care-actions">${Object.entries(gardenCareActions).map(([id,item])=>`<button class="secondary" data-ritual="${id}" ${canWrite()?'':'disabled'}><span aria-hidden="true">${item.symbol}</span> ${item.label}${done.includes(id)?'<small>오늘 했어요</small>':''}</button>`).join('')}</div></section>`;
 }
-function reactInGarden(kind){
+function reactInGarden(kind,play){
  const el=$('.scene-pet');if(!el||!state.partner)return;
  el.classList.remove('petted');
  const act=petAct(state.partner);
  if(lastPetReaction!==state.partner){lastPetReaction=state.partner;lastPetReactionIndex=0;}
- el.dataset.affection=kind==='picnic'?'picnic':kind==='feed'?'nuzzle':kind==='play'?({perk:'bounce',pounce:'wiggle',flutter:'flutter'})[act]:({perk:['nuzzle','wiggle'],flutter:['flutter','nuzzle'],pounce:['bounce','wiggle']})[act][lastPetReactionIndex++%2];
+ el.dataset.affection=kind==='picnic'?'picnic':kind==='feed'?'nuzzle':kind==='play'?play.motion:({perk:['nuzzle','wiggle'],flutter:['flutter','nuzzle'],pounce:['bounce','wiggle']})[act][lastPetReactionIndex++%2];
  void el.offsetWidth;
  el.classList.add('petted');
  clearTimeout(reactionTimer);reactionTimer=setTimeout(()=>el.classList.remove('petted'),1400);
@@ -458,11 +463,12 @@ document.addEventListener('click',event=>{
   if(next!==state)commit(next);
   if(saveBlocked){$('#garden-notice')?.focus();return;}
   $(fromBasket?'button[data-picnic]':`.garden-care-actions button[data-ritual="${action}"]`)?.focus({preventScroll:true});
-  reactInGarden(picnic?'picnic':action);
+  const play=action==='play'?playByAct[petAct(state.partner)]:null;
+  reactInGarden(picnic?'picnic':action,play);
   const peek=$('.garden-care-peek');
   if(peek){delete peek.dataset.reaction;void peek.offsetWidth;peek.dataset.reaction=action;}
   const response=$('#garden-care-response');
-  if(response)response.textContent=t(picnic?picnicResponse:gardenCareActions[action].response);
+  if(response)response.textContent=t(play?play.caption:picnic?picnicResponse:gardenCareActions[action].response);
   return;
  }
  if(b.dataset.care){

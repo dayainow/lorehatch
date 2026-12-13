@@ -244,7 +244,9 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 같이 놀기|Play together
 오늘 했어요|Done today
 간식을 오물오물 먹고 눈을 반짝여요.|They munch on the snack, eyes sparkling.
-신나서 폴짝! 한 번 더 놀고 싶은가 봐요.|A happy hop! Looks like they'd play again.
+몸을 씰룩씰룩 흔들어요.|A little wiggle, then another.
+사뿐히 떠올랐다가 살며시 내려와요.|A soft flutter up, then gently back down.
+신이 나서 제자리에서 폴짝 뛰어요.|One happy hop straight up!
 들꽃|Wildflowers
 버섯|Mushrooms
 조약돌|Pebbles

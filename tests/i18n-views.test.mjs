@@ -296,7 +296,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
  assert.match(run('gardenCare()'),/오늘 했어요/);
  gardenClick({ritual:'play'});
  assert.equal(get('.garden-care-peek').dataset.reaction,'play');
- assert.match(get('#garden-care-response').textContent,/happy hop/);
+ assert.ok(get('#garden-care-response').textContent.length);
  assert.equal(run('running'),true);
  assert.equal(run('state.active.progress'),1);
  assert.equal(run('state.partner'),petBeforeRitual);
@@ -393,6 +393,35 @@ test('every rendered catalog and dialog has English copy, including composed lab
   assert.match(run('scene()'),new RegExp('data-act="'+act+'"'));
   gardenClick({action:'pet'});
   assert.equal(get('.scene-pet').dataset.affection,touch);
+ }
+ // Play tells the same little story as the motion, even when the scene is not visible.
+ const playFocus=[];
+ get('.garden-care-actions button[data-ritual="play"]').focus=options=>playFocus.push(options.preventScroll);
+ for(const [id,motion,ko,en] of [
+  ['D01','wiggle','몸을 씰룩씰룩 흔들어요.','A little wiggle, then another.'],
+  ['G01','flutter','사뿐히 떠올랐다가 살며시 내려와요.','A soft flutter up, then gently back down.'],
+  ['G02','bounce','신이 나서 제자리에서 폴짝 뛰어요.','One happy hop straight up!'],
+ ]){
+  context.testPet=domain.confirmReady(domain.selectEgg(domain.initialState(),id));
+  run('state={...testPet,settings:{...testPet.settings,reducedMotion:true}}');
+  assert.match(run('gardenCare()'),/id="garden-care-response" role="status"/);
+  const before=playFocus.length;
+  for(const [lang,caption] of [['ko',ko],['en',en]]){
+   context.locale=lang;i18n.setLocale(lang);
+   gardenClick({ritual:'play'});
+   assert.equal(get('.scene-pet').dataset.affection,motion);
+   assert.equal(get('#garden-care-response').textContent,caption);
+   const saved=run('JSON.stringify(state)');
+   const select=context.document.querySelector;
+   context.document.querySelector=key=>key==='.scene-pet'?null:select(key);
+   get('#garden-care-response').textContent='';
+   gardenClick({ritual:'play'});
+   context.document.querySelector=select;
+   assert.equal(get('#garden-care-response').textContent,caption);
+   assert.equal(run('JSON.stringify(state)'),saved);
+   assert.deepEqual(Array.from(run('dailyCare(state.pets[0])')),['play']);
+  }
+  assert.deepEqual(playFocus.slice(before),[true,true,true,true]);
  }
  run('state={...fixture,settings:{...fixture.settings,garden:{theme:"invalid-theme"}}};render()');
  assert.equal(context.document.documentElement['data-garden-theme'],'forest');

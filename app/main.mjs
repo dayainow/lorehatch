@@ -102,11 +102,30 @@ const gardenCareActions={
 };
 const picnicResponse='모아몬이 딸기 간식을 오물오물 먹어요.';
 const hasPicnic=()=>gardenTheme()==='meadow'&&!hiddenGardenProps(state).includes('picnic');
+const careCaption=done=>hasPicnic()&&canWrite()?'소풍 바구니를 눌러 딸기 간식을 나눠봐요.':done.length===2?'오늘도 다정한 시간을 보냈어요.':'간식 하나, 놀이 한 번. 천천히 친해져요.';
+let checkedCareSecond=-1;
+function refreshCareDay(force=false){
+ if(document.hidden||page!=='garden')return;
+ const second=Math.floor(Date.now()/1000);
+ if(!force&&second===checkedCareSecond)return;
+ checkedCareSecond=second;
+ const section=$('.garden-care');
+ if(!section?.dataset.careDay)return;
+ const day=dayKey();
+ if(section.dataset.careDay===day)return;
+ const done=dailyCare(state.pets.find(p=>p.id===state.partner),day);
+ for(const button of section.querySelectorAll('button[data-ritual]')){
+  const badge=button.querySelector('small');
+  if(!done.includes(button.dataset.ritual))badge?.remove();
+  else if(!badge){const label=document.createElement('small');label.textContent=t('오늘 했어요');button.append(label);}
+ }
+ $('#garden-care-response').textContent=t(careCaption(done));
+ section.dataset.careDay=day;
+}
 function gardenCare(){
  const pet=state.pets.find(p=>p.id===state.partner);if(!pet)return '';
- const done=dailyCare(pet);
- const caption=hasPicnic()&&canWrite()?'소풍 바구니를 눌러 딸기 간식을 나눠봐요.':done.length===2?'오늘도 다정한 시간을 보냈어요.':'간식 하나, 놀이 한 번. 천천히 친해져요.';
- return `<section class="garden-care" aria-labelledby="garden-care-title"><div class="garden-care-peek" aria-hidden="true">${sprite(pet.id,pet.finalForm?'final':pet.stage)}</div><div class="garden-care-copy"><span class="eyebrow">LITTLE DAILY RITUALS</span><h2 id="garden-care-title">오늘의 돌봄</h2><p id="garden-care-response" role="status">${caption}</p></div><div class="garden-care-actions">${Object.entries(gardenCareActions).map(([id,item])=>`<button class="secondary" data-ritual="${id}" ${canWrite()?'':'disabled'}><span aria-hidden="true">${item.symbol}</span> ${item.label}${done.includes(id)?'<small>오늘 했어요</small>':''}</button>`).join('')}</div></section>`;
+ const day=dayKey(),done=dailyCare(pet,day),caption=careCaption(done);
+ return `<section class="garden-care" data-care-day="${day}" aria-labelledby="garden-care-title"><div class="garden-care-peek" aria-hidden="true">${sprite(pet.id,pet.finalForm?'final':pet.stage)}</div><div class="garden-care-copy"><span class="eyebrow">LITTLE DAILY RITUALS</span><h2 id="garden-care-title">오늘의 돌봄</h2><p id="garden-care-response" role="status">${caption}</p></div><div class="garden-care-actions">${Object.entries(gardenCareActions).map(([id,item])=>`<button class="secondary" data-ritual="${id}" ${canWrite()?'':'disabled'}><span aria-hidden="true">${item.symbol}</span> ${item.label}${done.includes(id)?'<small>오늘 했어요</small>':''}</button>`).join('')}</div></section>`;
 }
 function reactInGarden(kind){
  const el=$('.scene-pet');if(!el||!state.partner)return;
@@ -529,7 +548,7 @@ document.addEventListener('change',async e=>{
  }
 });
 document.addEventListener('cancel',e=>{if(e.target.id==='modal'){e.preventDefault();closeModal();}},true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!petFocus){if(!desktop)pausedOnTabHide=true;pause('화면을 벗어나 시간 적립을 잠시 멈췄어요.');}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCareDay(true);if(document.hidden&&running&&!petFocus){if(!desktop)pausedOnTabHide=true;pause('화면을 벗어나 시간 적립을 잠시 멈췄어요.');}});
 window.addEventListener('moamon-garden-closed',()=>{if(!petFocus)pause();});
 window.addEventListener('lorehatch-suspend',()=>pause('시간 적립을 멈추고 진행을 저장했어요.'));
 window.addEventListener('lorehatch-update-ready',()=>{updateReady=true;render();});
@@ -537,6 +556,7 @@ window.addEventListener('lorehatch-installed',()=>{render();notify('앱이 설�
 window.addEventListener('pagehide',()=>{running=false;petFocus=false;releaseScreenLock();save();});
 window.addEventListener('storage',e=>{if(e.key===keyFor(mode)&&!lockOwned){const updated=load(storage,mode);state=updated.state;saveBlocked=!!updated.blocked;notice=updated.warning;render();}});
 setInterval(()=>{
+ refreshCareDay();
  if(!running||!canWrite()||(document.hidden&&!petFocus))return;
  const now=performance.now(),wallNow=Date.now(),delta=(now-lastTick)/1000,wallStart=lastWall;lastTick=now;lastWall=wallNow;
  if(delta>5||delta<0||Math.abs((wallNow-wallStart)/1000-delta)>2){pause('잠자기 또는 긴 대기를 감지해 시간 적립을 멈췄어요.');return;}

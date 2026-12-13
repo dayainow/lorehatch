@@ -470,8 +470,8 @@ test('every rendered catalog and dialog has English copy, including composed lab
  get('.garden-care-actions button[data-ritual="feed"]').focus=()=>restoredCareFocus++;
  check(run('gardenCare()'));
  gardenClick({ritual:'feed'});
- assert.equal(get('.scene-pet').dataset.affection,'nuzzle');
- assert.match(get('#garden-care-response').textContent,/munch/);
+ assert.equal(get('.scene-pet').dataset.affection,run('snackByAct[petAct(state.partner)].motion'));
+ assert.match(get('#garden-care-response').textContent,/munch|flutter|nibble/);
  assert.equal(restoredCareFocus,1);
  assert.match(run('gardenCare()'),/오늘 했어요/);
  gardenClick({ritual:'play'});
@@ -540,7 +540,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
  gardenClick({ritual:'feed',picnic:''});
  assert.equal(basketFocused,1);
  gardenClick({ritual:'feed'});
- assert.equal(get('.scene-pet').dataset.affection,'nuzzle');
+ assert.equal(get('.scene-pet').dataset.affection,run('snackByAct[petAct(state.partner)].motion'));
  // Revisit a previously decorated room without resetting its prop selection.
  gardenClick({theme:'sea'});
  assert.ok(!run('scene()').includes('shell.svg'));
@@ -602,6 +602,24 @@ test('every rendered catalog and dialog has English copy, including composed lab
    assert.deepEqual(Array.from(run('dailyCare(state.pets[0])')),['play']);
   }
   assert.deepEqual(playFocus.slice(before),[true,true,true,true]);
+ }
+ for(const [id,motion,ko,en] of [
+  ['G02','nuzzle','살포시 다가와 간식을 오물오물 먹어요.','They nestle close and munch on their snack.'],
+  ['G01','flutter','한입 먹고 기분 좋게 살랑 떠올라요.','One bite, then a happy little flutter.'],
+  ['D01','bounce','폴짝 다가와 간식을 한입 베어 물어요.','They hop over for a little nibble.'],
+ ]){
+  context.testPet=domain.confirmReady(domain.selectEgg(domain.initialState(),id));
+  run('state={...testPet,settings:{...testPet.settings,reducedMotion:true}}');
+  for(const [lang,caption] of [['ko',ko],['en',en]]){
+   context.locale=lang;i18n.setLocale(lang);
+   gardenClick({ritual:'feed'});
+   assert.equal(get('.scene-pet').dataset.affection,motion);
+   assert.equal(get('#garden-care-response').textContent,caption);
+   const saved=run('JSON.stringify(state)');
+   gardenClick({ritual:'feed'});
+   assert.equal(run('JSON.stringify(state)'),saved);
+   assert.deepEqual(Array.from(run('dailyCare(state.pets[0])')),['feed']);
+  }
  }
  run('state={...fixture,settings:{...fixture.settings,garden:{theme:"invalid-theme"}}};render()');
  assert.equal(context.document.documentElement['data-garden-theme'],'forest');

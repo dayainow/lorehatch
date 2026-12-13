@@ -243,7 +243,9 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 간식 주기|Give a snack
 같이 놀기|Play together
 오늘 했어요|Done today
-간식을 오물오물 먹고 눈을 반짝여요.|They munch on the snack, eyes sparkling.
+살포시 다가와 간식을 오물오물 먹어요.|They nestle close and munch on their snack.
+한입 먹고 기분 좋게 살랑 떠올라요.|One bite, then a happy little flutter.
+폴짝 다가와 간식을 한입 베어 물어요.|They hop over for a little nibble.
 몸을 씰룩씰룩 흔들어요.|A little wiggle, then another.
 사뿐히 떠올랐다가 살며시 내려와요.|A soft flutter up, then gently back down.
 신이 나서 제자리에서 폴짝 뛰어요.|One happy hop straight up!

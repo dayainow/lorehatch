@@ -65,6 +65,8 @@ export const ui = Object.fromEntries(`
 빠른 체험|Quick demo
 자유롭게|No timer
 체험: 부화 15초 · 성장 30초|Demo: hatch in 15s · grow in 30s
+탭을 떠나 잠시 멈췄어요. 같이 작업하기를 누르면 이어져요.|Paused when you left this tab. Choose Work together to continue.
+탭을 떠나 잠시 멈췄어요.|Paused while this tab was away.
 이 화면이 보이는 동안만 시간이 쌓여요.|Growth counts while this view is visible.
 다음 펫에게 이어줄 시간|Time saved for your next friend:
 AI 작업 신호 연결 켜짐|AI activity signals enabled

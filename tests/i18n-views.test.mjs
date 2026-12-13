@@ -403,4 +403,29 @@ test('every rendered catalog and dialog has English copy, including composed lab
  run(`detail('${id}')`);
  assert.match(get('#modal').innerHTML,/data-stage="adult" aria-pressed="true"/);
 
+ // A hidden browser tab stops earning until a successful manual restart.
+ run('state=fixture;running=false;sessionLimit=0;sessionElapsed=0');
+ assert.equal(run('toggleSession()'),'started');
+ context.document.hidden=true;
+ events.get('visibilitychange')();
+ const atHide=run('[state.daily,state.active.progress,sessionElapsed].join(",")');
+ monotonicTime+=60000;
+ tick();
+ context.document.hidden=false;
+ events.get('visibilitychange')();
+ tick();
+ assert.equal(run('running'),false);
+ assert.equal(run('[state.daily,state.active.progress,sessionElapsed].join(",")'),atHide);
+ assert.match(run('gardenPage()'),/aria-describedby="session-hint"/);
+ assert.match(run('quickActions()'),/aria-describedby="quick-remaining"/);
+ check(run('gardenPage()'));check(run('quickActions()'));
+ run('saveBlocked=true');
+ assert.equal(run('toggleSession()'),'blocked');
+ assert.equal(run('pausedOnTabHide'),true);
+ run('saveBlocked=false');
+ assert.equal(run('toggleSession()'),'started');
+ assert.doesNotMatch(run('gardenPage()+quickActions()'),/탭을 떠나/);
+ monotonicTime+=1000;tick();
+ assert.equal(run('sessionElapsed'),1);
+
 });

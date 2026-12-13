@@ -19,6 +19,7 @@ const canWrite = () => lockOwned && !saveBlocked;
 const $ = s=>document.querySelector(s);
 const mode = new URLSearchParams(location.search).get('mode') === 'demo' ? 'demo':'normal';
 const loaded=load(storage,mode); let state=loaded.state, saveBlocked=!!loaded.blocked||!!desktop?.blocked;
+let pausedOnTabHide=false;
 let lockOwned=false, lockResolved=false, running=false, petFocus=false, lastTick=0, lastWall=0, sessionElapsed=0, sessionLimit=0, checkpoint=0;
 let modalReturnFocus=null,updateReady=false;
 let lastPetReaction=null, lastPetReactionIndex=0;
@@ -145,7 +146,7 @@ function focusPanel() {
  ${active?`<div class="active-pet"><span class="portrait ${content[active.id].color}">${firstHatch?shell(active.id):sprite(incubation||state.phase==='hatch_ready'?'egg':active.id)}</span><div><span class="caption">${incubation||state.phase==='hatch_ready'?'품고 있는 알':'키우는 펫'}</span><strong>${firstHatch?(firstEggs[active.id]?.name??'첫 번째 알'):esc(name(active.id))}</strong>${firstHatch?'':`<span class="species-label">${content[active.id].kind}</span>`}</div></div><div class="progress-heading"><span>${ready?'준비 완료':incubation?'부화까지':'진화까지'}</span><strong id="remaining">${ready?'확인해 주세요':duration(targetSeconds(state)-active.progress)}</strong></div><progress value="${progress}" max="100" aria-label="${incubation||state.phase==='hatch_ready'?'부화':'진화'} 진행">${Math.round(progress)}%</progress>`:''}
  ${ready?`<button class="primary full" data-action="confirm">${state.phase==='hatch_ready'?'알 부화시키기':'진화시키기'} ${icon('arrow')}</button>`:''}
  ${['idle','complete'].includes(state.phase)?`<button class="primary full" data-action="${state.phase==='complete'?'collection':'eggs'}">${state.phase==='complete'?'완성한 도감 보기':state.tutorialClaimed?'다음 알 고르기':'첫 알 고르기'} ${icon('arrow')}</button>`:''}
- ${(growing||incubation||state.phase==='complete')?`<div class="session"><div class="session-label"><span>함께한 시간</span><span id="session-clock">${time(sessionElapsed)}</span></div><div class="duration-options" aria-label="함께한 시간 선택">${[5,15,30,0].map(n=>`<button data-duration="${n}" aria-pressed="${sessionLimit===n*60}" ${running?'disabled':''}>${n?n+'분':'계속 함께'}</button>`).join('')}</div><button class="primary full ${running?'pause':''}" data-action="toggle"><span>${running?'Ⅱ 일시정지':'▶ 같이 작업하기'}</span><span class="button-time">${mode==='demo'?'빠른 체험':sessionLimit?time(sessionLimit):'자유롭게'}</span></button><p class="hint">${mode==='demo'?'체험: 부화 15초 · 진화 30초':petFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요.':desktop?.backgroundFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요.':'이 화면이 보이는 동안만 시간이 쌓여요.'}</p></div>`:''}
+ ${(growing||incubation||state.phase==='complete')?`<div class="session"><div class="session-label"><span>함께한 시간</span><span id="session-clock">${time(sessionElapsed)}</span></div><div class="duration-options" aria-label="함께한 시간 선택">${[5,15,30,0].map(n=>`<button data-duration="${n}" aria-pressed="${sessionLimit===n*60}" ${running?'disabled':''}>${n?n+'분':'계속 함께'}</button>`).join('')}</div><button class="primary full ${running?'pause':''}" data-action="toggle" ${pausedOnTabHide?'aria-describedby="session-hint"':''}><span>${running?'Ⅱ 일시정지':'▶ 같이 작업하기'}</span><span class="button-time">${mode==='demo'?'빠른 체험':sessionLimit?time(sessionLimit):'자유롭게'}</span></button><p class="hint" id="session-hint">${pausedOnTabHide?'탭을 떠나 잠시 멈췄어요. 같이 작업하기를 누르면 이어져요.':mode==='demo'?'체험: 부화 15초 · 진화 30초':petFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요.':desktop?.backgroundFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요.':'이 화면이 보이는 동안만 시간이 쌓여요.'}</p></div>`:''}
  <div class="daily"><span>오늘 함께한 시간</span><strong id="daily">${Math.floor(state.daily/60)}<small> / 150분</small></strong><div class="daily-line"><i id="daily-bar" style="width:${state.daily/MODES[mode].cap*100}%"></i></div>${state.bank>0?`<p>다음 펫에게 이어줄 시간 ${duration(state.bank)}</p>`:''}</div>
  ${desktop&&state.activity?.enabled?'<p class="activity-status"><i></i> AI 작업 신호 연결 켜짐</p>':''}<p class="quiet-note">서두르지 않아도 괜찮아요.<br>자리를 비워도 친구는 기다려요.</p></aside>`;
 }
@@ -237,7 +238,7 @@ function toggleSession(){
  }
  if(sessionLimit&&sessionElapsed>=sessionLimit)sessionElapsed=0;
  petFocus=desktop?.backgroundFocus===true;
- running=true;lastTick=performance.now();lastWall=Date.now();render();void keepPhoneScreenOn();
+ pausedOnTabHide=false;running=true;lastTick=performance.now();lastWall=Date.now();render();void keepPhoneScreenOn();
  return 'started';
 }
 if(desktop)window.moamonTogglePetFocus=()=>toggleSession();
@@ -262,9 +263,9 @@ function quickActions(){
   ?`<span id="quick-session-clock" aria-label="함께한 시간">${time(sessionElapsed)}</span><span aria-hidden="true"> · </span>`
   :'';
  return `<section class="quick-actions" aria-label="빠른 펫 조작" data-running="${running}">
-   <div class="quick-status"><span class="quick-dot" aria-hidden="true"></span><span><strong>${esc(partner?name(partner.id):'내 정원')}</strong><small>${clock}<span id="quick-remaining">${remaining}</span></small></span></div>
+   <div class="quick-status"><span class="quick-dot" aria-hidden="true"></span><span><strong>${esc(partner?name(partner.id):'내 정원')}</strong><small>${clock}<span id="quick-remaining">${pausedOnTabHide&&action==='toggle'?'탭을 떠나 잠시 멈췄어요.':remaining}</span></small></span></div>
    ${partner?`<button class="secondary quick-care" data-action="quick-care" ${!canWrite()?'disabled':''}>돌보기</button>`:''}
-   <button class="primary" data-action="${action}" ${!canWrite()?'disabled':''}>${label}</button>
+   <button class="primary" data-action="${action}" ${pausedOnTabHide&&action==='toggle'?'aria-describedby="quick-remaining"':''} ${!canWrite()?'disabled':''}>${label}</button>
  </section>`;
 }
 function render(){
@@ -528,7 +529,7 @@ document.addEventListener('change',async e=>{
  }
 });
 document.addEventListener('cancel',e=>{if(e.target.id==='modal'){e.preventDefault();closeModal();}},true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!petFocus)pause('화면을 벗어나 시간 적립을 잠시 멈췄어요.');});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!petFocus){if(!desktop)pausedOnTabHide=true;pause('화면을 벗어나 시간 적립을 잠시 멈췄어요.');}});
 window.addEventListener('moamon-garden-closed',()=>{if(!petFocus)pause();});
 window.addEventListener('lorehatch-suspend',()=>pause('시간 적립을 멈추고 진행을 저장했어요.'));
 window.addEventListener('lorehatch-update-ready',()=>{updateReady=true;render();});

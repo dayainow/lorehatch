@@ -142,6 +142,22 @@ test('every rendered catalog and dialog has English copy, including composed lab
   run(`state.memories=['${id}'];encounterPage('${id}')`);check(get('#modal').innerHTML);
  }
 
+ // The daily visitor is an owned pet. Its postcard should show the same form as the garden.
+ for(const form of ['baby','adult','final']){
+  context.visitorPet={...full.pets.find(p=>p.id==='G02'),stage:form==='baby'?'baby':'adult',finalForm:form==='final'};
+  run('state={...fixture,pets:[visitorPet],partner:visitorPet.id}');
+  const garden=run('gardenPage()');
+  const frame=/assets\/sprites\/([^"/]+-0[.]svg)/;
+  const portrait=section=>garden.split(section)[1]?.match(frame)?.[1];
+  assert.equal(portrait('class="scene-pet '),'G02-'+form+'-0.svg');
+  assert.equal(portrait('class="visitor-character"'),portrait('class="scene-pet '));
+  if(form==='final'){
+   run("detail('G02','adult')");
+   assert.match(get('#modal').innerHTML,/data-stage="adult" aria-pressed="true"[^>]*>[\s\S]*?G02-adult-0[.]svg/);
+  }
+ }
+ run('state=fixture');
+
  // Every species and evolution form reaches the shared motion view and native bridge.
  const sent=[];
  context.desktop={menu:(...args)=>sent.push(args)};

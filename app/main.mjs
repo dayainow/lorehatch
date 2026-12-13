@@ -164,7 +164,7 @@ function nextCare(){
 function visitorSection(){
  const id=visitorFor(state,dayKey());if(!id)return '';
  const done=(state.memories??[]).includes(id),pet=state.pets.find(p=>p.id===id),next=milestones(state).find(m=>!m.complete);
- return `<section class="visitor-section"><div class="visitor-character">${sprite(id,pet.stage)}</div><div><span class="eyebrow">오늘 함께할 친구</span><h2>${esc(name(id))}의 작은 부탁</h2><p>${done?'함께 만든 추억을 다시 펼쳐볼까요?':'잠깐 이야기를 나누고 추억 카드 한 장을 남겨요.'}</p><button class="secondary" data-encounter="${id}">${done?'추억 다시 보기':'친구 만나기'} →</button></div>${next?`<button class="next-stamp" data-page="journal"><small>다음 수집 목표</small><strong>${next.title}</strong><span>${next.description} · ${next.value}/${next.target}</span></button>`:''}</section>`;
+ return `<section class="visitor-section"><div class="visitor-character">${sprite(id,portraitStage(pet))}</div><div><span class="eyebrow">오늘 함께할 친구</span><h2>${esc(name(id))}의 작은 부탁</h2><p>${done?'함께 만든 추억을 다시 펼쳐볼까요?':'잠깐 이야기를 나누고 추억 카드 한 장을 남겨요.'}</p><button class="secondary" data-encounter="${id}">${done?'추억 다시 보기':'친구 만나기'} →</button></div>${next?`<button class="next-stamp" data-page="journal"><small>다음 수집 목표</small><strong>${next.title}</strong><span>${next.description} · ${next.value}/${next.target}</span></button>`:''}</section>`;
 }
 function journalPage(){
  const marks=milestones(state),memories=state.memories??[];

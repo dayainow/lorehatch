@@ -246,6 +246,19 @@ test('every rendered catalog and dialog has English copy, including composed lab
   const portrait=section=>garden.split(section)[1]?.match(frame)?.[1];
   assert.equal(portrait('class="scene-pet '),'G02-'+form+'-0.svg');
   assert.equal(portrait('class="visitor-character"'),portrait('class="scene-pet '));
+  // Follow the invitation into the story, then reopen it from the notebook.
+  // Both views represent this owned friend, not a manual evolution-stage preview.
+  for(const collected of [false,true]){
+   run(collected?'state={...state,memories:["G02"]}':'state={...state,memories:[]}');
+   const journal=run('journalPage()');
+   const tile=journal.match(/<button class="memory-card [^"]*" data-encounter="G02">([\s\S]*?)<\/button>/)?.[1];
+   assert.equal(tile?.match(frame)?.[1],portrait('class="visitor-character"'),'memory tile uses visitor form');
+   assert.match(journal,/data-detail="G01"><span class="sprite silhouette"[^>]*><img src="[^"]*G01-adult-0[.]svg"/);
+   clickEgg({encounter:'G02'});
+   const modal=get('#modal').innerHTML;
+   assert.equal(modal.match(frame)?.[1],portrait('class="visitor-character"'),'encounter uses visitor form');
+   assert.ok(modal.includes(collected?'data-action="open-journal"':'data-memory-id="G02"'));
+  }
   if(form==='final'){
    run("detail('G02','adult')");
    assert.match(get('#modal').innerHTML,/data-stage="adult" aria-pressed="true"[^>]*>[\s\S]*?G02-adult-0[.]svg/);

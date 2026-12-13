@@ -323,7 +323,13 @@ function performCare(id,quick=false){
  const pet=state.pets.find(p=>p.id===id);if(!pet)return;
  const before=friendship(id,state.pets).complete;
  commit(recordCare(state,id));
- if(saveBlocked)return;
+ if(saveBlocked){
+  // An open detail dialog defers the page render and traps focus away from recovery.
+  const modal=$('dialog[open]');
+  if(modal){modal.close();render();}
+  $('#garden-notice')?.focus();
+  return;
+ }
  desktop?.react?.();
  const bond=friendship(id,state.pets);
  if(quick&&(before||!bond.complete)){

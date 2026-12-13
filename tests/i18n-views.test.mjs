@@ -130,6 +130,37 @@ test('every rendered catalog and dialog has English copy, including composed lab
  assert.equal(run('state.pets[0].id'),catalog.starters[0]); // still available for manual export
  context.storage.setItem=successfulSet;
  run('saveBlocked=false;notice=""');
+ // Detail care can fail while the modal still traps focus and postpones rendering the warning.
+ {
+  const originalQuery=context.document.querySelector,modal=get('#modal');
+  const originalShow=modal.showModal,originalClose=modal.close,originalStorage=context.storage;
+  const originalDownload=context.downloadFile,originalBlob=context.Blob;
+  let opened=false;
+  modal.showModal=()=>{opened=true;};modal.close=()=>{opened=false;};
+  context.document.querySelector=selector=>selector==='dialog[open]'?(opened?modal:null):originalQuery(selector);
+  for(const quick of [false,true]){
+   const baseline=domain.confirmReady(domain.selectEgg(domain.initialState(),catalog.starters[0]));
+   const disk=new Map();context.storage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v)};
+   storageModule.persist(context.storage,baseline);
+   context.careBaseline=baseline;run('state=careBaseline;saveBlocked=false;notice="";lockOwned=true;render()');
+   if(!quick){run('detail(state.partner)');assert.equal(opened,true);}
+   const before=noticeFocus;
+   context.storage.setItem=()=>{throw new Error('quota');};
+   get('#toast').textContent='';
+   clickEgg(quick?{action:'quick-care'}:{care:baseline.partner});
+   assert.equal(opened,false,'a modal must not hide the recovery warning');
+   assert.equal(noticeFocus,before+1);
+   assert.match(get('#app').innerHTML,/id="garden-notice"[^>]*>저장 공간에 기록하지 못했어요/);
+   assert.equal(get('#toast').textContent,'','do not imply care was saved');
+   assert.ok(!storageModule.load(context.storage,baseline.mode).state.pets[0].care?.includes('baby'));
+   context.Blob=Blob;let exported;context.downloadFile=async blob=>{exported=blob;};
+   clickEgg({action:'export'});
+   assert.ok(domain.parseSave(await exported.text(),baseline.mode).pets[0].care.includes('baby'));
+  }
+  modal.showModal=originalShow;modal.close=originalClose;context.document.querySelector=originalQuery;
+  context.storage=originalStorage;context.downloadFile=originalDownload;context.Blob=originalBlob;
+  run('saveBlocked=false;notice=""');
+ }
  // An unsaved decoration must point to recovery, not back to a now-disabled choice.
  {
   const priorStorage=context.storage, priorDownload=context.downloadFile;

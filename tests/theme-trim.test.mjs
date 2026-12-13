@@ -53,3 +53,12 @@ test('selected garden controls retain their own mark alongside keyboard focus',a
  // High-contrast modes can suppress shadows: a pressed label still needs a non-color cue.
  assert.match(css,/@media\s*\(forced-colors:active\)\s*\{\s*\.garden-customizer button\[aria-pressed=true\]\s*\{[^}]*text-decoration:underline/);
 });
+
+test('shore crab movement is decorative, quiet during focus, and opt-out aware',async()=>{
+ const css=await readFile(new URL('../app/style.css',import.meta.url),'utf8');
+ const gate='body:not(.reduce-motion) .scene[data-theme="sea"]:has(.scene-pet[data-mood="idle"]) .scene-props > img[src$="/crab.svg"]';
+ const rule=css.slice(css.indexOf(gate),css.indexOf('}',css.indexOf(gate)));
+ assert.ok(css.includes('@media (prefers-reduced-motion: no-preference) {\n  '+gate));
+ assert.match(rule,/animation: shore-crab-steps 14s steps\(2, end\) infinite/);
+ assert.equal((css.match(/animation:\s*shore-crab-steps\b/g)??[]).length,1);
+});

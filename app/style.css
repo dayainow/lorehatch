@@ -420,3 +420,15 @@ dialog {
 .share-preview .share-shelf .sprite{
   flex:none;width:min(68px,calc(var(--share-portrait-width) - 4px));height:auto;aspect-ratio:1;
 }
+
+/* The little shore crab takes two sideways steps, then rests. */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) .scene[data-theme="sea"]:has(.scene-pet[data-mood="idle"]) .scene-props > img[src$="/crab.svg"] {
+    animation: shore-crab-steps 14s steps(2, end) infinite;
+  }
+}
+@keyframes shore-crab-steps {
+  0%, 80%, 96%, 100% { translate: 0 0; }
+  84%, 92% { translate: 3px 0; }
+  88% { translate: 4px -1px; }
+}

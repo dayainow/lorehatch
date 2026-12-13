@@ -291,7 +291,12 @@ test('every rendered catalog and dialog has English copy, including composed lab
  for(const count of [6,7,19,20,21,29,30]){
   const ids=Array.from(run('Object.keys(content)')).slice(0,count);
   context.galleryPets=ids.map((id,i)=>({id,stage:'adult',finalForm:i%2===1,nickname:'Private nickname'}));
-  run('state={...state,pets:galleryPets,partner:galleryPets[0].id}');
+  run('state={...state,pets:galleryPets,partner:galleryPets[0].id};share()');
+  const preview=get('#modal').innerHTML;
+  const previewFiles=html=>[...html.matchAll(/assets\/sprites\/([^"/]+-0[.]svg)/g)].map(m=>m[1]);
+  assert.match(preview,/data-action="share-image"/);
+  assert.doesNotMatch(preview,/Private nickname|123456/);
+  if(count<=6)assert.doesNotMatch(preview,/class="share-shelves"/);
   calls.length=0;
   await run('shareImage()');
   const sprites=calls.filter(([op])=>op==='sprite');
@@ -309,6 +314,11 @@ test('every rendered catalog and dialog has English copy, including composed lab
   }
   assert.equal(shelves.size,count<=6?1:Math.max(2,Math.ceil(count/10)));
   const widths=[...shelves.values()].map(shelf=>shelf.length);
+  assert.deepEqual(previewFiles(preview),sprites.map(([,file])=>file));
+  if(count>6){
+   const previewRows=[...preview.matchAll(/<div class="share-shelf">(.*?)<\/div>/g)].map(([,html])=>previewFiles(html).length);
+   assert.deepEqual(previewRows,widths,'the preview and PNG use the same balanced shelves');
+  }
   assert.ok(Math.max(...widths)-Math.min(...widths)<=1,'balance the number of sprites per shelf');
   const ys=[...shelves.keys()];
   assert.ok(ys.every((y,i)=>!i||y>=ys[i-1]+shelves.get(ys[i-1])[0][1]+8),'shelves do not overlap');

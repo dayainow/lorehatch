@@ -392,9 +392,24 @@ function help(){
  pause();openModal(`<span class="eyebrow">WELCOME TO MOAMON</span><h2 id="modal-title">작은 정원 이용 안내</h2><ol class="help-steps"><li><strong>첫 알 고르기</strong><p>세 친구 중 하나를 고르세요. 첫 알은 바로 부화해요.</p></li><li><strong>같이 작업하기</strong><p>일반 정원은 부화 5분 · 성장 15분, 빠른 체험은 부화 15초 · 성장 30초예요. 하루 최대 150분이 성장에 반영돼요.</p></li><li><strong>진화시키고 다음 알 고르기</strong><p>도감에서 진화 전후를 보고 파트너를 바꿀 수 있어요.</p></li></ol><details open><summary>화면을 닫아도 자라나요?</summary><p>${desktop?.backgroundFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요. 잠자기 전에는 자동으로 멈춰요.':'이 화면이 보이는 동안만 적립돼요. 탭 이동·화면 잠금·긴 대기에는 멈추고, 다시 돌아오면 같이 작업하기을 눌러주세요. 다른 앱 작업 중의 지속 적립은 데스크톱 버전에서 검증할 예정이에요.'}</p></details><details><summary>진행은 어디에 저장되나요?</summary><p>이 브라우저의 저장소에 저장돼요. 기기·브라우저·사이트 주소가 바뀌면 별도 정원으로 열려요. 설정에서 파일을 내보내 보관하고 같은 모드에 가져올 수 있어요. 브라우저 데이터를 지우면 진행도 사라져요.</p></details><details><summary>어떤 정보를 수집하나요?</summary><p>앱은 집중 세션의 시간만 로컬에서 계산해요. 작업 내용·키보드 입력·클립보드를 수집하지 않으며 분석 추적 도구를 사용하지 않아요. 사이트를 제공하는 호스팅 서비스는 접속 로그를 처리할 수 있어요. GitHub 링크는 외부 사이트를 열어요.</p></details><p>브라우저 알파 버전이에요. 문제가 생기면 사용한 브라우저와 재현 순서를 알려주세요. 저장 파일에는 별명이 있으니 공개 이슈에 첨부하기 전에 확인해 주세요.</p><a class="secondary feedback-link" href="${REPOSITORY}/issues" target="_blank" rel="noopener noreferrer">GitHub에 의견 남기기 ↗</a>`,'help');
 }
 const localShareNote='이 미리보기는 내 기기에서만 열려요. 공유하려면 카드 이미지를 저장하세요.';
+// Group both the live preview and the PNG in the same order and balanced rows.
+function shareShelves(items){
+ const rows=Math.max(2,Math.ceil(items.length/10)),shelves=[];
+ for(let row=0,offset=0;row<rows;row++){
+  const end=offset+Math.ceil((items.length-offset)/(rows-row));
+  shelves.push(items.slice(offset,end));offset=end;
+ }
+ return shelves;
+}
+function sharePortraits(pets){
+ const portraits=pets.map(p=>sprite(p.id,portraitStage(p)));
+ if(portraits.length<=6)return portraits.join('')||sprite('egg');
+ const shelves=shareShelves(portraits);
+ return `<div class="share-shelves" style="--share-portrait-width:${100/shelves[0].length}%">${shelves.map(row=>`<div class="share-shelf">${row.join('')}</div>`).join('')}</div>`;
+}
 function share(){
  const url=shareableURL(desktop?SITE:location.href);
- pause();openModal(`<span class="eyebrow">A LITTLE GARDEN TO SHARE</span><h2 id="modal-title">작은 정원을 나눠보세요</h2><div class="share-preview">${state.pets.length?state.pets.map(p=>sprite(p.id,portraitStage(p))).join(''):sprite('egg')}<strong>내 펫 도감</strong><span>${state.pets.length} / ${Object.keys(content).length}종 · ${state.pets.filter(p=>p.stage==='adult').length}종 성장</span></div><p>카드에는 모은 펫과 성장 수만 담아요. 별명과 함께한 시간은 포함하지 않아요.</p><div class="button-row"><button class="primary" data-action="share-image">카드 이미지 저장</button>${url?'<button class="secondary" data-action="share-link">링크 공유</button>':''}</div>${url?`<label class="share-label" for="share-url">공유할 주소</label><input id="share-url" class="share-url" readonly value="${esc(url)}"><p class="modal-note">다른 사람은 자신의 새 정원에서 시작해요.</p>`:`<p class="modal-note">${localShareNote}</p>`}`,'share');
+ pause();openModal(`<span class="eyebrow">A LITTLE GARDEN TO SHARE</span><h2 id="modal-title">작은 정원을 나눠보세요</h2><div class="share-preview">${sharePortraits(state.pets)}<strong>내 펫 도감</strong><span>${state.pets.length} / ${Object.keys(content).length}종 · ${state.pets.filter(p=>p.stage==='adult').length}종 성장</span></div><p>카드에는 모은 펫과 성장 수만 담아요. 별명과 함께한 시간은 포함하지 않아요.</p><div class="button-row"><button class="primary" data-action="share-image">카드 이미지 저장</button>${url?'<button class="secondary" data-action="share-link">링크 공유</button>':''}</div>${url?`<label class="share-label" for="share-url">공유할 주소</label><input id="share-url" class="share-url" readonly value="${esc(url)}"><p class="modal-note">다른 사람은 자신의 새 정원에서 시작해요.</p>`:`<p class="modal-note">${localShareNote}</p>`}`,'share');
 }
 async function shareLink(){
  const url=shareableURL(desktop?SITE:location.href);if(!url){notify(localShareNote);return;}
@@ -419,15 +434,13 @@ async function shareImage(){
   images.forEach((img,i)=>ctx.drawImage(img,480-images.length*tile/2+i*tile,430-tile,tile,tile));
  }else{
   // Use the space below the title for balanced shelves, rather than one tiny line of sprites.
-  const gap=8,rows=Math.max(2,Math.ceil(images.length/10)),columns=Math.ceil(images.length/rows);
+  const gap=8,shelves=shareShelves(images),rows=shelves.length,columns=shelves[0].length;
   const tile=Math.floor(Math.min((832-(columns-1)*gap)/columns,(224-(rows-1)*gap)/rows));
-  let offset=0;
-  for(let row=0;row<rows;row++){
-   const count=Math.ceil((images.length-offset)/(rows-row));
-   const x=Math.floor(480-(count*tile+(count-1)*gap)/2);
+  shelves.forEach((shelf,row)=>{
+   const count=shelf.length,x=Math.floor(480-(count*tile+(count-1)*gap)/2);
    const y=430-(rows-row)*tile-(rows-row-1)*gap;
-   for(let col=0;col<count;col++)ctx.drawImage(images[offset++],x+col*(tile+gap),y,tile,tile);
-  }
+   shelf.forEach((img,col)=>ctx.drawImage(img,x+col*(tile+gap),y,tile,tile));
+  });
  }
  ctx.fillStyle='#315a42';ctx.font='bold 26px sans-serif';ctx.fillText(t(`${pets.length} / ${Object.keys(content).length}종 · ${pets.filter(p=>p.stage==='adult').length}종 성장`),64,528);
  ctx.font='18px sans-serif';ctx.fillText(t('알에서 시작하는 작은 만남. 함께 키워보세요.'),64,567);

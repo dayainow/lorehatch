@@ -412,3 +412,10 @@ dialog {
   :root[data-garden-theme] .scene :is(button,a):focus-visible {box-shadow:none;outline-color:Highlight}
   .picnic-basket:not(:disabled) {border:1px solid ButtonText}
 }
+
+/* Keep full collections compact in narrow share dialogs, without shrinking the first few pets. */
+.share-shelves{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.share-shelf{display:flex;justify-content:center;gap:4px}
+.share-preview .share-shelf .sprite{
+  flex:none;width:min(68px,calc(var(--share-portrait-width) - 4px));height:auto;aspect-ratio:1;
+}

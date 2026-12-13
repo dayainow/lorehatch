@@ -14,7 +14,9 @@ export async function registerApp(){
  try{
   const registration=await navigator.serviceWorker.register(new URL('../service-worker.js',import.meta.url),{updateViaCache:'none'});
   const ready=()=>{waitingWorker=registration.waiting;if(waitingWorker&&navigator.serviceWorker.controller)window.dispatchEvent(new Event('lorehatch-update-ready'));};
-  ready();registration.addEventListener('updatefound',()=>{registration.installing?.addEventListener('statechange',ready);});
+  const watchInstalling=()=>registration.installing?.addEventListener('statechange',ready);
+  registration.addEventListener('updatefound',watchInstalling);
+  watchInstalling();ready();
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(requestedUpdate)location.reload();});
  }catch{window.dispatchEvent(new Event('lorehatch-offline-unavailable'));}
 }

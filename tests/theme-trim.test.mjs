@@ -17,6 +17,7 @@ test('garden window palettes keep themed text and focus rings readable',async()=
   const vars=Object.fromEntries([...decl.matchAll(/--trim-([\w-]+):(#[a-f\d]{6})/g)].map(([,key,value])=>[key,value]));
   const label=name??'forest';
   for(const fill of ['accent','strong'])assert.ok(contrast('#fffaf2',vars[fill])>=4.5,label+'/'+fill);
+  assert.ok(contrast(vars.accent,vars.wash)>=3,label+' selected edge');
   for(const fill of ['paper','card','wash']){
    assert.ok(contrast(vars.strong,vars[fill])>=4.5,label+'/'+fill+' text');
    assert.ok(contrast(vars.focus,vars[fill])>=3,label+'/'+fill+' focus');
@@ -38,4 +39,17 @@ test('garden scene focus has two edges for light and dark art',async()=>{
  for(const snow of ['#dfeef0','#e2ecf1','#9db7cf'])assert.ok(contrast(green,snow)>=3);
  assert.ok(contrast(gold,'#163c39')>=3);
  assert.match(css,/box-shadow:none;outline-color:Highlight/);
+});
+
+test('selected garden controls retain their own mark alongside keyboard focus',async()=>{
+ const css=await readFile(new URL('../app/style.css',import.meta.url),'utf8');
+ const pressed=/\.garden-theme-list button\[aria-pressed=true\],\s*\.garden-prop-list button\[aria-pressed=true\]\s*\{([^}]+)\}/g;
+ const rules=[...css.matchAll(pressed)].map(([,body])=>body);
+ // Focus owns the outer outline; selecting a button must never compete for that property.
+ assert.ok(rules.length>=2);
+ assert.ok(rules.every(body=>!/(?:^|[;\s])outline(?:-color|-offset)?:/.test(body)));
+ assert.ok(rules.some(body=>/box-shadow:inset 0 0 0 2px var\(--trim-accent\)/.test(body)));
+ assert.match(css,/\.garden-customizer :is\(button,summary\):focus-visible\s*\{outline:3px solid [^;]+;outline-offset:[1-9]\d*px/);
+ // High-contrast modes can suppress shadows: a pressed label still needs a non-color cue.
+ assert.match(css,/@media\s*\(forced-colors:active\)\s*\{\s*\.garden-customizer button\[aria-pressed=true\]\s*\{[^}]*text-decoration:underline/);
 });

@@ -130,6 +130,39 @@ test('every rendered catalog and dialog has English copy, including composed lab
  assert.equal(run('state.pets[0].id'),catalog.starters[0]); // still available for manual export
  context.storage.setItem=successfulSet;
  run('saveBlocked=false;notice=""');
+ // An unsaved decoration must point to recovery, not back to a now-disabled choice.
+ {
+  const priorStorage=context.storage, priorDownload=context.downloadFile;
+  const baseline=domain.confirmReady(domain.selectEgg(domain.initialState(),catalog.starters[0]));
+  const disk=new Map();context.storage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v)};
+  context.decorBaseline=baseline;context.Blob=Blob;
+  for(const [attr,choice] of [['theme','sea'],['prop','birdhouse']]){
+   const selector='button[data-'+attr+'="'+choice+'"]',focused=[];
+   get(selector).focus=options=>focused.push(options?.preventScroll);
+   run('state=decorBaseline;running=true;saveBlocked=false;notice=""');
+   clickEgg({[attr]:choice});
+   assert.deepEqual(focused,[true]);
+   assert.equal(run('running'),true);
+   const wanted=run('JSON.stringify(state.settings.garden)');
+   run('state=decorBaseline');storageModule.persist(context.storage,baseline);
+   const persisted=new Map(disk),beforeFocus=noticeFocus;
+   const write=context.storage.setItem;
+   context.storage.setItem=()=>{throw new Error('storage quota');};
+   clickEgg({[attr]:choice});
+   assert.equal(noticeFocus,beforeFocus+1,'recovery warning receives focus on '+attr+' write failure');
+   assert.deepEqual(focused,[true],'disabled decoration must not receive focus');
+   assert.ok(run('saveBlocked'));assert.equal(run('running'),false);
+   assert.deepEqual(disk,persisted);
+   assert.match(get('#app').innerHTML,/id="garden-notice"[^>]*>저장 공간에 기록하지 못했어요/);
+   assert.equal(i18n.translateText(run('notice'),'en'),'Could not save progress. Export a copy from settings.');
+   let exported;context.downloadFile=async blob=>{exported=blob;};
+   clickEgg({action:'export'});
+   assert.equal(JSON.stringify(domain.parseSave(await exported.text(),baseline.mode).settings.garden),wanted);
+   context.storage.setItem=write;
+  }
+  context.storage=priorStorage;context.downloadFile=priorDownload;
+  run('saveBlocked=false;notice=""');
+ }
  run('state=initialState();lockOwned=false');
  for(const id of domain.IDS){run(`detail('${id}')`);check(get('#modal').innerHTML);}
  const full=domain.initialState();full.tutorialClaimed=true;full.phase='complete';full.partner='G02';full.pets=domain.IDS.map(id=>({id,stage:'adult',nickname:'',hatchedAt:'2026-11-11T00:00:00Z',grownAt:'2026-11-11T01:00:00Z',care:['baby','adult']}));

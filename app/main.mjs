@@ -441,6 +441,7 @@ document.addEventListener('click',event=>{
   const next=b.dataset.theme?chooseGardenTheme(state,b.dataset.theme):toggleGardenProp(state,b.dataset.prop);
   if(next===state)return;
   decorOpen=true;commit(next);
+  if(saveBlocked){$('#garden-notice')?.focus();return;}
   $(b.dataset.theme?`button[data-theme="${next.settings.garden.theme}"]`:`button[data-prop="${CSS.escape(b.dataset.prop)}"]`)?.focus({preventScroll:true});
   return;
  }

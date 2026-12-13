@@ -289,6 +289,12 @@ test('every rendered catalog and dialog has English copy, including composed lab
  check(run('gardenPage()'));check(run('journalPage()'));
  run('settings()');
  const recoverySettings=get('#modal').innerHTML;
+ const demoContext=vm.createContext({...context,storage:{getItem:()=>null},setInterval(){},document:{...context.document,addEventListener(){}},window:{...context.window,addEventListener(){}},location:{search:'?lang=en&mode=demo'}});
+ vm.runInContext(source,demoContext);
+ const demoPanel=vm.runInContext("state=confirmReady(selectEgg(state,starters[0])); focusPanel()",demoContext);
+ const demoHint='체험: 다음 알은 15초, 첫 진화는 30초';
+ assert.ok(demoPanel.includes(demoHint));
+ assert.equal(i18n.translateText(demoHint,'en'),'Demo: later eggs take 15s · first evolution takes 30s');
  assert.match(recoverySettings,/data-action="export">복구용 진행 파일 저장<\/button>/);
  const recoveryCue='진행 기록과 설정한 별명이 담겨요. 공유할 때는 도감 카드 이미지를 사용해 주세요.';
  assert.ok(recoverySettings.includes(recoveryCue));

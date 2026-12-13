@@ -362,7 +362,7 @@ JSON 저장 파일을 읽을 수 없습니다.|Could not read the JSON save file
 진화할 준비가 됐어요|Ready to evolve
 진화까지|Evolves in
 진화시키기|Evolve
-체험: 부화 15초 · 진화 30초|Demo: hatch in 15s · evolve in 30s
+체험: 다음 알은 15초, 첫 진화는 30초|Demo: later eggs take 15s · first evolution takes 30s
 펫을 눌러 진화 전후 모습을 확인해 보세요.|Select a pet to see its evolution.
 진화 완료|Evolved
 아기와 진화 모습은 같은 친구예요.|A baby and its evolved form are the same species.

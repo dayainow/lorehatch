@@ -307,7 +307,7 @@ function render(){
 }
 function openModal(html,kind){const modal=$('#modal');
  const el=document.activeElement;
- if(!modal.contains(el)){for(const key of ['action','page','detail'])if(el?.dataset?.[key]){modalReturnFocus='[data-'+key+'="'+CSS.escape(el.dataset[key])+'"]';break;}}
+ if(!modal.contains(el)){for(const key of ['action','page','detail','encounter'])if(el?.dataset?.[key]){modalReturnFocus='[data-'+key+'="'+CSS.escape(el.dataset[key])+'"]';break;}}
 modal.innerHTML=`<button class="close-modal" data-action="close" aria-label="닫기">×</button>${html}`;modal.dataset.kind=kind;localize(modal);modal.showModal();}
 function eggs(){
  if(!state.tutorialClaimed){

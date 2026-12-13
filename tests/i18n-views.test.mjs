@@ -266,6 +266,28 @@ test('every rendered catalog and dialog has English copy, including composed lab
  }
  run('state=fixture');
 
+ // Closing a visitor's story returns keyboard users to that invitation (or its notebook tile),
+ // not an unrelated control that opened the previous dialog before the page was repainted.
+ {
+  const oldActive=context.document.activeElement;
+  const selector='[data-encounter="G02"]',replacement=get(selector),oldFocus=replacement.focus;
+  let restored=0;
+  replacement.focus=options=>{assert.equal(options.preventScroll,true);restored++;};
+  for(const [index,page] of ['garden','journal'].entries()){
+   run(`page="${page}";modalReturnFocus='[data-action="help"]'`);
+   const opener={dataset:{encounter:'G02'}};
+   context.document.activeElement=opener;
+   clickEgg(opener.dataset);
+   assert.equal(get('#modal').dataset.kind,'encounter');
+   context.document.activeElement={dataset:{action:'close'}};
+   if(index===0)events.get('cancel')({target:{id:'modal'},preventDefault(){}});
+   else clickEgg({action:'close'});
+   assert.equal(restored,index+1,'focus returns to the repainted encounter opener');
+   assert.equal(run('page'),page);
+  }
+  replacement.focus=oldFocus;context.document.activeElement=oldActive;
+  run('page="garden";modalReturnFocus=null');
+ }
  // Every species and evolution form reaches the shared motion view and native bridge.
  const sent=[];
  context.desktop={menu:(...args)=>sent.push(args)};

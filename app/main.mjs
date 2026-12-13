@@ -514,7 +514,12 @@ document.addEventListener('click',event=>{
  if(b.dataset.stage){$('#modal').close();detail(selectedPet,b.dataset.stage);return;}
  if(b.dataset.final){if(!canWrite())return;commit(beginFinal(state,b.dataset.final));closeModal();page='garden';render();return;}
  if(b.dataset.partner){if(!canWrite())return;state=setPartner(state,b.dataset.partner);closeModal();save();render();notify('파트너로 선택했어요.');return;}
- if(b.dataset.duration!==undefined){if(running)return;sessionLimit=Number(b.dataset.duration)*60;sessionElapsed=0;render();return;}
+ if(b.dataset.duration!==undefined){
+  if(running)return;
+  sessionLimit=Number(b.dataset.duration)*60;sessionElapsed=0;render();
+  $(`main button[data-duration="${sessionLimit/60}"]`)?.focus({preventScroll:true});
+  return;
+ }
  const action=b.dataset.action;
  if(action==='language'){pause();setLocale(locale==='en'?'ko':'en');try{localStorage.setItem('moamon.language',locale);}catch{}desktop?.language?.(locale);const url=new URL(location.href);url.searchParams.set('lang',locale);history.replaceState(null,'',url);updateLanguage();previousMenu='';render();return;}
  if(mutations.has(action)&&(!lockOwned||(saveBlocked&&action!=='reset')))return;

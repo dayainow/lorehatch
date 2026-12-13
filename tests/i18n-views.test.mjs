@@ -107,6 +107,34 @@ test('every rendered catalog and dialog has English copy, including composed lab
   if(gardenMode==='normal')assert.equal(storageModule.load(context.storage,'demo').state.pets.length,0);
  }
  assert.equal(storageModule.load(context.storage,'normal').state.pets[0].id,catalog.starters.at(-1));
+ // Duration selection replaces the panel. Keep keyboard users on the newly selected option.
+ {
+  const originalQuery=context.document.querySelector;
+  const app=get('#app'),oldHTML=app.innerHTML;
+  let html=oldHTML;
+  Object.defineProperty(app,'innerHTML',{configurable:true,get:()=>html,set:value=>{
+   html=value;context.document.activeElement=null; // the focused control was removed with this subtree
+  }});
+  const durationButton=n=>({dataset:{duration:String(n)},closest:()=>null,
+   focus(){context.document.activeElement=this;}});
+  let replacement=null,expected;
+  context.document.querySelector=selector=>selector===`main button[data-duration="${expected}"]`
+   ?(replacement=durationButton(expected)):originalQuery(selector);
+  const previous=run('({sessionLimit,sessionElapsed,running})');
+  for(const n of [5,15,30,0]){
+   expected=n;replacement=null;
+   context.document.activeElement=durationButton(n);
+   clickEgg({duration:String(n)});
+   assert.equal(run('sessionLimit'),n*60);
+   assert.ok(replacement&&context.document.activeElement===replacement,'focus stays on the replacement duration choice');
+   assert.match(html,new RegExp('data-duration="'+n+'" aria-pressed="true"'));
+   assert.equal(run('running'),false);
+  }
+  context.sessionBeforeChoice=previous;
+  run('({sessionLimit,sessionElapsed,running}=sessionBeforeChoice)');
+  context.document.activeElement=null;context.document.querySelector=originalQuery;
+  Object.defineProperty(app,'innerHTML',{configurable:true,writable:true,value:oldHTML});
+ }
  // When disk writes fail, the warning wins over the egg toast or hatch celebration.
  const successfulSet=context.storage.setItem;
  context.storage.setItem=()=>{throw new Error('storage quota');};

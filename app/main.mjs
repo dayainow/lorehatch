@@ -407,7 +407,22 @@ async function shareImage(){
  ctx.font='bold 46px sans-serif';ctx.fillText(t('내 펫 도감'),72,160);
  const pets=state.pets.map(p=>({...p}));const ids=pets.length?pets:[{id:'egg'}];
  const images=await Promise.all(ids.map(p=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=new URL(`../assets/sprites/${spriteBase(p.id,portraitStage(p))}-0.svg`,import.meta.url).href;})));
- const tile=Math.min(224,Math.floor(864/images.length));ctx.imageSmoothingEnabled=false;images.forEach((img,i)=>ctx.drawImage(img,480-images.length*tile/2+i*tile,430-tile,tile,tile));
+ ctx.imageSmoothingEnabled=false;
+ if(images.length<=6){
+  const tile=Math.min(224,Math.floor(864/images.length));
+  images.forEach((img,i)=>ctx.drawImage(img,480-images.length*tile/2+i*tile,430-tile,tile,tile));
+ }else{
+  // Use the space below the title for balanced shelves, rather than one tiny line of sprites.
+  const gap=8,rows=Math.max(2,Math.ceil(images.length/10)),columns=Math.ceil(images.length/rows);
+  const tile=Math.floor(Math.min((832-(columns-1)*gap)/columns,(224-(rows-1)*gap)/rows));
+  let offset=0;
+  for(let row=0;row<rows;row++){
+   const count=Math.ceil((images.length-offset)/(rows-row));
+   const x=Math.floor(480-(count*tile+(count-1)*gap)/2);
+   const y=430-(rows-row)*tile-(rows-row-1)*gap;
+   for(let col=0;col<count;col++)ctx.drawImage(images[offset++],x+col*(tile+gap),y,tile,tile);
+  }
+ }
  ctx.fillStyle='#315a42';ctx.font='bold 26px sans-serif';ctx.fillText(t(`${pets.length} / ${Object.keys(content).length}종 · ${pets.filter(p=>p.stage==='adult').length}종 성장`),64,528);
  ctx.font='18px sans-serif';ctx.fillText(t('알에서 시작하는 작은 만남. 함께 키워보세요.'),64,567);
  canvas.toBlob(blob=>{if(!blob){reportShareImageFailure();return;}downloadFile(blob,'lorehatch-garden.png').catch(()=>notify('이미지를 저장하지 못했어요.'));},'image/png');

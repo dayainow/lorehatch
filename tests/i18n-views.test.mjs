@@ -229,7 +229,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
  context.document.createElement=tag=>{
   assert.equal(tag,'canvas');
   const context2d={fillRect(){},fillText(text){calls.push(['text',text]);},
-   drawImage(img){calls.push(['sprite',new URL(img.src).pathname.split('/').at(-1)]);}};
+   drawImage(img,...box){calls.push(['sprite',new URL(img.src).pathname.split('/').at(-1),...box]);}};
   return {getContext:()=>context2d,toBlob(cb,type){calls.push(['mime',type]);cb({type});}};
  };
  context.Image=class {set src(url){this.url=url;this.onload();}get src(){return this.url;}};
@@ -244,7 +244,8 @@ test('every rendered catalog and dialog has English copy, including composed lab
   assert.match(preview,/3 \/ 30종 · 2종 성장/);
   assert.doesNotMatch(preview,/Private nickname|123456/);
   await run('shareImage()');
-  assert.deepEqual(calls.filter(([op])=>op==='sprite').map(([,file])=>file),forms);
+  assert.deepEqual(calls.filter(([op])=>op==='sprite'),
+   forms.map((file,i)=>['sprite',file,144+224*i,206,224,224]));
   assert.ok(calls.some(([op,text])=>op==='text'&&text===(cardLocale==='ko'?'모아몬 · 나의 작은 정원':'MOAMON · MY LITTLE GARDEN')));
   assert.match(calls.filter(([op])=>op==='text').map(([,text])=>text).join(' '),/3 \/ 30/);
   assert.doesNotMatch(JSON.stringify(calls),/Private nickname|123456/);
@@ -255,7 +256,33 @@ test('every rendered catalog and dialog has English copy, including composed lab
  assert.match(get('#modal').innerHTML,/assets\/sprites\/egg-0[.]svg/);
  calls.length=0;
  await run('shareImage()');
- assert.deepEqual(calls.filter(([op])=>op==='sprite'),[['sprite','egg-0.svg']]);
+ assert.deepEqual(calls.filter(([op])=>op==='sprite'),[['sprite','egg-0.svg',368,206,224,224]]);
+ for(const count of [6,7,19,20,21,29,30]){
+  const ids=Array.from(run('Object.keys(content)')).slice(0,count);
+  context.galleryPets=ids.map((id,i)=>({id,stage:'adult',finalForm:i%2===1,nickname:'Private nickname'}));
+  run('state={...state,pets:galleryPets,partner:galleryPets[0].id}');
+  calls.length=0;
+  await run('shareImage()');
+  const sprites=calls.filter(([op])=>op==='sprite');
+  assert.deepEqual(sprites.map(([,file])=>file),ids.map((id,i)=>id+(i%2===1?'-final-':'-adult-')+'0.svg'));
+  assert.match(calls.filter(([op])=>op==='text').map(([,label])=>label).join(' '),new RegExp(count+' / 30'));
+  assert.doesNotMatch(JSON.stringify(calls),/Private nickname/);
+  const shelves=new Map();
+  for(const [,,x,y,w,h] of sprites){
+   assert.ok(x>=48 && x+w<=912 && y>=200 && y+h<=430,'keep sprites clear of the title, footer and frame');
+   assert.ok(w===h && w>=64,'keep the pixel sprites recognizable at the collection limit');
+   if(!shelves.has(y))shelves.set(y,[]);
+   const shelf=shelves.get(y),last=shelf.at(-1);
+   if(last)assert.ok(x>=last[0]+last[1]+(count>6?8:0),'leave space between sprites');
+   shelf.push([x,w]);
+  }
+  assert.equal(shelves.size,count<=6?1:Math.max(2,Math.ceil(count/10)));
+  const widths=[...shelves.values()].map(shelf=>shelf.length);
+  assert.ok(Math.max(...widths)-Math.min(...widths)<=1,'balance the number of sprites per shelf');
+  const ys=[...shelves.keys()];
+  assert.ok(ys.every((y,i)=>!i||y>=ys[i-1]+shelves.get(ys[i-1])[0][1]+8),'shelves do not overlap');
+  for(const shelf of shelves.values())assert.ok(Math.abs(shelf[0][0]+shelf.at(-1)[0]+shelf.at(-1)[1]-960)<=2,'each shelf is centered');
+ }
  context.oldShareState=savedShareState;
  run('state=oldShareState');
  context.locale='en';i18n.setLocale('en');

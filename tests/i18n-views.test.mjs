@@ -120,7 +120,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
  assert.equal(get('#toast').textContent,'');
  assert.match(get('#app').innerHTML,/id="garden-notice"[^>]*>저장 공간에 기록하지 못했어요/);
  assert.match(run('scene()'),/data-action="confirm" disabled>/);
- assert.equal(i18n.translateText(run('notice'),'en'),'Could not save progress. Export a copy from settings.');
+ assert.equal(i18n.translateText(run('notice'),'en'),'Could not save progress. In Settings, choose “Save recovery file”.');
  get('#modal').innerHTML='';
  run('saveBlocked=false');
  clickEgg({action:'confirm'});
@@ -134,6 +134,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
  {
   const priorStorage=context.storage, priorDownload=context.downloadFile;
   const baseline=domain.confirmReady(domain.selectEgg(domain.initialState(),catalog.starters[0]));
+  baseline.pets[0].nickname="Mochi";baseline.total=420;
   const disk=new Map();context.storage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v)};
   context.decorBaseline=baseline;context.Blob=Blob;
   for(const [attr,choice] of [['theme','sea'],['prop','birdhouse']]){
@@ -154,10 +155,12 @@ test('every rendered catalog and dialog has English copy, including composed lab
    assert.ok(run('saveBlocked'));assert.equal(run('running'),false);
    assert.deepEqual(disk,persisted);
    assert.match(get('#app').innerHTML,/id="garden-notice"[^>]*>저장 공간에 기록하지 못했어요/);
-   assert.equal(i18n.translateText(run('notice'),'en'),'Could not save progress. Export a copy from settings.');
+   assert.equal(i18n.translateText(run('notice'),'en'),'Could not save progress. In Settings, choose “Save recovery file”.');
    let exported;context.downloadFile=async blob=>{exported=blob;};
    clickEgg({action:'export'});
-   assert.equal(JSON.stringify(domain.parseSave(await exported.text(),baseline.mode).settings.garden),wanted);
+   const recovered=domain.parseSave(await exported.text(),baseline.mode);
+   assert.equal(recovered.pets[0].nickname,"Mochi");assert.equal(recovered.total,420);
+   assert.equal(JSON.stringify(recovered.settings.garden),wanted);
    context.storage.setItem=write;
   }
   context.storage=priorStorage;context.downloadFile=priorDownload;
@@ -284,6 +287,13 @@ test('every rendered catalog and dialog has English copy, including composed lab
  context.desktop=null;
 
  check(run('gardenPage()'));check(run('journalPage()'));
+ run('settings()');
+ const recoverySettings=get('#modal').innerHTML;
+ assert.match(recoverySettings,/data-action="export">복구용 진행 파일 저장<\/button>/);
+ const recoveryCue='진행 기록과 설정한 별명이 담겨요. 공유할 때는 도감 카드 이미지를 사용해 주세요.';
+ assert.ok(recoverySettings.includes(recoveryCue));
+ assert.equal(i18n.translateText('복구용 진행 파일 저장','en'),'Save recovery file');
+ assert.equal(i18n.translateText(recoveryCue,'en'),'This file includes your progress and any nicknames you set. To share, use the collection card image.');
  for(const expression of ['settings()','help()','share()','showInstall()']){run(expression);check(get('#modal').innerHTML);}
  context.desktop={companion:()=>({visible:true,size:144})};run('state.activity={enabled:true}');
  check(run('activitySettings()'));check(run('desktopSettings()'));

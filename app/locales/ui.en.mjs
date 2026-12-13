@@ -254,7 +254,8 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 진행은 이 Mac의 앱 데이터 폴더에 저장돼요.|Progress is saved in this Mac’s app data folder.
 진행은 이 브라우저에만 저장돼요.|Progress is saved only in this browser.
 브라우저 데이터를 지우기 전에 파일을 보관해 주세요.|Export a copy before clearing browser data.
-파일 내보내기|Export progress
+진행 기록과 설정한 별명이 담겨요. 공유할 때는 도감 카드 이미지를 사용해 주세요.|This file includes your progress and any nicknames you set. To share, use the collection card image.
+복구용 진행 파일 저장|Save recovery file
 파일 가져오기|Import progress
 일반 정원으로 돌아가기|Return to your regular garden
 먼저 짧게 체험해 보기|Try a quick demo first
@@ -305,7 +306,7 @@ Mac Safari: 파일 → Dock에 추가|Mac Safari: File → Add to Dock.
 iPhone·iPad Safari: 공유 → 홈 화면에 추가|iPhone / iPad Safari: Share → Add to Home Screen.
 설치 메뉴의 이름과 지원 여부는 브라우저에 따라 달라요. 한 번 온라인으로 연 뒤 앱 화면을 오프라인에서도 다시 열 수 있어요.|Installation menus vary by browser. Open the app online once to make its view available offline.
 기존 펫 옮기기|Move your companions
-지금 정원의 설정에서 ‘파일 내보내기’를 누른 뒤, 새 앱의 같은 모드에서 ‘파일 가져오기’를 선택하세요. 브라우저와 앱 저장은 자동으로 합쳐지지 않아요.|Export progress from your current garden, then import it into the same mode in the new app. Browser and app saves do not merge automatically.
+지금 정원의 설정에서 ‘복구용 진행 파일 저장’을 누른 뒤, 새 앱의 같은 모드에서 ‘파일 가져오기’를 선택하세요. 브라우저와 앱 저장은 자동으로 합쳐지지 않아요.|Export progress from your current garden, then import it into the same mode in the new app. Browser and app saves do not merge automatically.
 설치·업데이트·복구 안내|Installation, updates, and recovery
 알을 골랐어요. 첫 인사를 나눠보세요.|Egg chosen. Time to say hello.
 파트너로 선택했어요.|Partner selected.
@@ -340,7 +341,7 @@ iPhone·iPad Safari: 공유 → 홈 화면에 추가|iPhone / iPad Safari: Share
 함께한 시간이 끝났어요. 수고했어요.|Your session is complete. Nice work together.
 중복 실행을 확인할 수 없어 둘러보기 모드로 열었어요.|Could not check for another session. Opened in read-only mode.
 이 브라우저에서는 안전한 저장 잠금을 지원하지 않아요. 최신 Chrome 또는 Safari로 열어주세요.|This browser does not support safe save locking. Please use a current Chrome or Safari version.
-저장 공간에 기록하지 못했어요. 설정에서 진행 파일을 내보내 보관하세요.|Could not save progress. Export a copy from settings.
+저장 공간에 기록하지 못했어요. 설정에서 ‘복구용 진행 파일 저장’을 눌러 주세요.|Could not save progress. In Settings, choose “Save recovery file”.
 최근 저장이 없거나 손상되어 마지막 정상 백업을 불러왔어요.|The latest save was missing or damaged. Your last valid backup was restored.
 저장 데이터를 읽지 못했어요. 원본은 유지했으며, 설정에서 복구 파일을 가져올 수 있어요.|Could not read your save. The original is preserved; import a recovery file in settings.
 브라우저 저장소에 접근할 수 없어요. 이번 진행은 파일로 내보내 보관하세요.|Browser storage is unavailable. Export a copy of this session.

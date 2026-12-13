@@ -20,7 +20,7 @@ const $ = s=>document.querySelector(s);
 const mode = new URLSearchParams(location.search).get('mode') === 'demo' ? 'demo':'normal';
 const loaded=load(storage,mode); let state=loaded.state, saveBlocked=!!loaded.blocked||!!desktop?.blocked;
 let pausedOnTabHide=false;
-let lockOwned=false, lockResolved=false, running=false, petFocus=false, lastTick=0, lastWall=0, sessionElapsed=0, sessionLimit=0, checkpoint=0;
+let lockOwned=false, viewOnlyReason='', running=false, petFocus=false, lastTick=0, lastWall=0, sessionElapsed=0, sessionLimit=0, checkpoint=0;
 let modalReturnFocus=null,updateReady=false;
 let lastPetReaction=null, lastPetReactionIndex=0;
 let decorOpen=false;
@@ -305,7 +305,7 @@ function render(){
  const wasQuick=document.activeElement?.closest?.('.quick-actions')!=null;
  document.documentElement.setAttribute('data-garden-theme',gardenTheme());
  document.body.classList.toggle('reduce-motion',state.settings.reducedMotion);
- $('#app').innerHTML=`${header()}${updateReady?'<div class="update-banner" role="status"><span>새 버전이 준비됐어요. 현재 진행을 저장하고 업데이트할 수 있어요.</span><button data-action="update">업데이트</button></div>':''}${mode==='demo'?'<div class="mode-banner"><span>빠른 체험 중 · 일반 정원과 별도로 저장돼요</span><button data-action="normal">일반 정원으로 →</button></div>':''}${!lockOwned&&lockResolved?'<div class="warning" role="status">다른 탭에서 이 정원을 열고 있어요. 이 탭은 둘러보기만 할 수 있습니다. 다른 탭을 닫은 후 새로고침해 주세요.</div>':''}${notice?`<div id="garden-notice" class="warning" role="status" tabindex="-1">${esc(notice)}</div>`:''}${page==='garden'?gardenPage():page==='journal'?journalPage():collectionPage(page==='pets')}<section class="community"><span>작은 정원이 마음에 드셨나요?</span><div><button data-action="share">정원 공유하기 ↗</button><a href="${REPOSITORY}" target="_blank" rel="noopener noreferrer">☆ GitHub에서 Star</a><button data-action="help">이용 안내</button>${!installed()?'<button data-action="install">앱 설치</button>':''}</div></section><footer><span>MOAMON <span class="footer-dot">·</span> 작은 동료와 함께하는 시간</span><span>${desktop?"MAC APP":"WEB APP"} 0.7.0</span></footer>${quickActions()}<div id="toast" role="status" aria-live="polite"></div><dialog id="modal" aria-labelledby="modal-title"></dialog>`;
+ $('#app').innerHTML=`${header()}${updateReady?'<div class="update-banner" role="status"><span>새 버전이 준비됐어요. 현재 진행을 저장하고 업데이트할 수 있어요.</span><button data-action="update">업데이트</button></div>':''}${mode==='demo'?'<div class="mode-banner"><span>빠른 체험 중 · 일반 정원과 별도로 저장돼요</span><button data-action="normal">일반 정원으로 →</button></div>':''}${viewOnlyReason?`<div class="warning" role="status">${esc(t(viewOnlyReason))}</div>`:''}${notice?`<div id="garden-notice" class="warning" role="status" tabindex="-1">${esc(notice)}</div>`:''}${page==='garden'?gardenPage():page==='journal'?journalPage():collectionPage(page==='pets')}<section class="community"><span>작은 정원이 마음에 드셨나요?</span><div><button data-action="share">정원 공유하기 ↗</button><a href="${REPOSITORY}" target="_blank" rel="noopener noreferrer">☆ GitHub에서 Star</a><button data-action="help">이용 안내</button>${!installed()?'<button data-action="install">앱 설치</button>':''}</div></section><footer><span>MOAMON <span class="footer-dot">·</span> 작은 동료와 함께하는 시간</span><span>${desktop?"MAC APP":"WEB APP"} 0.7.0</span></footer>${quickActions()}<div id="toast" role="status" aria-live="polite"></div><dialog id="modal" aria-labelledby="modal-title"></dialog>`;
  localize($('#app'));document.querySelector('.skip-link').textContent=locale==='en'?'Skip to content':'본문으로 건너뛰기';
  if(!canWrite())document.querySelectorAll('[data-action="toggle"],[data-action="confirm"],[data-action="eggs"]').forEach(el=>el.disabled=true);
  if(restore)document.querySelector(`${wasQuick?'.quick-actions ':''}[data-action="${restore}"]`)?.focus({preventScroll:true});
@@ -626,8 +626,8 @@ setInterval(()=>{
  if($('#daily-bar'))$('#daily-bar').style.width=`${state.daily/MODES[mode].cap*100}%`;
 },250);
 render();
-if(desktop){lockOwned=true;lockResolved=true;render();}
-else if(navigator.locks){navigator.locks.request(`lorehatch-${mode}`,{ifAvailable:true},async lock=>{lockResolved=true;lockOwned=!!lock;if(lock){const fresh=load(storage,mode);state=fresh.state;saveBlocked=!!fresh.blocked;notice=fresh.warning;}render();if(lock)await new Promise(()=>{});}).catch(()=>{lockResolved=true;notice='중복 실행을 확인할 수 없어 둘러보기 모드로 열었어요.';render();});}
-else {lockResolved=true;notice='이 브라우저에서는 안전한 저장 잠금을 지원하지 않아요. 최신 Chrome 또는 Safari로 열어주세요.';render();}
+if(desktop){lockOwned=true;render();}
+else if(navigator.locks){navigator.locks.request(`lorehatch-${mode}`,{ifAvailable:true},async lock=>{lockOwned=!!lock;viewOnlyReason=lock?'':'다른 탭에서 이 정원을 열고 있어요. 이 탭은 둘러보기만 할 수 있습니다. 다른 탭을 닫은 후 새로고침해 주세요.';if(lock){const fresh=load(storage,mode);state=fresh.state;saveBlocked=!!fresh.blocked;notice=fresh.warning;}render();if(lock)await new Promise(()=>{});}).catch(()=>{viewOnlyReason='저장할 수 있는지 확인하지 못해 둘러보기로 열었어요. 이 탭을 새로고침해 주세요.';render();});}
+else {viewOnlyReason='여기서는 정원을 안전하게 저장할 수 없어 둘러보기만 가능해요. 브라우저를 업데이트한 뒤 다시 열어 주세요.';render();}
 
 registerApp();

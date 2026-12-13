@@ -343,8 +343,8 @@ iPhone·iPad Safari: 공유 → 홈 화면에 추가|iPhone / iPad Safari: Share
 새로운 모습이 기다려요. 준비되면 확인해 주세요.|A new form is waiting. Reveal it when you are ready.
 오늘의 적립을 모두 채웠어요.|Today’s growth limit is reached.
 함께한 시간이 끝났어요. 수고했어요.|Your session is complete. Nice work together.
-중복 실행을 확인할 수 없어 둘러보기 모드로 열었어요.|Could not check for another session. Opened in read-only mode.
-이 브라우저에서는 안전한 저장 잠금을 지원하지 않아요. 최신 Chrome 또는 Safari로 열어주세요.|This browser does not support safe save locking. Please use a current Chrome or Safari version.
+저장할 수 있는지 확인하지 못해 둘러보기로 열었어요. 이 탭을 새로고침해 주세요.|We couldn’t confirm it’s safe to save. This garden is read-only. Reload this tab to try again.
+여기서는 정원을 안전하게 저장할 수 없어 둘러보기만 가능해요. 브라우저를 업데이트한 뒤 다시 열어 주세요.|This garden is read-only because safe saving isn’t available here. Update your browser, then reopen the garden.
 저장 공간에 기록하지 못했어요. 설정에서 ‘복구용 진행 파일 저장’을 눌러 주세요.|Could not save progress. In Settings, choose “Save recovery file”.
 최근 저장이 없거나 손상되어 마지막 정상 백업을 불러왔어요.|The latest save was missing or damaged. Your last valid backup was restored.
 저장 데이터를 읽지 못했어요. 원본은 유지했으며, 설정에서 복구 파일을 가져올 수 있어요.|Could not read your save. The original is preserved; import a recovery file in settings.

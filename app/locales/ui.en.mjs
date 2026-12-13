@@ -223,6 +223,8 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 눈꽃 정원|Snowbell Garden
 꽃바람 정원|Blossom Garden
 조개껍데기|Seashell
+배치됨|Placed
+보관 중|Stored
 꼬마 등대|Little lighthouse
 눈사람 친구|Snow friend
 눈빛 랜턴|Snowlight lantern

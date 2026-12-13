@@ -508,7 +508,10 @@ test('every rendered catalog and dialog has English copy, including composed lab
   assert.equal(context.themeReopened.settings.garden.theme,theme);
   run('state=themeReopened;render()');
   assert.equal(context.document.documentElement['data-garden-theme'],theme);
+  const placement=()=>run('decorateGarden()').match(new RegExp('data-prop="'+prop+'"[^>]*>[^<]*<small class="prop-placement" aria-hidden="true">([^<]+)</small>'))?.[1];
+  assert.equal(i18n.translateText(placement(),'en'),'Placed');
   gardenClick({prop});
+  assert.equal(i18n.translateText(placement(),'en'),'Stored');
   assert.ok(!run('scene()').includes(prop+'.svg'));
   assert.match(run('decorateGarden()'),new RegExp('data-prop="'+prop+'" aria-pressed="false"'));
  }

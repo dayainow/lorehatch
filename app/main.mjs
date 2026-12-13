@@ -92,7 +92,7 @@ function decorateGarden(){
  const hidden=hiddenGardenProps(state);
  return `<details id="garden-customizer" class="garden-customizer" ${decorOpen?'open':''}><summary>정원 꾸미기 <small>${themeNames[theme]}</small></summary><div class="garden-customizer-body">
   <div class="garden-theme-list" role="group" aria-label="정원 테마">${Object.entries(themeNames).map(([id,label])=>`<button data-theme="${id}" aria-pressed="${theme===id}" ${!canWrite()?'disabled':''}><span class="theme-swatch ${id}" aria-hidden="true"></span><strong>${label}</strong></button>`).join('')}</div>
-  ${gardenProps[theme].length?`<div class="garden-prop-list" role="group" aria-label="정원 소품">${gardenProps[theme].map(id=>`<button data-prop="${id}" aria-pressed="${!hidden.includes(id)}" ${!canWrite()?'disabled':''}>${propNames[id]}</button>`).join('')}</div>`:''}
+  ${gardenProps[theme].length?`<div class="garden-prop-list" role="group" aria-label="정원 소품">${gardenProps[theme].map(id=>`<button data-prop="${id}" aria-pressed="${!hidden.includes(id)}" ${!canWrite()?'disabled':''}>${propNames[id]} <small class="prop-placement" aria-hidden="true">${hidden.includes(id)?'보관 중':'배치됨'}</small></button>`).join('')}</div>`:''}
   ${state.partner?'<button class="secondary garden-decor-done" data-action="finish-decorating">꾸미기 완료 ↑</button>':''}
  </div></details>`;
 }

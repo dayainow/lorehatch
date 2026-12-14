@@ -68,6 +68,11 @@ test('every rendered catalog and dialog has English copy, including composed lab
    assert.equal(run('state.phase'),'hatch_ready');
    assert.equal(run('state.pets.length'),0);
    const hatchView=run('gardenPage()');
+   // The one-shot wobble may already be over, or never run with reduced motion.
+   const cue=hatchView.match(/<p class="panel-description">([^<]+)<\/p>/)[1];
+   assert.doesNotMatch(cue,/흔들/);
+   assert.match(cue,/알을 톡 눌러/);
+   assert.match(i18n.translateText(cue,'en'),/Tap the egg/);
    assert.ok(hatchView.includes('/eggs/'+shells[i]+'.svg'));
    assert.ok(!hatchView.includes(catalog.content[id].name));
    check(hatchView);

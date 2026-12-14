@@ -56,7 +56,7 @@ export const ui = Object.fromEntries(`
 구름 알|Cloud Egg
 반짝 알|Twinkle Egg
 첫 번째 알|First Egg
-알이 살짝 흔들려요. 톡 하고 열어볼까요?|The egg is wobbling. Ready to tap it open?
+첫 친구가 기다려요. 알을 톡 눌러볼까요?|Your first friend is ready. Tap the egg to say hello!
 함께한 시간 선택|Session length
 오늘 함께한 시간|Time together today
 함께한 시간|Time together

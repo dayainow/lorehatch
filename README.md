@@ -8,13 +8,13 @@
 
 Hatch a pet. Work together. Discover three forms and a garden of little stories.
 
-[**Play in English ↗**](https://dayainow.github.io/lorehatch/?lang=en) · [**30-second demo**](https://dayainow.github.io/lorehatch/?lang=en&mode=demo) · [**Star on GitHub ☆**](https://github.com/dayainow/lorehatch)
+[**Public web alpha ↗**](https://dayainow.github.io/lorehatch/?lang=en) · [**Alpha demo**](https://dayainow.github.io/lorehatch/?lang=en&mode=demo) · [**Star on GitHub ☆**](https://github.com/dayainow/lorehatch)
 
 **30 species · 3 forms each · Desktop pet · English & Korean**
 
 </div>
 
-> This README describes the current source and local Mac build. The hosted web alpha may be an earlier version; pushing source does not publish it automatically.
+> The steps below describe the current draft. The GitHub Pages links are for the earlier public alpha, not the private Windows beta. The live version hasn't been verified.
 
 ![Earlier English web-alpha garden](docs/screenshots/v07-garden-en.jpg)
 
@@ -48,12 +48,12 @@ The longer-term ambition is 120 species. **This alpha contains 30**, each with t
 
 ## Start in a minute
 
-1. [Open the English garden](https://dayainow.github.io/lorehatch/?lang=en) and choose a fire, water, or grass egg.
-2. Hatch your friend, then choose **Work together**. **No limit** keeps the session going until you pause or evolution is ready.
+1. Choose a **Sprout Egg**, **Cloud Egg**, or **Twinkle Egg**. Tap **Hatch your egg** to meet your first friend right away.
+2. Choose **Work together**. **No limit** keeps the session going until you pause or evolution is ready.
 3. Open the field guide to discover its care reaction. Visit Memories for its little request.
 4. Select **Evolve** to compare all three forms. You can revisit them in **My pets** and the field guide.
 
-The [quick demo](https://dayainow.github.io/lorehatch/?lang=en&mode=demo) uses a separate save, with 15-second hatching and 30-second first evolution and 60-second final evolution. Regular growth is capped at 150 credited minutes per day.
+The quick demo saves separately. In both modes, the first egg is ready immediately. Later eggs take **5 minutes** in the regular garden or **15 seconds** in the demo. Demo evolutions take **30 seconds**, then **60 more seconds**. Regular growth is capped at 150 credited minutes per day.
 
 **On a phone**, use the bottom controls to hatch, care, or start and pause growth, even while looking through the field guide. Supported mobile browsers keep the screen awake during an active session.
 

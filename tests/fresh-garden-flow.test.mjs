@@ -74,6 +74,50 @@ test('first egg → hatch → feed → focus → close → reopen preserves the 
  assert.match(revisit.html(),/data-action="toggle"/);
 });
 
+test('quick greeting shows the current form response, separate from snack and play during focus',async()=>{
+ for(const lang of ['ko','en'])for(const mode of ['normal','demo']){
+  const {boot,storage}=await browserProfile();
+  const tab=boot(mode,{lang}),id=catalog.starters[0];
+  tab.click({egg:id});tab.click({action:'confirm'});tab.click({action:'close'});
+  const button=tab.html().match(/<button [^>]*data-action="quick-care"[^>]*>([^<]+)<\/button>/);
+  const label=i18n.translateText(button[1],lang);
+  assert.equal(label,lang==='ko'?'인사':'Say hi');
+  const accessible=i18n.translateText(button[0].match(/aria-label="([^"]+)"/)[1],lang);
+  assert.ok(accessible.startsWith(label));
+  assert.match(accessible,lang==='ko'?/반응/:/reaction/);
+  tab.click({action:'toggle'});tab.step();
+  tab.click({action:'quick-care'});
+  const pet=()=>storageModule.load(storage,mode).state.pets[0];
+  assert.equal(tab.run("$('#toast').textContent"),i18n.translateText(notes.fieldnotes[id][2],lang));
+  assert.deepEqual(pet().care,['baby']);
+  assert.deepEqual(domain.dailyCare(pet()),[]);
+  tab.click({ritual:'feed'});tab.click({action:'quick-care'});
+  assert.deepEqual(domain.dailyCare(pet()),['feed']);
+  tab.click({ritual:'play'});tab.step();
+  assert.deepEqual(domain.dailyCare(pet()),['feed','play']);
+  assert.deepEqual(pet().care,['baby']);
+  assert.equal(tab.run('running'),true);
+  assert.equal(tab.run('sessionElapsed'),2);
+  assert.equal(tab.run('state.active.progress'),2);
+  tab.close();
+ }
+});
+
+test('a quick greeting can still finish a friendship story without daily actions',async()=>{
+ const {boot,storage}=await browserProfile();
+ const [a,b,title]=notes.pairs[0],now=new Date().toISOString();
+ const pets=[a,b].map(id=>({id,nickname:'',stage:'adult',hatchedAt:now,grownAt:now}));
+ storageModule.persist(storage,domain.recordCare({...domain.initialState(),tutorialClaimed:true,partner:b,pets},a));
+ const tab=boot();
+ tab.click({action:'quick-care'});
+ assert.equal(tab.run("$('#modal').dataset.kind"),'bond');
+ assert.ok(tab.run("$('#modal').innerHTML").includes(title));
+ const saved=storageModule.load(storage,'normal').state;
+ assert.ok(notes.friendship(b,saved.pets).complete);
+ assert.ok(saved.pets.every(p=>domain.dailyCare(p).length===0));
+ tab.close();
+});
+
 test('returning after a skipped day shows a fresh daily clock without spending or resetting saved progress',async()=>{
  for(const mode of ['normal','demo'])for(const lang of ['ko','en']){
   const {boot,storage}=await browserProfile(),id=catalog.starters[0],key=storageModule.keyFor(mode);

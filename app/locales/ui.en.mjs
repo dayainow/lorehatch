@@ -202,6 +202,8 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 신호 시각만 저장하며 프롬프트·응답·토큰·키는 읽지 않습니다. Codex 연동은 아직 지원하지 않습니다.|Only signal timestamps are saved. Prompts, responses, tokens, and keys are not read. Codex is not supported yet.
 빠른 펫 조작|Quick pet controls
 돌보기|Care
+인사|Say hi
+인사하고 반응 보기|Say hi and see your friend's reaction
 내 정원|My garden
 바탕화면 펫|Desktop pet
 한 번 클릭하면 집중 시작·정지, 두 번 클릭하면 정원이 열려요. 메뉴는 오른쪽 클릭으로 열어요.|Click once to start or pause focus. Double-click for the garden, or right-click for the menu.

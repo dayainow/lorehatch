@@ -305,7 +305,7 @@ function quickActions(){
   :'';
  return `<section class="quick-actions" aria-label="빠른 펫 조작" data-running="${running}">
    <div class="quick-status"><span class="quick-dot" aria-hidden="true"></span><span><strong>${esc(partner?name(partner.id):'내 정원')}</strong><small>${clock}<span id="quick-remaining">${pausedOnTabHide&&action==='toggle'?'탭을 떠나 잠시 멈췄어요.':remaining}</span></small></span></div>
-   ${partner?`<button class="secondary quick-care" data-action="quick-care" ${!canWrite()?'disabled':''}>돌보기</button>`:''}
+   ${partner?`<button class="secondary quick-care" data-action="quick-care" aria-label="인사하고 반응 보기" ${!canWrite()?'disabled':''}>인사</button>`:''}
    <button class="primary" data-action="${action}" ${pausedOnTabHide&&action==='toggle'?'aria-describedby="quick-remaining"':''} ${!canWrite()?'disabled':''}>${label}</button>
  </section>`;
 }

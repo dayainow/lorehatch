@@ -482,6 +482,20 @@ test('every rendered catalog and dialog has English copy, including composed lab
  assert.equal(i18n.translateText('복구용 진행 파일 저장','en'),'Save recovery file');
  assert.equal(i18n.translateText(recoveryCue,'en'),'This file includes your progress and any nicknames you set. To share, use the collection card image.');
  for(const expression of ['settings()','help()','share()','showInstall()']){run(expression);check(get('#modal').innerHTML);}
+
+ // The bundled Windows preview keeps feedback private; regular Help still links to GitHub.
+ assert.match((run('help()'),get('#modal').innerHTML),/class="secondary feedback-link"/);
+ const preview=get('[data-preview-build]');
+ preview.dataset={previewBuild:'test-preview'};
+ const privateHelp=(run('help()'),get('#modal').innerHTML);
+ assert.match(privateHelp,/체험판을 보내 준 사람에게 개인적으로/);
+ assert.match(privateHelp,/복구 파일은 보내지 마세요/);
+ assert.doesNotMatch(privateHelp,/feedback-link|\/issues/);
+ const previewCopy=privateHelp.match(/<p>(이 Windows 체험판[^<]+)<\/p>/)[1];
+ assert.match(i18n.translateText(previewCopy,'en'),/report problems privately/);
+ check(privateHelp);
+ preview.dataset={};
+
  context.desktop={companion:()=>({visible:true,size:144})};run('state.activity={enabled:true}');
  check(run('activitySettings()'));check(run('desktopSettings()'));
 

@@ -285,6 +285,7 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 이 브라우저의 저장소에 저장돼요. 기기·브라우저·사이트 주소가 바뀌면 별도 정원으로 열려요. 설정에서 파일을 내보내 보관하고 같은 모드에 가져올 수 있어요. 브라우저 데이터를 지우면 진행도 사라져요.|Progress stays in this browser. Another device, browser, or site address has a separate garden. Export a copy in settings and import it into the same mode. Clearing browser data removes progress.
 어떤 정보를 수집하나요?|What information is collected?
 앱은 집중 세션의 시간만 로컬에서 계산해요. 작업 내용·키보드 입력·클립보드를 수집하지 않으며 분석 추적 도구를 사용하지 않아요. 사이트를 제공하는 호스팅 서비스는 접속 로그를 처리할 수 있어요. GitHub 링크는 외부 사이트를 열어요.|The app counts session time locally. It does not collect task content, keystrokes, or clipboard data, and uses no analytics. Hosting providers may process access logs. GitHub links open an external site.
+이 Windows 체험판의 문제는 체험판을 보내 준 사람에게 개인적으로 알려주세요. 브라우저, 정원 모드, 마지막으로 성공한 단계만 알려주면 돼요. 별명과 진행 기록이 들어 있는 복구 파일은 보내지 마세요.|For this Windows preview, report problems privately to the person who sent it. Include your browser, garden mode, and the last step that worked. Do not send your recovery file; it can contain nicknames and progress.
 브라우저 알파 버전이에요. 문제가 생기면 사용한 브라우저와 재현 순서를 알려주세요. 저장 파일에는 별명이 있으니 공개 이슈에 첨부하기 전에 확인해 주세요.|This is a browser alpha. Report problems with your browser and steps to reproduce. Save files include nicknames; review them before attaching them to a public issue.
 GitHub에 의견 남기기|Send feedback on GitHub
 작은 정원을 나눠보세요|Share your little garden

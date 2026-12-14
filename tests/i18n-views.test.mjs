@@ -519,6 +519,10 @@ test('every rendered catalog and dialog has English copy, including composed lab
  let restoredCareFocus=0;
  get('.garden-care-actions button[data-ritual="feed"]').focus=()=>restoredCareFocus++;
  check(run('gardenCare()'));
+ const ritualHeading=run('gardenCare()').match(/<span class="eyebrow">([^<]+)<\/span>/)[1];
+ assert.equal(i18n.translateText(ritualHeading,'ko'),'작은 일상');
+ assert.equal(i18n.translateText(ritualHeading,'en'),'LITTLE DAILY RITUALS');
+ assert.equal(i18n.translateText('\uE000작은 일상\uE001','en'),'작은 일상');
  gardenClick({ritual:'feed'});
  assert.equal(get('.scene-pet').dataset.affection,run('snackByAct[petAct(state.partner)].motion'));
  assert.match(get('#garden-care-response').textContent,/munch|flutter|nibble/);

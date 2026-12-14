@@ -242,6 +242,7 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 벙어리장갑|Mittens
 꽃잎 바람개비|Petal pinwheel
 소풍 바구니|Picnic basket
+작은 일상|LITTLE DAILY RITUALS
 오늘의 돌봄|Today's care
 오늘도 다정한 시간을 보냈어요.|A sweet little day together.
 간식 하나, 놀이 한 번. 천천히 친해져요.|A snack and a moment of play. Get to know each other at your own pace.

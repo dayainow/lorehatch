@@ -424,9 +424,13 @@ function sharePortraits(pets){
  const shelves=shareShelves(portraits);
  return `<div class="share-shelves" style="--share-portrait-width:${100/shelves[0].length}%">${shelves.map(row=>`<div class="share-shelf">${row.join('')}</div>`).join('')}</div>`;
 }
+function shareCaption(pets){
+ const total=Object.keys(content).length,grown=pets.filter(p=>p.stage==='adult').length;
+ return locale==='en'?`Friends met: ${pets.length} / ${total} · Grown: ${grown}`:`만난 친구 ${pets.length} / ${total} · 성장한 친구 ${grown}`;
+}
 function share(){
  const url=shareableURL(desktop?SITE:location.href);
- pause();openModal(`<span class="eyebrow">A LITTLE GARDEN TO SHARE</span><h2 id="modal-title">작은 정원을 나눠보세요</h2><div class="share-preview">${sharePortraits(state.pets)}<strong>내 펫 도감</strong><span>${state.pets.length} / ${Object.keys(content).length}종 · ${state.pets.filter(p=>p.stage==='adult').length}종 성장</span></div><p>카드에는 모은 펫과 성장 수만 담아요. 별명과 함께한 시간은 포함하지 않아요.</p><div class="button-row"><button class="primary" data-action="share-image">카드 이미지 저장</button>${url?'<button class="secondary" data-action="share-link">링크 공유</button>':''}</div>${url?`<label class="share-label" for="share-url">공유할 주소</label><input id="share-url" class="share-url" readonly value="${esc(url)}"><p class="modal-note">다른 사람은 자신의 새 정원에서 시작해요.</p>`:`<p class="modal-note">${localShareNote}</p>`}`,'share');
+ pause();openModal(`<span class="eyebrow">A LITTLE GARDEN TO SHARE</span><h2 id="modal-title">작은 정원을 나눠보세요</h2><div class="share-preview">${sharePortraits(state.pets)}<strong>내 펫 도감</strong><span>${shareCaption(state.pets)}</span></div><p>카드에는 모은 펫과 성장 수만 담아요. 별명과 함께한 시간은 포함하지 않아요.</p><div class="button-row"><button class="primary" data-action="share-image">카드 이미지 저장</button>${url?'<button class="secondary" data-action="share-link">링크 공유</button>':''}</div>${url?`<label class="share-label" for="share-url">공유할 주소</label><input id="share-url" class="share-url" readonly value="${esc(url)}"><p class="modal-note">다른 사람은 자신의 새 정원에서 시작해요.</p>`:`<p class="modal-note">${localShareNote}</p>`}`,'share');
 }
 async function shareLink(){
  const url=shareableURL(desktop?SITE:location.href);if(!url){notify(localShareNote);return;}
@@ -441,9 +445,10 @@ function reportShareImageFailure(){
 async function shareImage(){
  const canvas=document.createElement('canvas');canvas.width=960;canvas.height=600;const ctx=canvas.getContext('2d');
  ctx.fillStyle='#f4f1e8';ctx.fillRect(0,0,960,600);ctx.fillStyle='#163c39';ctx.fillRect(32,32,896,440);
- ctx.fillStyle='#e5ead0';ctx.font='18px sans-serif';ctx.fillText(locale==='en'?'MOAMON · MY LITTLE GARDEN':'모아몬 · 나의 작은 정원',72,88);
- ctx.font='bold 46px sans-serif';ctx.fillText(t('내 펫 도감'),72,160);
+ ctx.fillStyle='#e5ead0';ctx.font='24px Pretendard, sans-serif';ctx.fillText(locale==='en'?'MOAMON · MY LITTLE GARDEN':'모아몬 · 나의 작은 정원',72,88);
+ ctx.font='bold 46px Pretendard, sans-serif';ctx.fillText(t('내 펫 도감'),72,160);
  const pets=state.pets.map(p=>({...p}));const ids=pets.length?pets:[{id:'egg'}];
+ const caption=shareCaption(pets),tagline=t('알에서 시작하는 작은 만남. 함께 키워보세요.');
  const images=await Promise.all(ids.map(p=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=new URL(`../assets/sprites/${spriteBase(p.id,portraitStage(p))}-0.svg`,import.meta.url).href;})));
  ctx.imageSmoothingEnabled=false;
  if(images.length<=6){
@@ -459,8 +464,8 @@ async function shareImage(){
    shelf.forEach((img,col)=>ctx.drawImage(img,x+col*(tile+gap),y,tile,tile));
   });
  }
- ctx.fillStyle='#315a42';ctx.font='bold 26px sans-serif';ctx.fillText(t(`${pets.length} / ${Object.keys(content).length}종 · ${pets.filter(p=>p.stage==='adult').length}종 성장`),64,528);
- ctx.font='18px sans-serif';ctx.fillText(t('알에서 시작하는 작은 만남. 함께 키워보세요.'),64,567);
+ ctx.fillStyle='#315a42';ctx.font='bold 36px Pretendard, sans-serif';ctx.fillText(caption,64,528);
+ ctx.font='24px Pretendard, sans-serif';ctx.fillText(tagline,64,567);
  canvas.toBlob(blob=>{if(!blob){reportShareImageFailure();return;}downloadFile(blob,'lorehatch-garden.png').catch(()=>notify('이미지를 저장하지 못했어요.'));},'image/png');
 }
 function showInstall(){

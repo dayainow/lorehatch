@@ -327,7 +327,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
  const calls=[];
  context.document.createElement=tag=>{
   assert.equal(tag,'canvas');
-  const context2d={fillRect(){},fillText(text){calls.push(['text',text]);},
+  const context2d={fillRect(){},fillText(text,x,y){calls.push(['text',text,x,y,this.font]);},
    drawImage(img,...box){calls.push(['sprite',new URL(img.src).pathname.split('/').at(-1),...box]);}};
   return {getContext:()=>context2d,toBlob(cb,type){calls.push(['mime',type]);cb({type});}};
  };
@@ -340,15 +340,24 @@ test('every rendered catalog and dialog has English copy, including composed lab
   run('share()');
   const preview=get('#modal').innerHTML;
   assert.deepEqual([...preview.matchAll(/assets\/sprites\/([^"/]+-0[.]svg)/g)].map(m=>m[1]),forms);
-  assert.match(preview,/3 \/ 30종 · 2종 성장/);
+  const caption=cardLocale==='ko'?'만난 친구 3 / 30 · 성장한 친구 2':'Friends met: 3 / 30 · Grown: 2';
+  assert.ok(preview.includes('<span>'+caption+'</span>'));
   assert.doesNotMatch(preview,/Private nickname|123456/);
   await run('shareImage()');
   assert.deepEqual(calls.filter(([op])=>op==='sprite'),
    forms.map((file,i)=>['sprite',file,144+224*i,206,224,224]));
   assert.ok(calls.some(([op,text])=>op==='text'&&text===(cardLocale==='ko'?'모아몬 · 나의 작은 정원':'MOAMON · MY LITTLE GARDEN')));
-  assert.match(calls.filter(([op])=>op==='text').map(([,text])=>text).join(' '),/3 \/ 30/);
+  assert.deepEqual(calls.filter(([op])=>op==='text')[2],['text',caption,64,528,'bold 36px Pretendard, sans-serif']);
   assert.doesNotMatch(JSON.stringify(calls),/Private nickname|123456/);
   assert.deepEqual(calls.slice(-2),[['mime','image/png'],['filename','lorehatch-garden.png']]);
+  // A single friend in its final form is still just one grown friend.
+  const single=cardLocale==='ko'?'만난 친구 1 / 30 · 성장한 친구 1':'Friends met: 1 / 30 · Grown: 1';
+  run('state={...state,pets:[sharedPets[2]]};share()');
+  assert.ok(get('#modal').innerHTML.includes('<span>'+single+'</span>'));
+  calls.length=0;
+  await run('shareImage()');
+  assert.equal(calls.filter(([op])=>op==='text')[2][1],single);
+  run('state={...state,pets:sharedPets}');
  }
  for(const file of forms)await readFile(new URL('../assets/sprites/'+file,import.meta.url));
  run('state={...state,pets:[],partner:null};share()');

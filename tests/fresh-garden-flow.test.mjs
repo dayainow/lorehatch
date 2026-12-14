@@ -16,13 +16,14 @@ async function browserProfile(){
  const base=new Date();base.setHours(12,0,0,0);let wall=base.getTime();
  class Clock extends Date { static now(){return wall;} constructor(...args){super(...(args.length?args:[wall]));} }
  const source=(await readFile(new URL('../app/main.mjs',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'').replaceAll('import.meta.url',JSON.stringify('http://localhost/app/main.mjs'));
- function boot(mode="normal",{lang="en",lockAPI="available"}={}){
+ function boot(mode="normal",{lang="en",lockAPI="available",confirm=()=>false}={}){
  const owner=Symbol(),search="?lang="+lang+"&mode="+mode;
  const element={style:{},innerHTML:'',textContent:'',dataset:{},contains:()=>false,showModal(){},close(){},focus(){},setAttribute(){},classList:{toggle(){},add(){},remove(){}}};
  const nodes=new Map();const get=key=>{if(!nodes.has(key))nodes.set(key,{...element});return nodes.get(key);};
  let tick, monotonicTime=0;
- const events=new Map();
+ const events=new Map(),downloads=[];
  const context=vm.createContext({...domain,...catalog,...notes,...journal,...activity,...storageModule,...i18n,t:i18n.translateText,localize:()=>{},
+  Blob,confirm,downloadFile:async(blob,name)=>{downloads.push({blob,name});},
   desktop:null,storage,localStorage:storage,navigator:{language:lang,locks:lockAPI==='missing'?undefined:{request:(key,options,grant)=>{
    if(lockAPI==='rejected')return Promise.reject(new Error('unavailable'));
    assert.equal(options.ifAvailable,true);if(heldLocks.has(key))return grant(null);
@@ -37,6 +38,14 @@ async function browserProfile(){
  vm.runInContext(source,context);
  const run=s=>vm.runInContext(s,context);
  return {run,html:()=>get('#app').innerHTML,click:dataset=>events.get('click')({target:{closest:()=>({dataset,hasAttribute:()=>false})}}),
+ downloads,rename(value){get('#nickname').value=value;events.get('submit')({target:{id:'rename-form'},preventDefault(){}});},
+ async importFile(file){
+  const input=get('#import-file');
+  input.click=()=>{input.id='import-file';input.files=[file];input.value='chosen.json';};
+  this.click({action:'import'});assert.equal(input.value,'chosen.json');
+  await events.get('change')({target:input});
+  return {value:input.value,status:get('#import-status').textContent};
+ },
  step(){wall+=1000;monotonicTime+=1000;tick();},storageEvent:key=>events.get('storage')({key}),close(){
   events.get('pagehide')(); // The browser releases a document’s Web Locks on destruction, not on pagehide.
   for(const [key,holder] of heldLocks)if(holder===owner)heldLocks.delete(key);
@@ -63,6 +72,50 @@ test('first egg → hatch → feed → focus → close → reopen preserves the 
  assert.equal(revisit.run('state.active.progress'),7,'close saved the last two seconds; offline time was not earned');
  assert.equal(revisit.run('state.daily'),7);
  assert.match(revisit.html(),/data-action="toggle"/);
+});
+
+test('a private JSON backup restores the full garden in a different profile only after same-mode confirmation',async()=>{
+ const source=await browserProfile(),destination=await browserProfile();
+ const key=storageModule.keyFor('normal'),id=catalog.starters[1];
+ const original=source.boot();
+ original.click({egg:id});original.click({action:'confirm'});original.click({action:'close'});
+ original.click({detail:id});original.rename('별사탕 🌟');original.click({action:'close'});
+ original.click({ritual:'feed'});original.click({theme:'sea'});original.click({prop:'crab'});
+ original.click({action:'toggle'});original.step();original.click({action:'settings'});
+ const expected=JSON.parse(source.storage.getItem(key));
+ assert.equal(expected.partner,id);assert.equal(expected.pets[0].nickname,'별사탕 🌟');
+ assert.deepEqual(domain.dailyCare(expected.pets[0]),['feed']);assert.equal(expected.total,1);
+ assert.deepEqual(expected.settings.garden,{theme:'sea',hiddenByTheme:{sea:['crab']}});
+ original.click({action:'export'});assert.equal(original.downloads.length,1);
+ const {blob,name}=original.downloads[0];
+ assert.equal(blob.type,'application/json');assert.match(name,/^lorehatch-normal-\d{4}-\d{2}-\d{2}\.json$/);
+ assert.deepEqual(JSON.parse(await blob.text()),expected);original.close();
+
+ let prompts=0,accept=false;
+ const confirm=()=>{prompts++;return accept;};
+ for(const mode of ['demo','normal']){
+  const tab=destination.boot(mode,{confirm}),target=storageModule.keyFor(mode);
+  tab.click({egg:catalog.starters[0]});tab.click({action:'confirm'});tab.click({action:'close'});
+  tab.click({action:'settings'});
+  const primary=destination.storage.getItem(target),backup=destination.storage.getItem(target+'.backup');
+  const unchanged=()=>{
+   assert.equal(destination.storage.getItem(target),primary);
+   assert.equal(destination.storage.getItem(target+'.backup'),backup);
+   assert.deepEqual(tab.run('state'),JSON.parse(primary));
+  };
+  const rejected=await tab.importFile(mode==='demo'?blob:new Blob(['{']));
+  assert.equal(rejected.value,'');assert.ok(rejected.status);assert.equal(prompts,0);unchanged();
+  if(mode==='normal'){
+   assert.equal((await tab.importFile(blob)).value,'');assert.equal(prompts,1);unchanged();
+   accept=true;await tab.importFile(blob);assert.equal(prompts,2);
+   assert.deepEqual(tab.run('state'),expected);assert.equal(destination.storage.getItem(target+'.backup'),primary);
+  }
+  tab.close();
+ }
+ assert.deepEqual(JSON.parse(destination.storage.getItem(key)),expected);
+ const reopened=destination.boot();
+ assert.deepEqual(reopened.run('state'),expected);assert.equal(reopened.run('running'),false);
+ reopened.close();
 });
 
 test('a second tab observes but cannot overwrite the owner, while demo is independent',async()=>{

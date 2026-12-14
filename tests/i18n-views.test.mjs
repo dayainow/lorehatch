@@ -659,13 +659,15 @@ test('every rendered catalog and dialog has English copy, including composed lab
   context.dailyCare=(pet,day=context.dayKey())=>domain.dailyCare(pet,day);
   const yesterday=context.dayKey(),savedRolloverState=run('state');
   const marked=domain.recordDailyCare(domain.recordDailyCare(savedRolloverState,savedRolloverState.partner,'feed',yesterday),savedRolloverState.partner,'play',yesterday);
-  context.rollState=marked;
+  context.rollState={...marked,day:yesterday,daily:120};
   for(const hidden of [false,true]){
    wall=wallStart;
-   const language=hidden?'ko':'en';i18n.setLocale(language);
+   const language=hidden?'ko':'en';context.locale=language;i18n.setLocale(language);
    context.document.hidden=false;
    run("page='garden';state=rollState;running=false;petFocus=false;sessionLimit=0;sessionElapsed=0");
    const markup=run('gardenPage()');
+   assert.match(markup,/id="daily">2<small>/);
+   get('#daily').innerHTML='2';get('#daily-bar').style.width='previous';
    const buttons=['feed','play'].map(id=>{
     const html=markup.split('class="garden-care-actions"')[1].split('data-ritual="'+id+'"')[1].split('</button>')[0];
     let badge=html.includes('<small>')?{remove(){badge=null;}}:null;
@@ -690,6 +692,9 @@ test('every rendered catalog and dialog has English copy, including composed lab
    }
    assert.ok(buttons.every(b=>!b.querySelector('small')),'yesterday’s care badges should clear in the open garden');
    assert.equal(response.textContent,i18n.translateText('간식 하나, 놀이 한 번. 천천히 친해져요.',language));
+   assert.equal(get('#daily').innerHTML,`0<small> / ${hidden?'150분':'150m'}</small>`);
+   assert.equal(get('#daily-bar').style.width,`${(hidden?0:0.5)/domain.MODES.normal.cap*100}%`);
+   assert.equal(run('state.daily'),hidden?120:0.5,'only earning advances the saved day');
    assert.equal(run('sessionElapsed'),elapsed+(hidden?0:1));
    assert.equal(run('running'),!hidden);
    assert.equal(run('JSON.stringify(state.pets)'),previous);
@@ -697,7 +702,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
    assert.equal(context.document.activeElement,buttons[0]);
    context.document.querySelector=select;context.document.activeElement=null;
   }
-  i18n.setLocale('en');context.dailyCare=domain.dailyCare;context.Date=RealDate;context.dayKey=domain.dayKey;context.rollState=savedRolloverState;
+  context.locale='en';i18n.setLocale('en');context.dailyCare=domain.dailyCare;context.Date=RealDate;context.dayKey=domain.dayKey;context.rollState=savedRolloverState;
   run('state=rollState;running=false');
  }
 

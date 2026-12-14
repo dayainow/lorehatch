@@ -74,6 +74,42 @@ test('first egg → hatch → feed → focus → close → reopen preserves the 
  assert.match(revisit.html(),/data-action="toggle"/);
 });
 
+test('returning after a skipped day shows a fresh daily clock without spending or resetting saved progress',async()=>{
+ for(const mode of ['normal','demo'])for(const lang of ['ko','en']){
+  const {boot,storage}=await browserProfile(),id=catalog.starters[0],key=storageModule.keyFor(mode);
+  const past=new Date();past.setDate(past.getDate()-2);
+  const day=domain.dayKey(past),cap=domain.MODES[mode].cap;
+  const pet=domain.confirmReady(domain.selectEgg(domain.initialState(mode,day),id),past.toISOString());
+  const cared=domain.recordDailyCare(pet,id,'feed',day);
+  const saved={...journal.rememberEncounter(cared,id,journal.encounters[id][2]),daily:cap,total:cap};
+  storageModule.persist(storage,saved);
+  i18n.setLocale(lang);
+  const original=storage.getItem(key),tab=boot(mode,{lang});
+  assert.equal(tab.html().match(/id="daily">(\d+)<small>/)?.[1],'0');
+  assert.match(tab.html(),/id="daily-bar" style="width:0%"/);
+  assert.doesNotMatch(tab.html(),/오늘 했어요/);
+  assert.ok(tab.html().includes(`data-encounter="${id}"`));
+  assert.ok(tab.run('journalPage()').includes(journal.encounters[id][3]));
+  assert.deepEqual(tab.run('state'),saved);
+  assert.equal(storage.getItem(key),original);
+  assert.equal(storage.getItem(key+'.backup'),null);
+  // Rewinding the clock must not reopen a capped day, even visually.
+  tab.run('const localDay=dayKey');
+  for(const date of [day,'2000-01-01']){
+   tab.run(`dayKey=()=>"${date}"`);
+   assert.match(tab.run('focusPanel()'),/id="daily">150<small>/);
+   assert.equal(tab.run('toggleSession()'),'daily-limit');
+  }
+  tab.run('dayKey=localDay');
+  assert.equal(tab.run('toggleSession()'),'started');
+  tab.step();
+  assert.equal(tab.run('state.daily'),1);
+  assert.equal(tab.run('state.total'),cap+1);
+  assert.equal(tab.run(`$('#daily').innerHTML`),`0<small> / ${lang==='ko'?'150분':'150m'}</small>`);
+  tab.close();
+ }
+});
+
 test('both elapsed clocks show completed seconds without jumping ahead at minute boundaries',async()=>{
  const {boot}=await browserProfile(),tab=boot();
  tab.click({egg:catalog.starters[0]});tab.click({action:'confirm'});tab.click({action:'start-after-hatch'});

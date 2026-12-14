@@ -116,6 +116,13 @@ const playByAct={
 const picnicResponse='모아몬이 딸기 간식을 오물오물 먹어요.';
 const hasPicnic=()=>gardenTheme()==='meadow'&&!hiddenGardenProps(state).includes('picnic');
 const careCaption=done=>hasPicnic()&&canWrite()?'소풍 바구니를 눌러 딸기 간식을 나눠봐요.':done.length===2?'오늘도 다정한 시간을 보냈어요.':'간식 하나, 놀이 한 번. 천천히 친해져요.';
+// Mirror earn’s forward-only day rollover without changing the save on a visit.
+const todaySeconds=(day=dayKey())=>day>state.day?0:state.daily;
+function refreshDailyTime(day){
+ const today=todaySeconds(day);
+ if($('#daily'))$('#daily').innerHTML=`${Math.floor(today/60)}<small> / ${locale==='ko'?'150분':'150m'}</small>`;
+ if($('#daily-bar'))$('#daily-bar').style.width=`${today/MODES[mode].cap*100}%`;
+}
 let checkedCareSecond=-1;
 function refreshCareDay(force=false){
  if(document.hidden||page!=='garden')return;
@@ -126,6 +133,7 @@ function refreshCareDay(force=false){
  if(!section?.dataset.careDay)return;
  const day=dayKey();
  if(section.dataset.careDay===day)return;
+ refreshDailyTime(day);
  const done=dailyCare(state.pets.find(p=>p.id===state.partner),day);
  for(const button of section.querySelectorAll('button[data-ritual]')){
   const badge=button.querySelector('small');
@@ -171,6 +179,7 @@ function scene() {
 }
 function stageText() {return ({idle:'새로운 만남',incubating:'알을 품는 중',hatch_ready:'첫 인사를 나눠요',raising:'조금씩 자라고 있어요',growth_ready:'진화할 준비가 됐어요',complete:'우리 정원이 완성됐어요'})[state.phase];}
 function focusPanel() {
+ const today=todaySeconds();
  const active=state.active, ready=state.phase.endsWith('ready'), growing=state.phase==='raising', incubation=state.phase==='incubating';
  const firstHatch=state.phase==='hatch_ready'&&!state.pets.length;
  const progress=active?Math.min(100,active.progress/targetSeconds(state)*100):0;
@@ -179,7 +188,7 @@ function focusPanel() {
  ${ready?`<button class="primary full" data-action="confirm">${state.phase==='hatch_ready'?'알 부화시키기':'진화시키기'} ${icon('arrow')}</button>`:''}
  ${['idle','complete'].includes(state.phase)?`<button class="primary full" data-action="${state.phase==='complete'?'collection':'eggs'}">${state.phase==='complete'?'완성한 도감 보기':state.tutorialClaimed?'다음 알 고르기':'첫 알 고르기'} ${icon('arrow')}</button>`:''}
  ${(growing||incubation||state.phase==='complete')?`<div class="session"><div class="session-label"><span>함께한 시간</span><span id="session-clock">${time(sessionElapsed)}</span></div><div class="duration-options" aria-label="함께한 시간 선택">${[5,15,30,0].map(n=>`<button data-duration="${n}" aria-pressed="${sessionLimit===n*60}" ${running?'disabled':''}>${n?n+'분':'계속 함께'}</button>`).join('')}</div><button class="primary full ${running?'pause':''}" data-action="toggle" ${pausedOnTabHide?'aria-describedby="session-hint"':''}><span>${running?'Ⅱ 일시정지':'▶ 같이 작업하기'}</span><span class="button-time">${mode==='demo'?'빠른 체험':sessionLimit?time(sessionLimit):'자유롭게'}</span></button><p class="hint" id="session-hint">${pausedOnTabHide?'탭을 떠나 잠시 멈췄어요. 같이 작업하기를 누르면 이어져요.':mode==='demo'?'체험: 다음 알은 15초, 첫 진화는 30초':petFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요.':desktop?.backgroundFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요.':'이 화면이 보이는 동안만 시간이 쌓여요.'}</p></div>`:''}
- <div class="daily"><span>오늘 함께한 시간</span><strong id="daily">${Math.floor(state.daily/60)}<small> / 150분</small></strong><div class="daily-line"><i id="daily-bar" style="width:${state.daily/MODES[mode].cap*100}%"></i></div>${state.bank>0?`<p>다음 펫에게 이어줄 시간 ${duration(state.bank)}</p>`:''}</div>
+ <div class="daily"><span>오늘 함께한 시간</span><strong id="daily">${Math.floor(today/60)}<small> / 150분</small></strong><div class="daily-line"><i id="daily-bar" style="width:${today/MODES[mode].cap*100}%"></i></div>${state.bank>0?`<p>다음 펫에게 이어줄 시간 ${duration(state.bank)}</p>`:''}</div>
  ${desktop&&state.activity?.enabled?'<p class="activity-status"><i></i> AI 작업 신호 연결 켜짐</p>':''}<p class="quiet-note">서두르지 않아도 괜찮아요.<br>자리를 비워도 친구는 기다려요.</p></aside>`;
 }
 function nextCare(){
@@ -625,8 +634,7 @@ setInterval(()=>{
  if($('#session-clock'))$('#session-clock').textContent=time(sessionElapsed);
  if($('#remaining')&&state.active)$('#remaining').textContent=t(duration(targetSeconds(state)-state.active.progress));
  if($('progress')&&state.active)$('progress').value=state.active.progress/targetSeconds(state)*100;
- if($('#daily'))$('#daily').innerHTML=`${Math.floor(state.daily/60)}<small> / ${locale==='ko'?'150분':'150m'}</small>`;
- if($('#daily-bar'))$('#daily-bar').style.width=`${state.daily/MODES[mode].cap*100}%`;
+ refreshDailyTime();
 },250);
 render();
 if(desktop){lockOwned=true;render();}

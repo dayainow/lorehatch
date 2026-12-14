@@ -16,8 +16,8 @@ async function browserProfile(){
  const base=new Date();base.setHours(12,0,0,0);let wall=base.getTime();
  class Clock extends Date { static now(){return wall;} constructor(...args){super(...(args.length?args:[wall]));} }
  const source=(await readFile(new URL('../app/main.mjs',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'').replaceAll('import.meta.url',JSON.stringify('http://localhost/app/main.mjs'));
- function boot(mode="normal",{lang="en",lockAPI="available",confirm=()=>false}={}){
- const owner=Symbol(),search="?lang="+lang+"&mode="+mode;
+ function boot(mode="normal",{lang="en",lockAPI="available",confirm=()=>false,href}={}){
+ const owner=Symbol(),location=new URL(href??"http://localhost/?lang="+lang+"&mode="+mode);
  const element={style:{},innerHTML:'',textContent:'',dataset:{},contains:()=>false,showModal(){},close(){},focus(){},setAttribute(){},classList:{toggle(){},add(){},remove(){}}};
  const nodes=new Map();const get=key=>{if(!nodes.has(key))nodes.set(key,{...element});return nodes.get(key);};
  let tick, monotonicTime=0;
@@ -29,7 +29,9 @@ async function browserProfile(){
    assert.equal(options.ifAvailable,true);if(heldLocks.has(key))return grant(null);
    heldLocks.set(key,owner);return grant({name:key});
   }}},URL,URLSearchParams,Date:Clock,Math,JSON,CSS:{escape:s=>s},
-  location:{search,href:'http://localhost/'+search},
+  location,history:{replaceState:(_state,_unused,url)=>{location.href=url.href;}},
+  // A spread of the i18n namespace otherwise snapshots its live locale binding.
+  setLocale:value=>context.locale=i18n.setLocale(value),
   document:{documentElement:{setAttribute(key,value){this[key]=value;}},body:{classList:{toggle(){},contains:()=>false}},activeElement:null,querySelector:selector=>['dialog[open]','.garden-care'].includes(selector)?null:get(selector),querySelectorAll:()=>[],addEventListener:(name,listener)=>events.set(name,listener)},
   window:{scrollTo(){},addEventListener:(name,listener)=>events.set(name,listener),matchMedia:()=>({matches:false})},
   performance:{now:()=>monotonicTime},setInterval:callback=>{tick=callback;},setTimeout(){},clearTimeout(){},
@@ -53,6 +55,34 @@ async function browserProfile(){
  }
  return {boot,storage,advance:ms=>{wall+=ms;}};
 }
+test('app launch honors the last language switch without overriding explicit browser links',async()=>{
+ for(const file of ['manifest.webmanifest','manifest.en.webmanifest']){
+  const manifest=JSON.parse(await readFile(new URL('../'+file,import.meta.url),'utf8'));
+  const lang=file==='manifest.webmanifest'?'ko':'en',other=lang==='ko'?'en':'ko';
+  assert.equal(manifest.lang,lang);
+  assert.equal(manifest.id,'./');assert.equal(manifest.scope,'./');
+  for(const base of ['http://127.0.0.1:4187/','https://example.test/lorehatch/']){
+   const href=new URL(manifest.start_url,new URL(file,base)).href;
+   const {boot,storage}=await browserProfile();
+   const fresh=boot('normal',{lang,href});
+   assert.equal(fresh.run('document.documentElement.lang'),lang);
+   fresh.click({action:'language'});
+   assert.equal(storage.getItem('moamon.language'),other);
+   fresh.close();
+   const reopened=boot('normal',{lang,href});
+   assert.equal(reopened.run('document.documentElement.lang'),other);
+   assert.equal(storage.getItem('moamon.language'),other);
+   assert.equal(reopened.run('mode'),'normal');
+   assert.equal(href,base);
+   reopened.close();
+   const link=boot('demo',{lang:other,href:base+'?lang='+lang+'&mode=demo'});
+   assert.equal(link.run('document.documentElement.lang'),lang);
+   assert.equal(link.run('mode'),'demo');
+   link.close();
+  }
+ }
+});
+
 test('first egg → hatch → feed → focus → close → reopen preserves the normal garden',async()=>{
  const {boot,storage,advance}=await browserProfile();
  const tab=boot(),id=catalog.starters[0];

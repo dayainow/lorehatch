@@ -4,7 +4,7 @@
   "short_name": "모아몬",
   "lang": "ko",
   "description": "알을 부화시키고 작은 도트 펫을 키우는 로컬 정원",
-  "start_url": "./?lang=ko",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f1e8",

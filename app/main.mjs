@@ -335,18 +335,18 @@ function eggs(){
  if(recommended)available=[recommended,...available.filter(id=>id!==recommended)];
  openModal(`<span class="eyebrow">A NEW FRIEND</span><h2 id="modal-title">다음 친구를 만나볼까요?</h2><p>함께한 시간 ${duration(MODES[mode].hatch)} 후 부화해요.</p><div class="egg-choices">${available.map(id=>`<button class="egg-choice ${content[id].color}" data-egg="${id}"><div>${sprite(id)}</div><strong>${content[id].name}${id===recommended?' · 추천':''}</strong><span>${elements[id]} 속성 · ${content[id].kind}</span><small>${content[id].description}</small><small>${state.pets.some(p=>p.id===friendship(id,state.pets).other)?'정원의 친구와 함께할 수 있어요 · ':''}${content[friendship(id,state.pets).other].name}와 이어지는 이야기 · ${friendship(id,state.pets).title}</small><b>이 친구의 알 고르기 →</b></button>`).join('')}</div><p class="modal-note">세샘숲에서는 불이 가시풀을 태우고, 풀이 물을 머금고, 물이 불씨를 식혀요. 첫 친구가 다 자라면 호롱·토리·여울의 알도 고를 수 있어요.</p>`,'eggs');
 }
+function focusSaveWarning(){
+ // An open dialog defers the page render and traps focus away from recovery.
+ const modal=$('dialog[open]');
+ if(modal){modal.close();render();}
+ $('#garden-notice')?.focus();
+}
 function performCare(id,quick=false){
  if(!canWrite())return;
  const pet=state.pets.find(p=>p.id===id);if(!pet)return;
  const before=friendship(id,state.pets).complete;
  commit(recordCare(state,id));
- if(saveBlocked){
-  // An open detail dialog defers the page render and traps focus away from recovery.
-  const modal=$('dialog[open]');
-  if(modal){modal.close();render();}
-  $('#garden-notice')?.focus();
-  return;
- }
+ if(saveBlocked){focusSaveWarning();return;}
  desktop?.react?.();
  const bond=friendship(id,state.pets);
  if(quick&&(before||!bond.complete)){
@@ -483,7 +483,14 @@ const mutations=new Set(['confirm','toggle','start-after-hatch','reset']);
 document.addEventListener('click',event=>{
  const b=event.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.encounter){encounterPage(b.dataset.encounter);return;}
- if(b.dataset.memoryId){if(!canWrite())return;const id=b.dataset.memoryId,next=rememberEncounter(state,id,Number(b.dataset.choice));if(next!==state){commit(next);if(!saveBlocked){desktop?.react?.();encounterPage(id);}}else encounterPage(id,true);return;}
+ if(b.dataset.memoryId){
+  if(!canWrite())return;
+  const id=b.dataset.memoryId,next=rememberEncounter(state,id,Number(b.dataset.choice));
+  if(next===state){encounterPage(id,true);return;}
+  commit(next);
+  if(saveBlocked){focusSaveWarning();return;}
+  desktop?.react?.();encounterPage(id);return;
+ }
  if(b.dataset.companion){const status=desktop.companion(b.dataset.companion);$('#companion-status').textContent=t(`${status.visible?'표시 중':'숨겨짐'} · ${status.size===144?'크게':'작게'}`);return;}
  if(b.dataset.habitat!==undefined){guideHabitat=Number(b.dataset.habitat);render();document.querySelector('[data-habitat="'+guideHabitat+'"]')?.focus();return;}
  if(b.dataset.element || b.hasAttribute('data-guide-missing')){

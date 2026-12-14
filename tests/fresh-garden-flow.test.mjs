@@ -287,3 +287,35 @@ test('read-only explanations match the lock outcome and preserve separate recove
   viewer.close();assert.equal(storage.getItem(key),'broken save');
  }
 });
+
+test('a failed memory write exits the encounter and offers recovery with the new memory',async()=>{
+ for(const mode of ['normal','demo'])for(const lang of ['ko','en']){
+  const {boot,storage}=await browserProfile(),tab=boot(mode,{lang}),id=catalog.starters[0];
+  tab.click({egg:id});tab.click({action:'confirm'});tab.click({action:'close'});
+  tab.run(`
+   const query=document.querySelector,dialog=query('#modal');
+   dialog.showModal=()=>{dialog.open=true;};
+   dialog.close=()=>{dialog.open=false;};
+   document.querySelector=s=>s==='dialog[open]'?(dialog.open?dialog:null):query(s);
+   query('#garden-notice').focus=()=>{document.activeElement=query('#garden-notice');};
+  `);
+  tab.click({action:'toggle'});tab.step();
+  assert.equal(tab.run('running'),true);
+  tab.click({encounter:id});
+  assert.equal(tab.run('dialog.open'),true);
+  const key=storageModule.keyFor(mode),before=storage.getItem(key);
+  storage.setItem=()=>{throw new Error('quota');};
+  tab.click({memoryId:id,choice:String(journal.encounters[id][2])});
+  assert.equal(tab.run('saveBlocked'),true);
+  assert.equal(tab.run('running'),false);
+  assert.equal(tab.run('dialog.open'),false,'the encounter must not trap focus away from recovery');
+  assert.match(tab.html(),/id="garden-notice"[^>]*>저장 공간에 기록하지 못했어요/);
+  assert.equal(tab.run("document.activeElement===$('#garden-notice')"),true);
+  assert.equal(storage.getItem(key),before);
+  tab.click({action:'export'});
+  const recovered=domain.parseSave(await tab.downloads[0].blob.text(),mode);
+  assert.deepEqual(recovered.memories,[id]);
+  assert.equal(recovered.active.progress,1);
+  tab.close();
+ }
+});

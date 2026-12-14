@@ -62,3 +62,21 @@ test('shore crab movement is decorative, quiet during focus, and opt-out aware',
  assert.match(rule,/animation: shore-crab-steps 14s steps\(2, end\) infinite/);
  assert.equal((css.match(/animation:\s*shore-crab-steps\b/g)??[]).length,1);
 });
+
+test('narrow first hatch keeps its cue and size toggle in separate flow rows',async()=>{
+ const css=await readFile(new URL('../app/style.css',import.meta.url),'utf8');
+ // At 320px the old 37% anchor put the 110px shell + cue below the
+ // 216px scene (198px compact), behind the absolutely positioned footer.
+ const scope='.scene:has(> .first-hatch-target)';
+ const mobile=css.split('@media (max-width:540px) {').find(block=>block.includes(scope));
+ assert.ok(mobile,'narrow first hatch must reserve space for the cue');
+ const rule=selector=>mobile.split(scope+selector+' {')[1]?.split('}')[0]??'';
+ assert.match(rule(''),/display:grid/);
+ assert.match(rule(''),/aspect-ratio:auto/);
+ assert.ok(parseFloat(rule('').match(/gap:([\d.]+)px/)?.[1])>=8,'room for the focus edge');
+ const rows=rule(' > :is(.scene-top,.first-hatch-target,.scene-bottom)');
+ assert.match(rows,/position:relative/);
+ assert.match(rows,/inset:auto/);
+ assert.match(rows,/transform:none/);
+ assert.match(rule(' .pet-tag'),/white-space:normal/);
+});

@@ -432,3 +432,17 @@ dialog {
   84%, 92% { translate: 3px 0; }
   88% { translate: 4px -1px; }
 }
+
+/* Let the first egg's tap cue grow between the two rails on short, narrow scenes. */
+@media (max-width:540px) {
+  .scene:has(> .first-hatch-target) {
+    display:grid;grid-template-columns:minmax(0,1fr);align-content:space-between;
+    aspect-ratio:auto;min-height:70vw;padding:14px 12px 8px;gap:10px;
+  }
+  .scene:has(> .first-hatch-target) > :is(.scene-top,.first-hatch-target,.scene-bottom) {
+    position:relative;inset:auto;transform:none;
+  }
+  .scene:has(> .first-hatch-target) > .sunbeam {position:absolute}
+  .scene:has(> .first-hatch-target) > .first-hatch-target {justify-self:center;display:grid;justify-items:center}
+  .scene:has(> .first-hatch-target) .pet-tag {white-space:normal}
+}

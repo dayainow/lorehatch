@@ -309,6 +309,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
  }
  run('running=false');
  context.desktop=null;
+ const shareStatus='dialog[open] #share-status';
  const shareAttempts=[];
  context.navigator.share=msg=>shareAttempts.push(msg);
  run('share()');
@@ -414,16 +415,51 @@ test('every rendered catalog and dialog has English copy, including composed lab
  clickEgg({action:'share-image'});
  await new Promise(resolve=>setImmediate(resolve));
  assert.ok(rejectedSprites>0);
- assert.equal(get('#toast').textContent,'Could not create the card image. Reopen this page and try again.');
+ assert.equal(get(shareStatus).textContent,'Could not create the card image. Reopen this page and try again.');
  const previewHref=context.location.href;
  context.location.href='https://dayainow.github.io/lorehatch/?mode=demo#garden';
  run('share()');
  assert.match(get('#modal').innerHTML,/data-action="share-link"/);
  clickEgg({action:'share-image'});
  await new Promise(resolve=>setImmediate(resolve));
- assert.equal(get('#toast').textContent,'Could not create the image. Please share a link instead.');
+ assert.equal(get(shareStatus).textContent,'Could not create the image. Please share a link instead.');
  await run('shareLink()');
  assert.equal(shareAttempts.at(-1).url,'https://dayainow.github.io/lorehatch/');
+ assert.match(get('#modal').innerHTML,/id="share-status" role="status" aria-live="polite"/);
+ const nativeShare=context.navigator.share;delete context.navigator.share;
+ let selectedLinks=0;
+ get('#share-url').select=()=>selectedLinks++;
+ context.Image=class {set src(url){this.onload();}};
+ const beforeFeedback=get('#toast').textContent;
+ for(const language of ['ko','en']){
+  context.locale=language;i18n.setLocale(language);
+  const english=language==='en';
+  context.document.createElement=()=>({getContext:()=>({fillRect(){},fillText(){},drawImage(){}}),toBlob:cb=>cb(null)});
+  const downloads=calls.length;
+  await run('shareImage()');
+  assert.equal(get(shareStatus).textContent,english?'Could not create the image. Please share a link instead.':'이미지를 만들지 못했어요. 링크 공유를 이용해 주세요.');
+  assert.equal(calls.length,downloads);
+  context.navigator.clipboard={writeText:async()=>{throw Error('clipboard denied');}};
+  await run('shareLink()');
+  assert.equal(get(shareStatus).textContent,english?'Please copy the link manually.':'공유 주소를 직접 복사해 주세요.');
+  context.navigator.clipboard.writeText=async text=>assert.doesNotMatch(text,/mode=demo|#garden|Private nickname/);
+  await run('shareLink()');
+  assert.equal(get(shareStatus).textContent,english?'Copied the message and link.':'공유 문구와 주소를 복사했어요.');
+ }
+ assert.equal(selectedLinks,2);
+ assert.equal(get('#toast').textContent,beforeFeedback);
+ // A late clipboard failure must not select a link in a reopened dialog or replace a newer result.
+ let rejectCopy;
+ context.navigator.clipboard.writeText=()=>new Promise((_,reject)=>{rejectCopy=reject;});
+ for(const reopen of [false,true]){
+  const pending=run('shareLink()');
+  if(reopen)nodes.delete(shareStatus);
+  else await run('shareImage()');
+  const current=get(shareStatus).textContent;
+  rejectCopy(Error('late failure'));await pending;
+  assert.equal(get(shareStatus).textContent,current);assert.equal(selectedLinks,2);
+ }
+ delete context.navigator.clipboard;context.navigator.share=nativeShare;
  context.location.href=previewHref;
  context.desktop={};
  await run('shareLink()');

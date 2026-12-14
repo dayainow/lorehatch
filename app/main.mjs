@@ -430,19 +430,40 @@ function shareCaption(pets){
 }
 function share(){
  const url=shareableURL(desktop?SITE:location.href);
- pause();openModal(`<span class="eyebrow">A LITTLE GARDEN TO SHARE</span><h2 id="modal-title">작은 정원을 나눠보세요</h2><div class="share-preview">${sharePortraits(state.pets)}<strong>내 펫 도감</strong><span>${shareCaption(state.pets)}</span></div><p>카드에는 모은 펫과 성장 수만 담아요. 별명과 함께한 시간은 포함하지 않아요.</p><div class="button-row"><button class="primary" data-action="share-image">카드 이미지 저장</button>${url?'<button class="secondary" data-action="share-link">링크 공유</button>':''}</div>${url?`<label class="share-label" for="share-url">공유할 주소</label><input id="share-url" class="share-url" readonly value="${esc(url)}"><p class="modal-note">다른 사람은 자신의 새 정원에서 시작해요.</p>`:`<p class="modal-note">${localShareNote}</p>`}`,'share');
+ pause();openModal(`<span class="eyebrow">A LITTLE GARDEN TO SHARE</span><h2 id="modal-title">작은 정원을 나눠보세요</h2><div class="share-preview">${sharePortraits(state.pets)}<strong>내 펫 도감</strong><span>${shareCaption(state.pets)}</span></div><p>카드에는 모은 펫과 성장 수만 담아요. 별명과 함께한 시간은 포함하지 않아요.</p><div class="button-row"><button class="primary" data-action="share-image">카드 이미지 저장</button>${url?'<button class="secondary" data-action="share-link">링크 공유</button>':''}</div><div id="share-status" role="status" aria-live="polite"></div>${url?`<label class="share-label" for="share-url">공유할 주소</label><input id="share-url" class="share-url" readonly value="${esc(url)}"><p class="modal-note">다른 사람은 자신의 새 정원에서 시작해요.</p>`:`<p class="modal-note">${localShareNote}</p>`}`,'share');
+}
+// The page toast is outside the modal. Only the latest attempt in this dialog may report.
+let shareAttempt=0;
+function shareFeedback(){
+ const status=$('dialog[open] #share-status'),attempt=++shareAttempt;
+ if(status)status.textContent='';
+ return (message,selectLink=false)=>{
+  if(!status||attempt!==shareAttempt||$('dialog[open] #share-status')!==status)return;
+  if(selectLink)$('#share-url')?.select();
+  status.textContent=t(message);
+ };
 }
 async function shareLink(){
- const url=shareableURL(desktop?SITE:location.href);if(!url){notify(localShareNote);return;}
+ const report=shareFeedback();
+ const url=shareableURL(desktop?SITE:location.href);if(!url){report(localShareNote);return;}
  const data={title:t('모아몬'),text:shareText(url,locale),url};
- try {if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(data.text);notify('공유 문구와 주소를 복사했어요.');}else{$('#share-url')?.select();notify('주소를 선택했어요. 복사해서 공유해 주세요.');}}
- catch(err){if(err.name!=='AbortError'){$('#share-url')?.select();notify('공유 주소를 직접 복사해 주세요.');}}
-}
-function reportShareImageFailure(){
- const url=shareableURL(desktop?SITE:location.href);
- notify(url?'이미지를 만들지 못했어요. 링크 공유를 이용해 주세요.':'카드 이미지를 만들지 못했어요. 화면을 다시 연 뒤 한 번 더 시도해 주세요.');
+ try {
+  if(navigator.share)await navigator.share(data);
+  else if(navigator.clipboard){await navigator.clipboard.writeText(data.text);report('공유 문구와 주소를 복사했어요.');}
+  else report('주소를 선택했어요. 복사해서 공유해 주세요.',true);
+ }catch(err){if(err.name!=='AbortError')report('공유 주소를 직접 복사해 주세요.',true);}
 }
 async function shareImage(){
+ const report=shareFeedback();
+ const blob=await createShareImage().catch(()=>null);
+ if(!blob){
+  const url=shareableURL(desktop?SITE:location.href);
+  report(url?'이미지를 만들지 못했어요. 링크 공유를 이용해 주세요.':'카드 이미지를 만들지 못했어요. 화면을 다시 연 뒤 한 번 더 시도해 주세요.');
+  return;
+ }
+ try{await downloadFile(blob,'lorehatch-garden.png');}catch{report('이미지를 저장하지 못했어요.');}
+}
+async function createShareImage(){
  const canvas=document.createElement('canvas');canvas.width=960;canvas.height=600;const ctx=canvas.getContext('2d');
  ctx.fillStyle='#f4f1e8';ctx.fillRect(0,0,960,600);ctx.fillStyle='#163c39';ctx.fillRect(32,32,896,440);
  ctx.fillStyle='#e5ead0';ctx.font='24px Pretendard, sans-serif';ctx.fillText(locale==='en'?'MOAMON · MY LITTLE GARDEN':'모아몬 · 나의 작은 정원',72,88);
@@ -466,7 +487,7 @@ async function shareImage(){
  }
  ctx.fillStyle='#315a42';ctx.font='bold 36px Pretendard, sans-serif';ctx.fillText(caption,64,528);
  ctx.font='24px Pretendard, sans-serif';ctx.fillText(tagline,64,567);
- canvas.toBlob(blob=>{if(!blob){reportShareImageFailure();return;}downloadFile(blob,'lorehatch-garden.png').catch(()=>notify('이미지를 저장하지 못했어요.'));},'image/png');
+ return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
 }
 function showInstall(){
  pause();openModal(`<span class="eyebrow">어디서든 나의 작은 정원</span><h2 id="modal-title">모아몬 설치하기</h2><p>원하는 방식으로 정원을 가까이 두세요. 웹과 데스크톱 앱의 진행은 파일로 옮길 수 있어요.</p><section class="setting-section"><h3>macOS 앱 다운로드</h3><p>Mac용 앱은 배포 준비 중이에요. 공개된 설치 파일이 있는지 릴리스 목록에서 확인해 주세요.</p><a class="primary" href="${REPOSITORY}/releases" target="_blank" rel="noopener noreferrer">공개 릴리스 확인 ↗</a><p class="hint">개발자 서명·공증 전의 알파 버전입니다. macOS가 실행을 제한하면 아래 안내를 확인하세요.</p></section><section class="setting-section"><h3>브라우저 앱으로 설치</h3>${installationAvailable()?'<button class="primary full" data-action="install-now">이 기기에 앱 설치</button>':''}<p>Chrome·Edge: 주소창의 설치 아이콘 또는 메뉴의 ‘앱 설치’<br>Mac Safari: 파일 → Dock에 추가<br>iPhone·iPad Safari: 공유 → 홈 화면에 추가</p><p>설치 메뉴의 이름과 지원 여부는 브라우저에 따라 달라요. 한 번 온라인으로 연 뒤 앱 화면을 오프라인에서도 다시 열 수 있어요.</p></section><section class="setting-section"><h3>기존 펫 옮기기</h3><p>지금 정원의 설정에서 ‘복구용 진행 파일 저장’을 누른 뒤, 새 앱의 같은 모드에서 ‘파일 가져오기’를 선택하세요. 브라우저와 앱 저장은 자동으로 합쳐지지 않아요.</p><a class="source-link" href="${REPOSITORY}/blob/main/docs/17-install.md" target="_blank" rel="noopener noreferrer">설치·업데이트·복구 안내 ↗</a></section>`,'install');
@@ -563,7 +584,7 @@ document.addEventListener('click',event=>{
  if(action==='help')help();
  if(action==='share')share();
  if(action==='share-link')shareLink();
- if(action==='share-image')shareImage().catch(reportShareImageFailure);
+ if(action==='share-image')shareImage();
  if(action==='collection'){page='collection';render();}
  if(action==='demo'||action==='normal')switchMode(action);
  if(action==='decorate'){

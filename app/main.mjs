@@ -626,7 +626,9 @@ document.addEventListener('click',event=>{
 });
 document.addEventListener('submit',e=>{
  if(e.target.id!=='rename-form')return;e.preventDefault();if(!canWrite())return;
- state=renamePet(state,selectedPet,$('#nickname').value);save();$('#modal').close();detail(selectedPet,stagePreview);notify('별명을 저장했어요.');
+ state=renamePet(state,selectedPet,$('#nickname').value);save();
+ if(saveBlocked){focusSaveWarning();return;}
+ $('#modal').close();detail(selectedPet,stagePreview);notify('별명을 저장했어요.');
 });
 document.addEventListener('change',async e=>{
  if(!lockOwned||(saveBlocked&&e.target.id!=='import-file'))return;

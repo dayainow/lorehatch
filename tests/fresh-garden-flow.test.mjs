@@ -288,17 +288,20 @@ test('read-only explanations match the lock outcome and preserve separate recove
  }
 });
 
+function trackRecoveryDialog(tab){
+ tab.run(`
+  const query=document.querySelector,dialog=query('#modal');
+  dialog.showModal=()=>{dialog.open=true;};
+  dialog.close=()=>{dialog.open=false;};
+  document.querySelector=s=>s==='dialog[open]'?(dialog.open?dialog:null):query(s);
+  query('#garden-notice').focus=()=>{document.activeElement=query('#garden-notice');};
+ `);
+}
 test('a failed memory write exits the encounter and offers recovery with the new memory',async()=>{
  for(const mode of ['normal','demo'])for(const lang of ['ko','en']){
   const {boot,storage}=await browserProfile(),tab=boot(mode,{lang}),id=catalog.starters[0];
   tab.click({egg:id});tab.click({action:'confirm'});tab.click({action:'close'});
-  tab.run(`
-   const query=document.querySelector,dialog=query('#modal');
-   dialog.showModal=()=>{dialog.open=true;};
-   dialog.close=()=>{dialog.open=false;};
-   document.querySelector=s=>s==='dialog[open]'?(dialog.open?dialog:null):query(s);
-   query('#garden-notice').focus=()=>{document.activeElement=query('#garden-notice');};
-  `);
+  trackRecoveryDialog(tab);
   tab.click({action:'toggle'});tab.step();
   assert.equal(tab.run('running'),true);
   tab.click({encounter:id});
@@ -319,3 +322,35 @@ test('a failed memory write exits the encounter and offers recovery with the new
   tab.close();
  }
 });
+
+for(const mode of ['normal','demo'])for(const lang of ['ko','en']){
+ test(`a failed nickname write focuses recovery without a false success (${mode}, ${lang})`,async()=>{
+  const {boot,storage}=await browserProfile(),tab=boot(mode,{lang}),id=catalog.starters[0];
+  tab.click({egg:id});tab.click({action:'confirm'});tab.click({action:'close'});
+  trackRecoveryDialog(tab);
+  tab.click({action:'toggle'});tab.step();
+  tab.click({detail:id});tab.rename('Bean');
+  const key=storageModule.keyFor(mode),before=storage.getItem(key);
+  assert.equal(domain.parseSave(before,mode).pets[0].nickname,'Bean');
+  assert.equal(tab.run("$('#toast').textContent"),lang==='ko'?'별명을 저장했어요.':'Nickname saved.');
+  assert.equal(tab.run('dialog.open && running'),true);
+  tab.run("$('#toast').textContent=''");
+  storage.setItem=()=>{throw new Error('quota');};
+  tab.rename('별콩');
+  assert.equal(tab.run('saveBlocked'),true);
+  assert.equal(tab.run('running'),false);
+  assert.equal(tab.run("$('#toast').textContent"),'');
+  assert.equal(tab.run('dialog.open'),false);
+  assert.match(tab.html(),/id="garden-notice"[^>]*>저장 공간에 기록하지 못했어요/);
+  assert.equal(tab.run("document.activeElement===$('#garden-notice')"),true);
+  assert.equal(storage.getItem(key),before);
+  tab.click({action:'export'});
+  const recovered=domain.parseSave(await tab.downloads[0].blob.text(),mode);
+  assert.equal(recovered.pets[0].nickname,'별콩');
+  assert.equal(recovered.active.progress,1);
+  tab.click({action:'share'});
+  assert.match(tab.run('dialog.innerHTML'),/class="share-preview/);
+  assert.doesNotMatch(tab.run('dialog.innerHTML'),/별콩/);
+  tab.close();
+ });
+}

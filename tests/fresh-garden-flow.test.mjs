@@ -46,7 +46,7 @@ async function browserProfile(){
   await events.get('change')({target:input});
   return {value:input.value,status:get('#import-status').textContent};
  },
- step(){wall+=1000;monotonicTime+=1000;tick();},storageEvent:key=>events.get('storage')({key}),close(){
+ step(ms=1000){wall+=ms;monotonicTime+=ms;tick();},storageEvent:key=>events.get('storage')({key}),close(){
   events.get('pagehide')(); // The browser releases a document’s Web Locks on destruction, not on pagehide.
   for(const [key,holder] of heldLocks)if(holder===owner)heldLocks.delete(key);
  }};
@@ -72,6 +72,23 @@ test('first egg → hatch → feed → focus → close → reopen preserves the 
  assert.equal(revisit.run('state.active.progress'),7,'close saved the last two seconds; offline time was not earned');
  assert.equal(revisit.run('state.daily'),7);
  assert.match(revisit.html(),/data-action="toggle"/);
+});
+
+test('both elapsed clocks show completed seconds without jumping ahead at minute boundaries',async()=>{
+ const {boot}=await browserProfile(),tab=boot();
+ tab.click({egg:catalog.starters[0]});tab.click({action:'confirm'});tab.click({action:'start-after-hatch'});
+ for(let minute=0;minute<2;minute++){
+  for(let i=0;i<59;i++)tab.step();
+  for(let quarter=1;quarter<=4;quarter++){
+   tab.step(250);
+   const expected=quarter<4?`0${minute}:59`:`0${minute+1}:00`;
+   for(const id of ['session-clock','quick-session-clock']){
+    assert.equal(tab.run(`$('#${id}').textContent`),expected,id);
+   }
+  }
+ }
+ assert.equal(tab.run('state.active.progress'),120);
+ tab.close();
 });
 
 test('a private JSON backup restores the full garden in a different profile only after same-mode confirmation',async()=>{

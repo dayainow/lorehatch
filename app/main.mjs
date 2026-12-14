@@ -28,7 +28,10 @@ let page='garden', selectedPet=null, stagePreview='baby', notice=loaded.warning|
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const name=id=>{const nickname=state.pets.find(p=>p.id===id)?.nickname;return nickname?'\uE000'+nickname.replace(/[\uE000\uE001]/g,'')+'\uE001':t(content[id]?.name??'');};
-const time=s=>`${String(Math.floor(Math.ceil(Math.max(0,s))/60)).padStart(2,'0')}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,'0')}`;
+function time(s){
+ const elapsed=Math.floor(Math.max(0,s));
+ return `${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`;
+}
 const duration=s=>mode==='demo'?`${Math.ceil(s)}초`:`${Math.floor(Math.ceil(Math.max(0,s))/60)}분 ${String(Math.ceil(Math.max(0,s))%60).padStart(2,'0')}초`;
 const spriteBase=(id,stage)=>id==='egg'?'egg':`${id}-${stage}`;
 const portraitStage=pet=>pet.finalForm?'final':pet.stage;

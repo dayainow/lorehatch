@@ -50,7 +50,8 @@ export const ui = Object.fromEntries(`
 첫 알 고르기|Choose your first egg
 이 알에는|Who's hiding
 누가 살까요?|in these eggs?
-마음에 드는 알을 골라요.|Pick the egg that feels like yours.
+알을 고르고 톡 누르면 바로 부화해요.|Pick an egg, then tap to hatch it right away.
+같이 작업하면 작은 친구가 자라요.|Your friend grows as you work.
 새싹 알|Sprout Egg
 구름 알|Cloud Egg
 반짝 알|Twinkle Egg

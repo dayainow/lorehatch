@@ -214,7 +214,7 @@ function gardenPage(){
  const opening = `<main id="main-content" tabindex="-1" class="forest-cover">
    <div class="cover-copy"><span class="cover-label">MOAMON &nbsp; / &nbsp; 책상 위 알 키우기</span>
    <h1>이 알에는<br>누가 살까요?</h1>
-   <p>마음에 드는 알을 골라요.<br>첫 알은 기다림 없이 바로 만날 수 있어요.</p>
+   <p>알을 고르고 톡 누르면 바로 부화해요.<br>같이 작업하면 작은 친구가 자라요.</p>
    <button class="cover-demo" data-action="${mode==='demo'?'normal':'demo'}">${mode==='demo'?'일반 정원 열기':'30초 성장 체험'} ↗</button><p class="trial-note">체험 정원은 일반 정원과 따로 저장돼요.</p></div>
    ${firstEggChoices()}
  </main>`;

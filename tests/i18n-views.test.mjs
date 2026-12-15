@@ -35,6 +35,28 @@ test('every rendered catalog and dialog has English copy, including composed lab
  };
  const run=expression=>vm.runInContext(expression,context);
  for(const expression of ['gardenPage()','collectionPage()','journalPage()'])check(run(expression));
+
+ // A reopened garden says hello in its partner’s voice, without changing progress.
+ const previousGarden=run('state');
+ const welcomes=[
+  ['G02','네 자리 비워 뒀어.','I saved you a spot.'],
+  ['G01','잠깐 쉬었다 갈래?','Stay and rest a bit?'],
+  ['D01','앗, 너 왔다!','Oh, it’s you!']
+ ];
+ for(const gardenMode of ['normal','demo'])for(const [id,ko,en] of welcomes){
+  context.welcomeGarden={...domain.initialState(gardenMode,'2026-12-12'),partner:id,pets:[{id,stage:'baby',nickname:'',hatchedAt:'2026-12-12T00:00:00.000Z'}]};
+  const original=JSON.stringify(context.welcomeGarden);
+  run('state=welcomeGarden;running=false');
+  const footer=markup=>markup.match(/<div class="scene-bottom"><span>([^<]*)<\/span>/)[1];
+  assert.equal(footer(run('scene()')),ko);
+  assert.equal(i18n.translateText(ko,'en'),en);
+  assert.equal(JSON.stringify(context.welcomeGarden),original);
+  run('running=true');
+  assert.equal(footer(run('scene()')),'같이 작업하는 중');
+ }
+ context.previousGarden=previousGarden;
+ run('state=previousGarden;running=false');
+
  // Three distinct shells are the first entry point and keep their secret across reload.
  const savedEggs=new Map();
  context.storage.getItem=key=>savedEggs.get(key)??null;

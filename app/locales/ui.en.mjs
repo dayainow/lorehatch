@@ -23,6 +23,9 @@ export const ui = Object.fromEntries(`
 알을 품고 있어요|Keeping your egg warm
 작은 만남이 기다리고 있어요|A little friend is waiting
 같이 작업하는 중|Working together
+네 자리 비워 뒀어.|I saved you a spot.
+잠깐 쉬었다 갈래?|Stay and rest a bit?
+앗, 너 왔다!|Oh, it’s you!
 오늘도 함께, 천천히.|Together, at your own pace.
 당신의 첫 번째 작은 동료|Your first little companion
 크게 보기|Larger view

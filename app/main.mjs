@@ -103,6 +103,7 @@ const gardenCareActions={
  feed:{label:'간식 주기',symbol:'✿'},
  play:{label:'같이 놀기',symbol:'✦'}
 };
+const gardenWelcome={perk:'네 자리 비워 뒀어.',flutter:'잠깐 쉬었다 갈래?',pounce:'앗, 너 왔다!'};
 const snackByAct={
  perk:{motion:'nuzzle',caption:'살포시 다가와 간식을 오물오물 먹어요.'},
  flutter:{motion:'flutter',caption:'한입 먹고 기분 좋게 살랑 떠올라요.'},
@@ -175,7 +176,7 @@ function scene() {
  ${firstHatch?`<button class="scene-egg ready first-hatch-target" data-action="confirm" ${canWrite()?'':'disabled'}>${shell(state.active.id)}<span class="pet-tag">알을 톡 눌러 부화시키기</span></button>`:egg?`<div class="scene-egg ${partner?'secondary':''} ${state.phase==='hatch_ready'?'ready':''}">${sprite('egg')}<span class="pet-tag">${state.phase==='hatch_ready'?'만날 준비가 됐어요':'알을 품고 있어요'}</span></div>`:''}
  ${!partner&&!egg?`<div class="empty-nest">${sprite('egg')}<p>작은 만남이 기다리고 있어요</p></div>`:''}
  ${partner?`<button class="scene-decorate" data-action="decorate" aria-controls="garden-customizer"><span aria-hidden="true">✿</span> 정원 꾸미기</button>`:''}
- <div class="scene-bottom"><span>${running?'같이 작업하는 중':partner?'오늘도 함께, 천천히.':'당신의 첫 번째 작은 동료'}</span><button data-action="compact" class="scene-small">${document.body.classList.contains('compact')?'크게 보기':'작게 보기'} ↗</button></div></section>`;
+ <div class="scene-bottom"><span>${running?'같이 작업하는 중':partner?gardenWelcome[petAct(partner.id)]:'당신의 첫 번째 작은 동료'}</span><button data-action="compact" class="scene-small">${document.body.classList.contains('compact')?'크게 보기':'작게 보기'} ↗</button></div></section>`;
 }
 function stageText() {return ({idle:'새로운 만남',incubating:'알을 품는 중',hatch_ready:'첫 인사를 나눠요',raising:'조금씩 자라고 있어요',growth_ready:'진화할 준비가 됐어요',complete:'우리 정원이 완성됐어요'})[state.phase];}
 function focusPanel() {

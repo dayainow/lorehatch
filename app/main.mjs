@@ -586,7 +586,14 @@ document.addEventListener('click',event=>{
  if(action==='settings')settings();
  if(action==='install')showInstall();
  if(action==='install-now')installApp().catch(()=>notify('설치 메뉴에서 다시 시도해 주세요.'));
- if(action==='update'){pause();if(!saveBlocked)applyUpdate();else notify('진행을 내보내 보관한 뒤 새로고침해 주세요.');}
+ if(action==='update'){
+  pause();
+  if(saveBlocked){notify('진행을 내보내 보관한 뒤 새로고침해 주세요.');return;}
+  if(!applyUpdate(()=>!saveBlocked)){
+   updateReady=false;render();notify('이 창에서 업데이트를 시작하지 못했어요. 정원을 닫았다가 다시 열어 주세요.');
+  }
+  return;
+ }
  if(action==='help')help();
  if(action==='share')share();
  if(action==='share-link')shareLink();

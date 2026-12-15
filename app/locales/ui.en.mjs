@@ -329,6 +329,7 @@ iPhone·iPad Safari: 공유 → 홈 화면에 추가|iPhone / iPad Safari: Share
 파트너로 선택했어요.|Partner selected.
 설치 메뉴에서 다시 시도해 주세요.|Please try again from the install menu.
 진행을 내보내 보관한 뒤 새로고침해 주세요.|Export your progress before reloading.
+이 창에서 업데이트를 시작하지 못했어요. 정원을 닫았다가 다시 열어 주세요.|Could not start the update in this window. Close and reopen your garden.
 이미지를 만들지 못했어요. 링크 공유를 이용해 주세요.|Could not create the image. Please share a link instead.
 카드 이미지를 만들지 못했어요. 화면을 다시 연 뒤 한 번 더 시도해 주세요.|Could not create the card image. Reopen this page and try again.
 만나서 반가워요,|Hello there,

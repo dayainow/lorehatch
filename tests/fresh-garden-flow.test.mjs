@@ -160,7 +160,9 @@ test('returning after a skipped day shows a fresh daily clock without spending o
   i18n.setLocale(lang);
   const original=storage.getItem(key),tab=boot(mode,{lang});
   assert.equal(tab.html().match(/id="daily">(\d+)<small>/)?.[1],'0');
-  assert.match(tab.html(),/id="daily-bar" style="width:0%"/);
+  assert.match(tab.html(),/오늘 집중한 시간/);
+  assert.doesNotMatch(tab.html(),/id="daily-bar"| \/ 150/);
+  assert.equal(i18n.translateText('오늘 집중한 시간',lang),lang==='ko'?'오늘 집중한 시간':'Focus time today');
   assert.doesNotMatch(tab.html(),/오늘 했어요/);
   assert.ok(tab.html().includes(`data-encounter="${id}"`));
   assert.ok(tab.run('journalPage()').includes(journal.encounters[id][3]));
@@ -179,7 +181,7 @@ test('returning after a skipped day shows a fresh daily clock without spending o
   tab.step();
   assert.equal(tab.run('state.daily'),1);
   assert.equal(tab.run('state.total'),cap+1);
-  assert.equal(tab.run(`$('#daily').innerHTML`),`0<small> / ${lang==='ko'?'150분':'150m'}</small>`);
+  assert.equal(tab.run(`$('#daily').innerHTML`),`0<small>${lang==='ko'?'분':' min'}</small>`);
   tab.close();
  }
 });

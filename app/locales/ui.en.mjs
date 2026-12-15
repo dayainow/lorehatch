@@ -61,7 +61,7 @@ export const ui = Object.fromEntries(`
 첫 번째 알|First Egg
 첫 친구가 기다려요. 알을 톡 눌러볼까요?|Your first friend is ready. Tap the egg to say hello!
 함께한 시간 선택|Session length
-오늘 함께한 시간|Time together today
+오늘 집중한 시간|Focus time today
 함께한 시간|Time together
 계속 함께|No limit
 일시정지|Pause

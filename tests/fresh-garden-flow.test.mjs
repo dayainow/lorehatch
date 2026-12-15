@@ -356,3 +356,41 @@ for(const mode of ['normal','demo'])for(const lang of ['ko','en']){
   tab.close();
  });
 }
+
+for(const mode of ['normal','demo'])for(const lang of ['ko','en']){
+ test(`changing partners reports success only if saved (${mode}, ${lang})`,async()=>{
+  for(const failure of ['none','backup','primary']){
+   const {boot,storage}=await browserProfile(),key=storageModule.keyFor(mode);
+   const [oldPartner,newPartner]=catalog.starters,hatchedAt='2026-12-12T00:00:00.000Z';
+   const pets=[oldPartner,newPartner].map(id=>({id,stage:'adult',nickname:'',hatchedAt,grownAt:hatchedAt}));
+   storageModule.persist(storage,{...domain.initialState(mode),pets,partner:oldPartner,tutorialClaimed:true});
+   const before=storage.getItem(key),tab=boot(mode,{lang});
+   trackRecoveryDialog(tab);
+   tab.click({detail:newPartner});
+   assert.equal(tab.run('dialog.open'),true);
+   const write=storage.setItem;
+   storage.setItem=(k,v)=>{
+    if(failure==='backup'&&k===key+'.backup'||failure==='primary'&&k===key)throw new Error('quota');
+    write(k,v);
+   };
+   tab.click({partner:newPartner});
+   assert.equal(tab.run('dialog.open'),false);
+   if(failure==='none'){
+    assert.equal(tab.run("$('#toast').textContent"),lang==='ko'?'파트너로 선택했어요.':'Partner selected.');
+   }else{
+    assert.equal(tab.run('saveBlocked'),true);
+    assert.equal(tab.run("$('#toast').textContent"),'',failure+' failure must not say the change was saved');
+    assert.equal(tab.run("document.activeElement===$('#garden-notice')"),true);
+    assert.equal(storage.getItem(key),before);
+    tab.click({action:'export'});
+    const recovered=domain.parseSave(await tab.downloads[0].blob.text(),mode);
+    assert.equal(recovered.partner,newPartner);
+   }
+   tab.close();
+   storage.setItem=write;
+   const reopened=boot(mode,{lang});
+   assert.equal(reopened.run('state.partner'),failure==='none'?newPartner:oldPartner);
+   reopened.close();
+  }
+ });
+}

@@ -569,7 +569,7 @@ document.addEventListener('click',event=>{
  if(b.dataset.detail){$('#modal').close();detail(b.dataset.detail);return;}
  if(b.dataset.stage){$('#modal').close();detail(selectedPet,b.dataset.stage);return;}
  if(b.dataset.final){if(!canWrite())return;commit(beginFinal(state,b.dataset.final));closeModal();page='garden';render();return;}
- if(b.dataset.partner){if(!canWrite())return;state=setPartner(state,b.dataset.partner);closeModal();save();render();notify('파트너로 선택했어요.');return;}
+ if(b.dataset.partner){if(!canWrite())return;state=setPartner(state,b.dataset.partner);closeModal();save();if(saveBlocked){focusSaveWarning();return;}render();notify('파트너로 선택했어요.');return;}
  if(b.dataset.duration!==undefined){
   if(running)return;
   sessionLimit=Number(b.dataset.duration)*60;sessionElapsed=0;render();

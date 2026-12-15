@@ -246,6 +246,11 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 꽃잎 바람개비|Petal pinwheel
 소풍 바구니|Picnic basket
 작은 일상|LITTLE DAILY RITUALS
+친구와 보내는 시간|A little time together
+간식을 나누거나 잠깐 같이 놀아도 좋아요.|Share a snack or play together for a bit, if you like.
+함께해서 좋았어요. 이제 쉬어도 좋아요.|That was nice. It’s okay to take a rest.
+잠시 친구 곁에 머물러요.|Spend a quiet moment with your friend.
+소풍 바구니에도 딸기 간식이 있어요.|There’s a strawberry snack in the picnic basket, too.
 오늘의 돌봄|Today's care
 오늘도 다정한 시간을 보냈어요.|A sweet little day together.
 간식 하나, 놀이 한 번. 천천히 친해져요.|A snack and a moment of play. Get to know each other at your own pace.

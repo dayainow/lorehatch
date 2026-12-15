@@ -116,7 +116,12 @@ const playByAct={
 };
 const picnicResponse='모아몬이 딸기 간식을 오물오물 먹어요.';
 const hasPicnic=()=>gardenTheme()==='meadow'&&!hiddenGardenProps(state).includes('picnic');
-const careCaption=done=>hasPicnic()&&canWrite()?'소풍 바구니를 눌러 딸기 간식을 나눠봐요.':done.length===2?'오늘도 다정한 시간을 보냈어요.':'간식 하나, 놀이 한 번. 천천히 친해져요.';
+function careCaption(done){
+ if(done.length===2)return '오늘도 다정한 시간을 보냈어요.';
+ if(!canWrite())return '잠시 친구 곁에 머물러요.';
+ if(hasPicnic()&&!done.includes('feed'))return '소풍 바구니에도 딸기 간식이 있어요.';
+ return done.length?'함께해서 좋았어요. 이제 쉬어도 좋아요.':'간식을 나누거나 잠깐 같이 놀아도 좋아요.';
+}
 // Mirror earn’s forward-only day rollover without changing the save on a visit.
 const todaySeconds=(day=dayKey())=>day>state.day?0:state.daily;
 function refreshDailyTime(day){
@@ -147,7 +152,7 @@ function refreshCareDay(force=false){
 function gardenCare(){
  const pet=state.pets.find(p=>p.id===state.partner);if(!pet)return '';
  const day=dayKey(),done=dailyCare(pet,day),caption=careCaption(done);
- return `<section class="garden-care" data-care-day="${day}" aria-labelledby="garden-care-title"><div class="garden-care-peek" aria-hidden="true">${sprite(pet.id,pet.finalForm?'final':pet.stage)}</div><div class="garden-care-copy"><span class="eyebrow">작은 일상</span><h2 id="garden-care-title">오늘의 돌봄</h2><p id="garden-care-response" role="status">${caption}</p></div><div class="garden-care-actions">${Object.entries(gardenCareActions).map(([id,item])=>`<button class="secondary" data-ritual="${id}" ${canWrite()?'':'disabled'}><span aria-hidden="true">${item.symbol}</span> ${item.label}${done.includes(id)?'<small>오늘 했어요</small>':''}</button>`).join('')}</div></section>`;
+ return `<section class="garden-care" data-care-day="${day}" aria-labelledby="garden-care-title"><div class="garden-care-peek" aria-hidden="true">${sprite(pet.id,pet.finalForm?'final':pet.stage)}</div><div class="garden-care-copy"><span class="eyebrow">작은 일상</span><h2 id="garden-care-title">친구와 보내는 시간</h2><p id="garden-care-response" role="status">${caption}</p></div><div class="garden-care-actions">${Object.entries(gardenCareActions).map(([id,item])=>`<button class="secondary" data-ritual="${id}" ${canWrite()?'':'disabled'}><span aria-hidden="true">${item.symbol}</span> ${item.label}${done.includes(id)?'<small>오늘 했어요</small>':''}</button>`).join('')}</div></section>`;
 }
 function reactInGarden(kind,reaction){
  const el=$('.scene-pet');if(!el||!state.partner)return;

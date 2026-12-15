@@ -605,6 +605,39 @@ test('every rendered catalog and dialog has English copy, including composed lab
   assert.ok(!run('scene()').includes(prop+'.svg'));
   assert.match(run('decorateGarden()'),new RegExp('data-prop="'+prop+'" aria-pressed="false"'));
  }
+
+ // Care feels optional even after a partial visit; records and controls are unchanged.
+ {
+  context.beforeCareCopy=run('[state, lockOwned]');
+  const title='친구와 보내는 시간';
+  const idle='간식을 나누거나 잠깐 같이 놀아도 좋아요.';
+  const partial='함께해서 좋았어요. 이제 쉬어도 좋아요.';
+  const quiet='잠시 친구 곁에 머물러요.';
+  const basket='소풍 바구니에도 딸기 간식이 있어요.';
+  const thanks='오늘도 다정한 시간을 보냈어요.';
+  const phrases=new Map([[title,'A little time together'],[idle,'Share a snack or play together for a bit, if you like.'],[partial,'That was nice. It’s okay to take a rest.'],[quiet,'Spend a quiet moment with your friend.'],[basket,'There’s a strawberry snack in the picnic basket, too.'],[thanks,'A sweet little day together.']]);
+  for(const gardenMode of ['normal','demo'])for(const meadow of [false,true])for(const writable of [false,true]){
+   for(const done of [[],['feed'],['play'],['feed','play']]){
+    const id=catalog.starters[0];
+    const state=domain.chooseGardenTheme({...domain.initialState(gardenMode),partner:id,pets:[{id,stage:'baby',nickname:'',dailyCare:{day:context.dayKey(),done}}]},meadow?'meadow':'forest');
+    const before=JSON.stringify(state);
+    Object.assign(context,{careCopyFixture:state,careCopyWritable:writable});
+    const html=run('state=careCopyFixture;lockOwned=careCopyWritable;gardenCare()');
+    assert.equal(html.match(/<h2 id="garden-care-title">([^<]*)<\/h2>/)[1],title);
+    const msg=html.match(/<p id="garden-care-response" role="status">([^<]*)<\/p>/)[1];
+    const expected=done.length===2?thanks:!writable?quiet:meadow&&!done.includes('feed')?basket:done.length?partial:idle;
+    assert.equal(msg,expected);
+     assert.equal(i18n.translateText(msg,'en'),phrases.get(expected));
+    assert.equal(i18n.translateText(title,'en'),phrases.get(title));
+    assert.equal((html.match(/<small>오늘 했어요<\/small>/g)??[]).length,done.length);
+    assert.equal((html.match(/data-ritual="(?:feed|play)"/g)??[]).length,2);
+    check(html);
+    assert.equal(JSON.stringify(state),before);
+   }
+  }
+  run('state=beforeCareCopy[0];lockOwned=beforeCareCopy[1]');
+ }
+
  // A visible meadow basket opens the same snack ritual, with no new reward or focus side effect.
  run('state={...state,pets:state.pets.map(p=>p.id===state.partner?{...p,dailyCare:undefined}:p)};render()');
  let basketFocused=0;
@@ -624,7 +657,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
  assert.equal(run('state'),beforePicnic);
  run('lockOwned=false');
  assert.match(run('scene()'),/data-picnic[^>]+disabled>/);
- assert.doesNotMatch(run('gardenCare()'),/소풍 바구니를 눌러/);
+ assert.doesNotMatch(run('gardenCare()'),/소풍 바구니에도 딸기 간식/);
  gardenClick({ritual:'feed',picnic:''});
  assert.equal(basketFocused,1);
  run('lockOwned=true');
@@ -776,7 +809,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
     context.document.hidden=false;events.get('visibilitychange')();
    }
    assert.ok(buttons.every(b=>!b.querySelector('small')),'yesterday’s care badges should clear in the open garden');
-   assert.equal(response.textContent,i18n.translateText('간식 하나, 놀이 한 번. 천천히 친해져요.',language));
+   assert.equal(response.textContent,i18n.translateText('간식을 나누거나 잠깐 같이 놀아도 좋아요.',language));
    assert.equal(get('#daily').innerHTML,`0<small> / ${hidden?'150분':'150m'}</small>`);
    assert.equal(get('#daily-bar').style.width,`${(hidden?0:0.5)/domain.MODES.normal.cap*100}%`);
    assert.equal(run('state.daily'),hidden?120:0.5,'only earning advances the saved day');

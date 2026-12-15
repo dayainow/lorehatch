@@ -317,6 +317,7 @@ Mac용 앱은 배포 준비 중이에요. 공개된 설치 파일이 있는지 �
 공개 릴리스 확인|Check public releases
 개발자 서명·공증 전의 알파 버전입니다. macOS가 실행을 제한하면 아래 안내를 확인하세요.|The Mac alpha is not Developer ID signed or notarized. If macOS blocks it, see the installation guide.
 브라우저 앱으로 설치|Install as a browser app
+설치한 앱은 기본적으로 일반 정원을 열어요. 빠른 체험 친구는 같은 브라우저에서 체험 링크를 다시 열어 만나세요.|The installed app is set to open the regular garden. To revisit your demo companion, reopen the demo link in the same browser.
 이 기기에 앱 설치|Install on this device
 Chrome·Edge: 주소창의 설치 아이콘 또는 메뉴의 ‘앱 설치’|Chrome / Edge: use the address-bar install icon or the Install app menu.
 Mac Safari: 파일 → Dock에 추가|Mac Safari: File → Add to Dock.

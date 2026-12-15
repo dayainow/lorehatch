@@ -36,6 +36,29 @@ test('every rendered catalog and dialog has English copy, including composed lab
  const run=expression=>vm.runInContext(expression,context);
  for(const expression of ['gardenPage()','collectionPage()','journalPage()'])check(run(expression));
 
+ // The shortcut has a neutral manifest start. Warn only people installing from Quick Demo.
+ const installKo='설치한 앱은 기본적으로 일반 정원을 열어요. 빠른 체험 친구는 같은 브라우저에서 체험 링크를 다시 열어 만나세요.';
+ const installEn='The installed app is set to open the regular garden. To revisit your demo companion, reopen the demo link in the same browser.';
+ for(const language of ['ko','en'])for(const gardenMode of ['normal','demo']){
+  const query=`?lang=${language}${gardenMode==='demo'?'&mode=demo':''}`;
+  const dialogNodes=new Map();
+  const select=key=>{
+   if(key==='dialog[open]')return null;
+   if(!dialogNodes.has(key))dialogNodes.set(key,{...element,dataset:{}});
+   return dialogNodes.get(key);
+  };
+  const dialog=vm.createContext({...context,location:{search:query,href:'http://localhost/'+query},
+   document:{...context.document,querySelector:select,addEventListener(){}},
+   window:{...context.window,addEventListener(){}},setInterval(){}
+  });
+  vm.runInContext(source,dialog);
+  vm.runInContext('showInstall()',dialog);
+  assert.equal(select('#modal').innerHTML.includes(installKo),gardenMode==='demo');
+  if(gardenMode==='demo')assert.equal(i18n.translateText(installKo,language),language==='ko'?installKo:installEn);
+ }
+ i18n.setLocale('en');
+
+
  // A reopened garden says hello in its partner’s voice, without changing progress.
  const previousGarden=run('state');
  const welcomes=[

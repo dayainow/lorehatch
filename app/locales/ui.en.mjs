@@ -1,5 +1,24 @@
 // Korean source phrases map to reviewed English display strings only, never save data.
 export const ui = Object.fromEntries(`
+첫 번째 발견|First discovery
+어떤 알에서|Which egg
+친구를 만날까?|has your new friend?
+마음에 드는 알을 골라 톡 깨워 보세요.|Pick an egg and give it a tap.
+같이 작업하면 작은 친구가 조금씩 자라요.|Your little friend grows as you work together.
+세샘숲 · 첫 둥지|Three Springs Forest · First nest
+동료 기록|Companion log
+첫 친구를 만나면 이곳에 추억을 남길 수 있어요.|Make a memory here after you meet your first friend.
+아직 만나지 못한 친구들|Friends you haven’t met
+새 모습을 만날 준비가 돼서 집중을 멈췄어요.|Focus paused. A new form is ready to meet.
+같이 집중 중|Focusing together
+집중 종료까지|Focus ends in
+여기서 조용히 곁에 있을게.|I’ll keep you company.
+살짝 내려앉을게. 같이 해보자!|I’ll land right here. Let’s do this!
+좋아, 나도 옆에 앉을래!|I’ll sit right beside you!
+알 곁에서 함께 있어요.|Keeping the egg company.
+소풍 간식 주기|Share a picnic snack
+소풍 바구니를 눌러 딸기 간식을 나눠봐요.|Tap the picnic basket to share a strawberry snack.
+모아몬이 딸기 간식을 오물오물 먹어요.|Your Moamon happily munches on a strawberry.
 부화|Hatching
 모아몬 홈|Moamon home
 모아몬 도감|Moamon Field Guide
@@ -20,6 +39,9 @@ export const ui = Object.fromEntries(`
 알을 품고 있어요|Keeping your egg warm
 작은 만남이 기다리고 있어요|A little friend is waiting
 같이 작업하는 중|Working together
+네 자리 비워 뒀어.|I saved you a spot.
+잠깐 쉬었다 갈래?|Stay and rest a bit?
+앗, 너 왔다!|Oh, it’s you!
 오늘도 함께, 천천히.|Together, at your own pace.
 당신의 첫 번째 작은 동료|Your first little companion
 크게 보기|Larger view
@@ -40,12 +62,22 @@ export const ui = Object.fromEntries(`
 성장까지|Grows in
 확인해 주세요|Ready to reveal
 알 부화시키기|Hatch your egg
+알을 톡 눌러 부화시키기|Tap the egg to hatch
 성장한 모습 보기|Reveal grown form
 완성한 도감 보기|See your complete collection
 다음 알 고르기|Choose the next egg
 첫 알 고르기|Choose your first egg
+이 알에는|Who's hiding
+누가 살까요?|in these eggs?
+알을 고르고 톡 누르면 바로 부화해요.|Pick an egg, then tap to hatch it right away.
+같이 작업하면 작은 친구가 자라요.|Your friend grows as you work.
+새싹 알|Sprout Egg
+구름 알|Cloud Egg
+반짝 알|Twinkle Egg
+첫 번째 알|First Egg
+첫 친구가 기다려요. 알을 톡 눌러볼까요?|Your first friend is ready. Tap the egg to say hello!
 함께한 시간 선택|Session length
-오늘 함께한 시간|Time together today
+오늘 집중한 시간|Focus time today
 함께한 시간|Time together
 계속 함께|No limit
 일시정지|Pause
@@ -53,6 +85,8 @@ export const ui = Object.fromEntries(`
 빠른 체험|Quick demo
 자유롭게|No timer
 체험: 부화 15초 · 성장 30초|Demo: hatch in 15s · grow in 30s
+탭을 떠나 잠시 멈췄어요. 같이 작업하기를 누르면 이어져요.|Paused when you left this tab. Choose Work together to continue.
+탭을 떠나 잠시 멈췄어요.|Paused while this tab was away.
 이 화면이 보이는 동안만 시간이 쌓여요.|Growth counts while this view is visible.
 다음 펫에게 이어줄 시간|Time saved for your next friend:
 AI 작업 신호 연결 켜짐|AI activity signals enabled
@@ -187,6 +221,8 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 신호 시각만 저장하며 프롬프트·응답·토큰·키는 읽지 않습니다. Codex 연동은 아직 지원하지 않습니다.|Only signal timestamps are saved. Prompts, responses, tokens, and keys are not read. Codex is not supported yet.
 빠른 펫 조작|Quick pet controls
 돌보기|Care
+인사|Say hi
+인사하고 반응 보기|Say hi and see your friend's reaction
 내 정원|My garden
 바탕화면 펫|Desktop pet
 한 번 클릭하면 집중 시작·정지, 두 번 클릭하면 정원이 열려요. 메뉴는 오른쪽 클릭으로 열어요.|Click once to start or pause focus. Double-click for the garden, or right-click for the menu.
@@ -201,7 +237,48 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 정원 설정|Garden settings
 편안하게 보기|Comfort settings
 동작 줄이기|Reduce motion
+정원 꾸미기|Decorate the garden
+꾸미기 완료|Done decorating
+정원 테마|Garden themes
+숲 정원|Forest Garden
+조개해변 정원|Seashell Garden
+눈꽃 정원|Snowbell Garden
+꽃바람 정원|Blossom Garden
+조개껍데기|Seashell
+배치됨|Placed
+보관 중|Stored
+꼬마 등대|Little lighthouse
+눈사람 친구|Snow friend
+눈빛 랜턴|Snowlight lantern
+튤립 화단|Tulip bed
+작은 물뿌리개|Little watering can
 정원 소품|Garden decorations
+버섯 그루터기|Mushroom stump
+작은 새집|Little birdhouse
+꼬마 게|Little crab
+모래성|Sandcastle
+나무 썰매|Wooden sled
+벙어리장갑|Mittens
+꽃잎 바람개비|Petal pinwheel
+소풍 바구니|Picnic basket
+작은 일상|LITTLE DAILY RITUALS
+친구와 보내는 시간|A little time together
+간식을 나누거나 잠깐 같이 놀아도 좋아요.|Share a snack or play together for a bit, if you like.
+함께해서 좋았어요. 이제 쉬어도 좋아요.|That was nice. It’s okay to take a rest.
+잠시 친구 곁에 머물러요.|Spend a quiet moment with your friend.
+소풍 바구니에도 딸기 간식이 있어요.|There’s a strawberry snack in the picnic basket, too.
+오늘의 돌봄|Today's care
+오늘도 다정한 시간을 보냈어요.|A sweet little day together.
+간식 하나, 놀이 한 번. 천천히 친해져요.|A snack and a moment of play. Get to know each other at your own pace.
+간식 주기|Give a snack
+같이 놀기|Play together
+오늘 했어요|Done today
+살포시 다가와 간식을 오물오물 먹어요.|They nestle close and munch on their snack.
+한입 먹고 기분 좋게 살랑 떠올라요.|One bite, then a happy little flutter.
+폴짝 다가와 간식을 한입 베어 물어요.|They hop over for a little nibble.
+몸을 씰룩씰룩 흔들어요.|A little wiggle, then another.
+사뿐히 떠올랐다가 살며시 내려와요.|A soft flutter up, then gently back down.
+신이 나서 제자리에서 폴짝 뛰어요.|One happy hop straight up!
 들꽃|Wildflowers
 버섯|Mushrooms
 조약돌|Pebbles
@@ -209,7 +286,8 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 진행은 이 Mac의 앱 데이터 폴더에 저장돼요.|Progress is saved in this Mac’s app data folder.
 진행은 이 브라우저에만 저장돼요.|Progress is saved only in this browser.
 브라우저 데이터를 지우기 전에 파일을 보관해 주세요.|Export a copy before clearing browser data.
-파일 내보내기|Export progress
+진행 기록과 설정한 별명이 담겨요. 공유할 때는 도감 카드 이미지를 사용해 주세요.|This file includes your progress and any nicknames you set. To share, use the collection card image.
+복구용 진행 파일 저장|Save recovery file
 파일 가져오기|Import progress
 일반 정원으로 돌아가기|Return to your regular garden
 먼저 짧게 체험해 보기|Try a quick demo first
@@ -231,12 +309,14 @@ Stop 명령 훅에 앱 실행 파일과|In a Stop command hook, register the app
 이 브라우저의 저장소에 저장돼요. 기기·브라우저·사이트 주소가 바뀌면 별도 정원으로 열려요. 설정에서 파일을 내보내 보관하고 같은 모드에 가져올 수 있어요. 브라우저 데이터를 지우면 진행도 사라져요.|Progress stays in this browser. Another device, browser, or site address has a separate garden. Export a copy in settings and import it into the same mode. Clearing browser data removes progress.
 어떤 정보를 수집하나요?|What information is collected?
 앱은 집중 세션의 시간만 로컬에서 계산해요. 작업 내용·키보드 입력·클립보드를 수집하지 않으며 분석 추적 도구를 사용하지 않아요. 사이트를 제공하는 호스팅 서비스는 접속 로그를 처리할 수 있어요. GitHub 링크는 외부 사이트를 열어요.|The app counts session time locally. It does not collect task content, keystrokes, or clipboard data, and uses no analytics. Hosting providers may process access logs. GitHub links open an external site.
+이 Windows 체험판의 문제는 체험판을 보내 준 사람에게 개인적으로 알려주세요. 브라우저, 정원 모드, 마지막으로 성공한 단계만 알려주면 돼요. 별명과 진행 기록이 들어 있는 복구 파일은 보내지 마세요.|For this Windows preview, report problems privately to the person who sent it. Include your browser, garden mode, and the last step that worked. Do not send your recovery file; it can contain nicknames and progress.
 브라우저 알파 버전이에요. 문제가 생기면 사용한 브라우저와 재현 순서를 알려주세요. 저장 파일에는 별명이 있으니 공개 이슈에 첨부하기 전에 확인해 주세요.|This is a browser alpha. Report problems with your browser and steps to reproduce. Save files include nicknames; review them before attaching them to a public issue.
 GitHub에 의견 남기기|Send feedback on GitHub
 작은 정원을 나눠보세요|Share your little garden
 내 펫 도감|My companion collection
 카드에는 모은 펫과 성장 수만 담아요. 별명과 함께한 시간은 포함하지 않아요.|Cards show your collection and growth counts, without nicknames or session time.
 카드 이미지 저장|Save card image
+이 미리보기는 내 기기에서만 열려요. 공유하려면 카드 이미지를 저장하세요.|This preview only opens on this device. Save the card image to share it.
 링크 공유|Share link
 공유할 주소|Link to share
 다른 사람은 자신의 새 정원에서 시작해요.|Other players begin in their own new garden.
@@ -253,19 +333,22 @@ Mac용 앱은 배포 준비 중이에요. 공개된 설치 파일이 있는지 �
 공개 릴리스 확인|Check public releases
 개발자 서명·공증 전의 알파 버전입니다. macOS가 실행을 제한하면 아래 안내를 확인하세요.|The Mac alpha is not Developer ID signed or notarized. If macOS blocks it, see the installation guide.
 브라우저 앱으로 설치|Install as a browser app
+설치한 앱은 기본적으로 일반 정원을 열어요. 빠른 체험 친구는 같은 브라우저에서 체험 링크를 다시 열어 만나세요.|The installed app is set to open the regular garden. To revisit your demo companion, reopen the demo link in the same browser.
 이 기기에 앱 설치|Install on this device
 Chrome·Edge: 주소창의 설치 아이콘 또는 메뉴의 ‘앱 설치’|Chrome / Edge: use the address-bar install icon or the Install app menu.
 Mac Safari: 파일 → Dock에 추가|Mac Safari: File → Add to Dock.
 iPhone·iPad Safari: 공유 → 홈 화면에 추가|iPhone / iPad Safari: Share → Add to Home Screen.
 설치 메뉴의 이름과 지원 여부는 브라우저에 따라 달라요. 한 번 온라인으로 연 뒤 앱 화면을 오프라인에서도 다시 열 수 있어요.|Installation menus vary by browser. Open the app online once to make its view available offline.
 기존 펫 옮기기|Move your companions
-지금 정원의 설정에서 ‘파일 내보내기’를 누른 뒤, 새 앱의 같은 모드에서 ‘파일 가져오기’를 선택하세요. 브라우저와 앱 저장은 자동으로 합쳐지지 않아요.|Export progress from your current garden, then import it into the same mode in the new app. Browser and app saves do not merge automatically.
+지금 정원의 설정에서 ‘복구용 진행 파일 저장’을 누른 뒤, 새 앱의 같은 모드에서 ‘파일 가져오기’를 선택하세요. 브라우저와 앱 저장은 자동으로 합쳐지지 않아요.|Export progress from your current garden, then import it into the same mode in the new app. Browser and app saves do not merge automatically.
 설치·업데이트·복구 안내|Installation, updates, and recovery
 알을 골랐어요. 첫 인사를 나눠보세요.|Egg chosen. Time to say hello.
 파트너로 선택했어요.|Partner selected.
 설치 메뉴에서 다시 시도해 주세요.|Please try again from the install menu.
 진행을 내보내 보관한 뒤 새로고침해 주세요.|Export your progress before reloading.
+이 창에서 업데이트를 시작하지 못했어요. 정원을 닫았다가 다시 열어 주세요.|Could not start the update in this window. Close and reopen your garden.
 이미지를 만들지 못했어요. 링크 공유를 이용해 주세요.|Could not create the image. Please share a link instead.
+카드 이미지를 만들지 못했어요. 화면을 다시 연 뒤 한 번 더 시도해 주세요.|Could not create the card image. Reopen this page and try again.
 만나서 반가워요,|Hello there,
 다 자랐어요,|All grown up,
 아기 모습이 도감에 기록됐어요.|The baby form is recorded in your field guide.
@@ -291,9 +374,9 @@ iPhone·iPad Safari: 공유 → 홈 화면에 추가|iPhone / iPad Safari: Share
 새로운 모습이 기다려요. 준비되면 확인해 주세요.|A new form is waiting. Reveal it when you are ready.
 오늘의 적립을 모두 채웠어요.|Today’s growth limit is reached.
 함께한 시간이 끝났어요. 수고했어요.|Your session is complete. Nice work together.
-중복 실행을 확인할 수 없어 둘러보기 모드로 열었어요.|Could not check for another session. Opened in read-only mode.
-이 브라우저에서는 안전한 저장 잠금을 지원하지 않아요. 최신 Chrome 또는 Safari로 열어주세요.|This browser does not support safe save locking. Please use a current Chrome or Safari version.
-저장 공간에 기록하지 못했어요. 설정에서 진행 파일을 내보내 보관하세요.|Could not save progress. Export a copy from settings.
+저장할 수 있는지 확인하지 못해 둘러보기로 열었어요. 이 탭을 새로고침해 주세요.|We couldn’t confirm it’s safe to save. This garden is read-only. Reload this tab to try again.
+여기서는 정원을 안전하게 저장할 수 없어 둘러보기만 가능해요. 브라우저를 업데이트한 뒤 다시 열어 주세요.|This garden is read-only because safe saving isn’t available here. Update your browser, then reopen the garden.
+저장 공간에 기록하지 못했어요. 설정에서 ‘복구용 진행 파일 저장’을 눌러 주세요.|Could not save progress. In Settings, choose “Save recovery file”.
 최근 저장이 없거나 손상되어 마지막 정상 백업을 불러왔어요.|The latest save was missing or damaged. Your last valid backup was restored.
 저장 데이터를 읽지 못했어요. 원본은 유지했으며, 설정에서 복구 파일을 가져올 수 있어요.|Could not read your save. The original is preserved; import a recovery file in settings.
 브라우저 저장소에 접근할 수 없어요. 이번 진행은 파일로 내보내 보관하세요.|Browser storage is unavailable. Export a copy of this session.
@@ -314,7 +397,7 @@ JSON 저장 파일을 읽을 수 없습니다.|Could not read the JSON save file
 진화할 준비가 됐어요|Ready to evolve
 진화까지|Evolves in
 진화시키기|Evolve
-체험: 부화 15초 · 진화 30초|Demo: hatch in 15s · evolve in 30s
+체험: 다음 알은 15초, 첫 진화는 30초|Demo: later eggs take 15s · first evolution takes 30s
 펫을 눌러 진화 전후 모습을 확인해 보세요.|Select a pet to see its evolution.
 진화 완료|Evolved
 아기와 진화 모습은 같은 친구예요.|A baby and its evolved form are the same species.

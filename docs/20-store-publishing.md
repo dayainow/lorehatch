@@ -1,10 +1,16 @@
 # 스토어 게시 실행 안내
 
-2026-11-02 · 표시 이름은 모아몬(Moamon), 저장소 식별자는 lorehatch. 이 문서는 게시 준비물과 절차이며 실제 게시 결과가 아니다.
+2026-12-14 검토 · 표시 이름은 모아몬(Moamon), 저장소 식별자는 lorehatch. 이 문서는 게시 준비물과 절차이며 실제 게시 결과가 아니다.
 
-## 1. 먼저 Mac에서 5분 확인
+## 0. 현재 후보와 공개 전 확인
 
-1. `release/Lorehatch-0.6.0-macOS-universal.zip`을 Finder에서 압축 해제한다.
+- 오늘 먼저 검증할 후보는 일반 사용자용 설치 파일이 아니라 Windows에서 브라우저로 여는 비공개 체험판이다. `Moamon-Windows-8237945.zip`의 화면 상단 표시는 `18e9e4888c`다. 통합 후보의 자동 테스트 60개와 테스트 정원 읽기는 통과했지만 실제 Windows 실행, 기존 설치에서의 업데이트, 모바일 화면은 아직 직접 확인하지 못했다.
+- Windows에서 ZIP 전체 압축 해제 → `Start-Moamon.cmd` 실행 → 첫 부화·간식·재실행 후 저장을 확인한다. 기존 정원은 같은 브라우저 프로필, 주소(`127.0.0.1:4187`), 일반/체험 모드를 유지한다. 브라우저 데이터를 삭제하지 않는다. 이 단계가 안 되면 공개하지 않는다.
+- 웹 스토어에는 Windows 실행 ZIP이 아니라, 검증한 동일 소스에서 만든 웹 ZIP을 쓴다. 공개 대상 호스트에서는 그 주소에서 별도로 저장, 업데이트, 데스크톱·모바일 화면을 확인한다. 기능 설명이나 스크린샷을 확인하는 것과 스토어 게시 허가는 별개다.
+
+## 1. 별도로 Mac 패키지를 준비할 때
+
+1. 검증 대상 리비전에서 만든 Mac 전용 패키지를 Finder에서 압축 해제한다. 기존 0.6.0 예시 파일은 최신 후보가 아니다.
 2. 나온 `Lorehatch.app`을 응용 프로그램 폴더로 옮기거나, 우선 현재 폴더에서 두 번 클릭한다. 이미 앱이 있으면 기존 앱을 종료하고 저장 파일부터 내보낸다.
 3. 앱에서 30초 성장 체험을 누른다. 첫 알 선택 → 알 부화시키기 → 정원으로 돌아가기 → 집중 시작 → 성장한 모습 보기를 진행한다.
 4. 설정에서 파일 내보내기를 누르고 JSON을 저장한다. `⌘Q`로 종료한 뒤 다시 열어 같은 펫이 있는지 확인한다.
@@ -22,10 +28,10 @@ macOS 13 이상, Apple Silicon·Intel 공용 빌드다. 로컬 빌드는 ad-hoc 
 1. **Title:** 한국어는 **모아몬: 책상 위 알 키우기**, 영문은 `Moamon: Hatch Pets as You Focus` 초안.
 2. **Project URL:** 원하는 주소를 입력하고 실제 사용 가능 여부를 확인. 이름 변경 전에는 확정하지 않는다.
 3. **Classification:** Games. **Kind of project:** HTML / HTML Game.
-4. **Release status:** In development. 현재 UI 언어는 한국어임을 설명에 표시한다. 영어 소개문이 있다고 영어 UI 지원으로 표시하지 않는다.
-5. **Uploads:** `release/Lorehatch-0.6.0-web.zip` 업로드 → `This file will be played in the browser` 선택. ZIP의 최상단에 index.html이 있다.
+4. **Release status:** In development. 지원하는 UI 언어는 한국어와 영어다. 제출 전 후보 파일에서 두 언어의 첫 실행과 메뉴를 확인한다.
+5. **Uploads:** 검증 대상 리비전에서 `npm run package:web`로 만든 웹 ZIP 업로드 → `This file will be played in the browser` 선택. ZIP의 최상단에 index.html이 있다.
 6. 임베드 시작 크기는 1180×820을 후보로 설정하고 실제 미리보기에서 조정한다. 전체화면과 클릭 후 실행을 사용해 작은 화면에서 확인한다. 모바일 친화성은 실기기 검증 후 표시한다.
-7. `docs/screenshots/v06-garden.jpg`, `v06-eggs.jpg`, `v06-growth.jpg`, `v06-collection.jpg`를 스크린샷으로 사용한다. 모두 빠른 체험임을 명시한다.
+7. 실제 게시 후보의 부화·정원·성장 화면을 새로 캡처한다. 과거 화면 자료를 최신 버전으로 표시하지 않고, 빠른 체험에서 캡처했다면 명시한다.
 8. 아래 소개문을 입력하고 **Visibility: Draft**로 저장한다. 초안은 본인 미리보기용이다. 테스터 공유에는 별도의 Restricted 접근 설정을 검토한다.
 9. 같은 itch.io 미리보기에서 부화·성장·새로고침·저장 내보내기/가져오기·전체화면을 확인한다. 기존 Pages와 origin이 달라 자동 저장 이전은 없다.
 10. 제목·가격·공개 범위를 결정한 뒤 Public으로 변경한다. 게시와 검색 노출은 별개이며 즉시 검색 등재를 보장하지 않는다.
@@ -44,14 +50,14 @@ Choose an egg, hatch a fantasy pet, and watch it grow with each focus session.
 
 Start with one little egg. Meet a forest dragon, a pegasus, or an ember-tailed puppy, and watch your companion grow as you spend time in your garden.
 
-- Thirty companions across five habitats, each with baby and grown forms.
+- Thirty companions across five habitats, each with baby, first-evolution, and final forms.
 - Your first egg hatches instantly. Try the quick demo to see growth in 30 seconds.
 - Pick a partner, give it a nickname, and collect its story in your journal.
 - Discover 30 memory cards, 15 friendship stories, and 14 milestones.
 - No account required. Progress stays on your device, with save-file export and import.
 - Save a picture of your garden to share. Nicknames and focus time are excluded from the picture.
 
-This is an in-development alpha with a Korean-language interface. Progress accrues while the garden is visible and a focus session is running; hiding the page or sleeping pauses it. The quick demo and normal garden use separate saves. Normal timing: 25-minute hatching after the first egg, 75-minute growth, and a 150-minute daily growth-credit limit. These values are experimental.
+This is an in-development alpha with a Korean and English interface. In the browser, focus time counts while a session is running and the garden stays visible. Hiding the page or putting the device to sleep pauses credit. The quick demo and normal garden use separate saves. The first egg is ready to hatch immediately after you choose it. In the normal garden, later eggs take 5 minutes, the first evolution takes 15 minutes, and the final evolution takes another 30 minutes after you select it. Up to 150 minutes count per day. Timing is subject to playtesting.
 
 ## 3. Chrome 웹스토어
 

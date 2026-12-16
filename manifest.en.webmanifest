@@ -4,7 +4,7 @@
   "short_name": "Moamon",
   "lang": "en",
   "description": "Hatch and grow 30 little pixel companions in your local garden",
-  "start_url": "./?lang=en",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f1e8",

@@ -214,26 +214,27 @@ test('starting focus gives a companion hello and an unambiguous session countdow
   assert.match(tab.html(),/id="focus-moment".*같이 집중 중/);
   assert.match(tab.html(),/aria-describedby="focus-moment"/);
   assert.ok(tab.html().includes(id+'-baby-0.svg'));
-  assert.equal(tab.run('focusClock().label'),'집중 종료까지');
+  const label=mode==='demo'?'진화까지':'집중 종료까지',initial=mode==='demo'?'00:30':'05:00',next=mode==='demo'?'00:29':'04:59';
+  assert.equal(tab.run('focusClock().label'),label);
   assert.equal(i18n.translateText('집중 종료까지',lang),lang==='ko'?'집중 종료까지':'Focus ends in');
-  assert.match(tab.html(),/id="focus-countdown">05:00/);
-  assert.match(tab.html(),/id="quick-focus-countdown">05:00/);
+  assert.match(tab.html(),new RegExp(`id="focus-countdown">${initial}`));
+  assert.match(tab.html(),new RegExp(`id="quick-focus-countdown">${initial}`));
   const expectedMotion=tab.run('focusGreetings[petAct(state.partner)].motion');
   assert.equal(tab.run("$('.scene-pet').dataset.affection"),expectedMotion);
   assert.equal(storage.getItem(key),before,'a start reaction grants no care or time');
   tab.step(250);
-  assert.equal(tab.run("$('#focus-countdown').textContent"),'05:00');
+  assert.equal(tab.run("$('#focus-countdown').textContent"),initial);
   tab.step(750);
-  assert.equal(tab.run("$('#focus-countdown').textContent"),'04:59');
-  assert.equal(tab.run("$('#quick-focus-countdown').textContent"),'04:59');
+  assert.equal(tab.run("$('#focus-countdown').textContent"),next);
+  assert.equal(tab.run("$('#quick-focus-countdown').textContent"),next);
   tab.click({page:'journal'});
   assert.doesNotMatch(tab.html(),/id="focus-moment"/);
-  assert.match(tab.html(),/id="quick-focus-countdown">04:59/);
+  assert.match(tab.html(),new RegExp(`id="quick-focus-countdown">${next}`));
   tab.click({action:'toggle'});
   assert.doesNotMatch(tab.html(),/id="quick-focus-countdown"/);
   assert.equal(tab.run('sessionElapsed'),1);
   tab.click({action:'toggle'});
-  assert.match(tab.html(),/id="quick-focus-countdown">04:59/);
+  assert.match(tab.html(),new RegExp(`id="quick-focus-countdown">${next}`));
   tab.close();
   const reloaded=boot(mode,{lang});
   assert.equal(reloaded.run('state.partner'),id);
@@ -259,6 +260,42 @@ test('open-ended focus names what is counting down and uses elapsed time when th
  assert.equal(tab.run('focusClock().label'),'함께한 시간');
  assert.match(tab.html(),/함께한 시간 <b id="focus-countdown">00:30/);
  tab.step();assert.equal(tab.run("$('#quick-focus-countdown').textContent"),'00:31');
+ tab.close();
+});
+
+test('fixed focus names the earlier evolution boundary and keeps the reason in the journal dock',async()=>{
+ for(const lang of ['ko','en']){
+  const {boot,storage}=await browserProfile(),tab=boot('demo',{lang});
+  tab.click({egg:'G02'});tab.click({action:'confirm'});tab.click({action:'close'});
+  tab.click({duration:'5'});tab.click({action:'toggle'});tab.click({page:'journal'});
+  assert.match(tab.html(),/진화까지 <b id="quick-focus-countdown">00:30/);
+  for(let n=0;n<30;n++)tab.step();
+  assert.equal(tab.run('running'),false);
+  assert.equal(tab.run('sessionElapsed'),30);
+  assert.equal(storageModule.load(storage,'demo').state.phase,'growth_ready');
+  assert.match(tab.html(),/data-stage-stop="true"/);
+  assert.match(tab.html(),/id="quick-remaining">새 모습을 만날 준비가 돼서 집중을 멈췄어요/);
+  assert.match(tab.html(),/data-action="confirm" aria-describedby="quick-remaining"/);
+  tab.click({page:'garden'});
+  assert.match(tab.html(),/data-stage-stop="true"/);
+  tab.click({action:'confirm'});tab.click({action:'close'});
+  assert.doesNotMatch(tab.html(),/data-stage-stop="true"/);
+  tab.close();
+ }
+});
+
+test('the first field sheet has three mystery eggs and the journal prioritizes the actual companion',async()=>{
+ const {boot}=await browserProfile(),tab=boot();
+ assert.match(tab.html(),/class="nest-map"/);
+ assert.equal((tab.html().match(/data-egg=/g)||[]).length,3);
+ assert.match(tab.html(),/class="field-footer"/);
+ assert.doesNotMatch(tab.html(),/G01-baby-0\.svg|G02-baby-0\.svg|D01-baby-0\.svg/);
+ tab.click({egg:'G02'});tab.click({action:'confirm'});tab.click({action:'close'});
+ tab.click({page:'journal'});
+ const html=tab.html();
+ assert.ok(html.indexOf('data-encounter="G02"') < html.indexOf('data-fold="unseen"'));
+ assert.ok(html.indexOf('data-fold="unseen"') < html.indexOf('data-fold="stamps"'));
+ assert.match(html,/data-fold="unseen" ><summary>/);
  tab.close();
 });
 

@@ -1,5 +1,15 @@
 // Korean source phrases map to reviewed English display strings only, never save data.
 export const ui = Object.fromEntries(`
+첫 번째 발견|First discovery
+어떤 알에서|Which egg
+친구를 만날까?|has your new friend?
+마음에 드는 알을 골라 톡 깨워 보세요.|Pick an egg and give it a tap.
+같이 작업하면 작은 친구가 조금씩 자라요.|Your little friend grows as you work together.
+세샘숲 · 첫 둥지|Three Springs Forest · First nest
+동료 기록|Companion log
+첫 친구를 만나면 이곳에 추억을 남길 수 있어요.|Make a memory here after you meet your first friend.
+아직 만나지 못한 친구들|Friends you haven’t met
+새 모습을 만날 준비가 돼서 집중을 멈췄어요.|Focus paused. A new form is ready to meet.
 같이 집중 중|Focusing together
 집중 종료까지|Focus ends in
 여기서 조용히 곁에 있을게.|I’ll keep you company.

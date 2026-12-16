@@ -186,7 +186,7 @@ test('returning after a skipped day shows a fresh daily clock without spending o
  }
 });
 
-test('both elapsed clocks show completed seconds without jumping ahead at minute boundaries',async()=>{
+test('elapsed clock shows completed seconds without jumping ahead at minute boundaries',async()=>{
  const {boot}=await browserProfile(),tab=boot();
  tab.click({egg:catalog.starters[0]});tab.click({action:'confirm'});tab.click({action:'start-after-hatch'});
  for(let minute=0;minute<2;minute++){
@@ -194,12 +194,71 @@ test('both elapsed clocks show completed seconds without jumping ahead at minute
   for(let quarter=1;quarter<=4;quarter++){
    tab.step(250);
    const expected=quarter<4?`0${minute}:59`:`0${minute+1}:00`;
-   for(const id of ['session-clock','quick-session-clock']){
-    assert.equal(tab.run(`$('#${id}').textContent`),expected,id);
-   }
+   assert.equal(tab.run("$('#session-clock').textContent"),expected);
+
   }
  }
  assert.equal(tab.run('state.active.progress'),120);
+ tab.close();
+});
+
+test('starting focus gives a companion hello and an unambiguous session countdown on garden and journal',async()=>{
+ for(const [mode,lang] of [['normal','ko'],['normal','en'],['demo','ko'],['demo','en']]){
+  const {boot,storage}=await browserProfile(),tab=boot(mode,{lang});
+  const id=mode==='normal'?'G02':'G01';
+  tab.click({egg:id});tab.click({action:'confirm'});tab.click({action:'close'});
+  assert.doesNotMatch(tab.html(),/id="focus-moment"/);
+  const key=storageModule.keyFor(mode),before=storage.getItem(key);
+  tab.click({duration:'5'});tab.click({action:'toggle'});
+  assert.equal(tab.run('running'),true);
+  assert.match(tab.html(),/id="focus-moment".*같이 집중 중/);
+  assert.match(tab.html(),/aria-describedby="focus-moment"/);
+  assert.ok(tab.html().includes(id+'-baby-0.svg'));
+  assert.equal(tab.run('focusClock().label'),'집중 종료까지');
+  assert.equal(i18n.translateText('집중 종료까지',lang),lang==='ko'?'집중 종료까지':'Focus ends in');
+  assert.match(tab.html(),/id="focus-countdown">05:00/);
+  assert.match(tab.html(),/id="quick-focus-countdown">05:00/);
+  const expectedMotion=tab.run('focusGreetings[petAct(state.partner)].motion');
+  assert.equal(tab.run("$('.scene-pet').dataset.affection"),expectedMotion);
+  assert.equal(storage.getItem(key),before,'a start reaction grants no care or time');
+  tab.step(250);
+  assert.equal(tab.run("$('#focus-countdown').textContent"),'05:00');
+  tab.step(750);
+  assert.equal(tab.run("$('#focus-countdown').textContent"),'04:59');
+  assert.equal(tab.run("$('#quick-focus-countdown').textContent"),'04:59');
+  tab.click({page:'journal'});
+  assert.doesNotMatch(tab.html(),/id="focus-moment"/);
+  assert.match(tab.html(),/id="quick-focus-countdown">04:59/);
+  tab.click({action:'toggle'});
+  assert.doesNotMatch(tab.html(),/id="quick-focus-countdown"/);
+  assert.equal(tab.run('sessionElapsed'),1);
+  tab.click({action:'toggle'});
+  assert.match(tab.html(),/id="quick-focus-countdown">04:59/);
+  tab.close();
+  const reloaded=boot(mode,{lang});
+  assert.equal(reloaded.run('state.partner'),id);
+  assert.equal(reloaded.run('state.active.progress'),1);
+  assert.deepEqual([...reloaded.run('dailyCare(state.pets[0])')],[]);
+  assert.equal(reloaded.run('running'),false);
+  reloaded.close();
+ }
+});
+
+test('open-ended focus names what is counting down and uses elapsed time when there is no growth target',async()=>{
+ const {boot}=await browserProfile(),tab=boot('demo');
+ tab.click({egg:'D01'});tab.click({action:'confirm'});tab.click({action:'start-after-hatch'});
+ assert.equal(tab.run('focusClock().label'),'진화까지');
+ assert.match(tab.html(),/진화까지 <b id="focus-countdown">00:30/);
+ for(let n=0;n<29;n++)tab.step();
+ assert.equal(tab.run("$('#quick-focus-countdown').textContent"),'00:01');
+ tab.step();
+ assert.equal(tab.run('running'),false);
+ assert.doesNotMatch(tab.html(),/id="quick-focus-countdown"/);
+ tab.run("state={...state,phase:'complete',active:null};render()");
+ tab.click({action:'toggle'});
+ assert.equal(tab.run('focusClock().label'),'함께한 시간');
+ assert.match(tab.html(),/함께한 시간 <b id="focus-countdown">00:30/);
+ tab.step();assert.equal(tab.run("$('#quick-focus-countdown').textContent"),'00:31');
  tab.close();
 });
 

@@ -446,3 +446,46 @@ dialog {
   .scene:has(> .first-hatch-target) > .first-hatch-target {justify-self:center;display:grid;justify-items:center}
   .scene:has(> .first-hatch-target) .pet-tag {white-space:normal}
 }
+
+/* Make starting focus feel like sitting down with a friend, not opening another dashboard. */
+.focus-moment {
+  display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:10px;
+  margin-top:12px;padding:10px;border:1px solid var(--trim-edge,#9aad8d);
+  border-radius:12px;background:var(--trim-wash,#f2f0df);color:var(--trim-strong,#294c3b);
+}
+.focus-moment-copy>strong {font-size:13px}
+.focus-moment-copy p {font-size:12px;line-height:1.42;margin:2px 0 5px}
+.focus-readout {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;font-size:11px;line-height:1.25}
+.focus-readout b {font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.focus-buddy {
+  display:grid;place-items:center;flex:none;width:48px;height:48px;
+  border:1px solid var(--trim-edge,#9aad8d);border-radius:12px;
+  background:var(--trim-card,#f2f0df);
+}
+.focus-buddy>.sprite {width:88%;height:88%}
+.focus-buddy.focus-arrival>.sprite {animation:pet-love-nuzzle .7s steps(3,end) both}
+.focus-buddy.focus-arrival[data-act=flutter]>.sprite {animation-name:pet-affection-flutter}
+.focus-buddy.focus-arrival[data-act=pounce]>.sprite {animation-name:pet-love-bounce}
+.workspace ~ .quick-actions[data-running="true"] {display:flex}
+.quick-actions[data-running="true"] {
+  color:var(--trim-strong,#294c3b);border-color:var(--trim-accent,#315a42);
+}
+.quick-actions[data-running="true"] .focus-buddy {width:36px;height:36px;border-radius:9px}
+.quick-actions[data-running="true"] .quick-status {padding-inline-start:0}
+.quick-focus-title {display:flex;gap:5px;align-items:baseline;min-width:0;font-size:11px;line-height:1.35}
+.quick-focus-title>span {flex:none}
+.quick-focus-title>strong {min-width:0;font-size:11px}
+#app:has(.quick-actions[data-running="true"]) {padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+#app:has(.quick-actions[data-running="true"]) #toast {bottom:calc(96px + env(safe-area-inset-bottom))}
+@media (max-width:420px) {
+  .quick-actions[data-running="true"] {gap:5px}
+  .quick-actions[data-running="true"] .quick-status {gap:5px}
+  .quick-actions[data-running="true"] .focus-buddy {width:30px;height:30px}
+  .quick-actions[data-running="true"] button {padding-inline:7px}
+  .quick-focus-title {display:block}
+  .quick-focus-title>strong {display:none}
+  .quick-actions[data-running="true"] .focus-readout b {font-size:16px}
+}
+.reduce-motion .focus-buddy.focus-arrival>.sprite {animation:none}
+@media (prefers-reduced-motion:reduce) {.focus-buddy.focus-arrival>.sprite {animation:none}}
+@media (forced-colors:active) {.quick-actions[data-running="true"],.focus-moment,.focus-buddy {border-color:CanvasText}}

@@ -1,5 +1,11 @@
 // Korean source phrases map to reviewed English display strings only, never save data.
 export const ui = Object.fromEntries(`
+같이 집중 중|Focusing together
+집중 종료까지|Focus ends in
+여기서 조용히 곁에 있을게.|I’ll keep you company.
+살짝 내려앉을게. 같이 해보자!|I’ll land right here. Let’s do this!
+좋아, 나도 옆에 앉을래!|I’ll sit right beside you!
+알 곁에서 함께 있어요.|Keeping the egg company.
 소풍 간식 주기|Share a picnic snack
 소풍 바구니를 눌러 딸기 간식을 나눠봐요.|Tap the picnic basket to share a strawberry snack.
 모아몬이 딸기 간식을 오물오물 먹어요.|Your Moamon happily munches on a strawberry.

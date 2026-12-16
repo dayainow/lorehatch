@@ -184,6 +184,24 @@ function scene() {
  <div class="scene-bottom"><span>${running?'같이 작업하는 중':partner?gardenWelcome[petAct(partner.id)]:'당신의 첫 번째 작은 동료'}</span><button data-action="compact" class="scene-small">${document.body.classList.contains('compact')?'크게 보기':'작게 보기'} ↗</button></div></section>`;
 }
 function stageText() {return ({idle:'새로운 만남',incubating:'알을 품는 중',hatch_ready:'첫 인사를 나눠요',raising:'조금씩 자라고 있어요',growth_ready:'진화할 준비가 됐어요',complete:'우리 정원이 완성됐어요'})[state.phase];}
+// A session countdown and a companion's growth clock are different things.
+function focusClock(){
+ if(sessionLimit)return {label:'집중 종료까지',value:time(Math.ceil(sessionLimit-sessionElapsed))};
+ if(state.active)return {label:state.phase==='incubating'?'부화까지':'진화까지',value:time(Math.ceil(targetSeconds(state)-state.active.progress))};
+ return {label:'함께한 시간',value:time(sessionElapsed)};
+}
+const focusGreetings={
+ perk:{motion:'nuzzle',caption:'여기서 조용히 곁에 있을게.'},
+ flutter:{motion:'flutter',caption:'살짝 내려앉을게. 같이 해보자!'},
+ pounce:{motion:'bounce',caption:'좋아, 나도 옆에 앉을래!'}
+};
+function focusPortrait(pet){
+ return `<span class="focus-buddy ${pet?content[pet.id].color:''}" data-act="${pet?petAct(pet.id):'perk'}" aria-hidden="true">${pet?sprite(pet.id,portraitStage(pet)):sprite('egg')}</span>`;
+}
+function focusMoment(){
+ const partner=state.pets.find(p=>p.id===state.partner),clock=focusClock();
+ return `<div class="focus-moment" id="focus-moment">${focusPortrait(partner)}<div class="focus-moment-copy"><strong>같이 집중 중</strong><p>${partner?focusGreetings[petAct(partner.id)].caption:'알 곁에서 함께 있어요.'}</p><span class="focus-readout">${clock.label} <b id="focus-countdown">${clock.value}</b></span></div></div>`;
+}
 function focusPanel() {
  const today=todaySeconds();
  const active=state.active, ready=state.phase.endsWith('ready'), growing=state.phase==='raising', incubation=state.phase==='incubating';
@@ -193,7 +211,7 @@ function focusPanel() {
  ${active?`<div class="active-pet"><span class="portrait ${content[active.id].color}">${firstHatch?shell(active.id):sprite(incubation||state.phase==='hatch_ready'?'egg':active.id)}</span><div><span class="caption">${incubation||state.phase==='hatch_ready'?'품고 있는 알':'키우는 펫'}</span><strong>${firstHatch?(firstEggs[active.id]?.name??'첫 번째 알'):esc(name(active.id))}</strong>${firstHatch?'':`<span class="species-label">${content[active.id].kind}</span>`}</div></div><div class="progress-heading"><span>${ready?'준비 완료':incubation?'부화까지':'진화까지'}</span><strong id="remaining">${ready?'확인해 주세요':duration(targetSeconds(state)-active.progress)}</strong></div><progress value="${progress}" max="100" aria-label="${incubation||state.phase==='hatch_ready'?'부화':'진화'} 진행">${Math.round(progress)}%</progress>`:''}
  ${ready?`<button class="primary full" data-action="confirm">${state.phase==='hatch_ready'?'알 부화시키기':'진화시키기'} ${icon('arrow')}</button>`:''}
  ${['idle','complete'].includes(state.phase)?`<button class="primary full" data-action="${state.phase==='complete'?'collection':'eggs'}">${state.phase==='complete'?'완성한 도감 보기':state.tutorialClaimed?'다음 알 고르기':'첫 알 고르기'} ${icon('arrow')}</button>`:''}
- ${(growing||incubation||state.phase==='complete')?`<div class="session"><div class="session-label"><span>함께한 시간</span><span id="session-clock">${time(sessionElapsed)}</span></div><div class="duration-options" aria-label="함께한 시간 선택">${[5,15,30,0].map(n=>`<button data-duration="${n}" aria-pressed="${sessionLimit===n*60}" ${running?'disabled':''}>${n?n+'분':'계속 함께'}</button>`).join('')}</div><button class="primary full ${running?'pause':''}" data-action="toggle" ${pausedOnTabHide?'aria-describedby="session-hint"':''}><span>${running?'Ⅱ 일시정지':'▶ 같이 작업하기'}</span><span class="button-time">${mode==='demo'?'빠른 체험':sessionLimit?time(sessionLimit):'자유롭게'}</span></button><p class="hint" id="session-hint">${pausedOnTabHide?'탭을 떠나 잠시 멈췄어요. 같이 작업하기를 누르면 이어져요.':mode==='demo'?'체험: 다음 알은 15초, 첫 진화는 30초':petFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요.':desktop?.backgroundFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요.':'이 화면이 보이는 동안만 시간이 쌓여요.'}</p></div>`:''}
+ ${(growing||incubation||state.phase==='complete')?`<div class="session"><div class="session-label"><span>함께한 시간</span><span id="session-clock">${time(sessionElapsed)}</span></div><div class="duration-options" aria-label="함께한 시간 선택">${[5,15,30,0].map(n=>`<button data-duration="${n}" aria-pressed="${sessionLimit===n*60}" ${running?'disabled':''}>${n?n+'분':'계속 함께'}</button>`).join('')}</div><button class="primary full ${running?'pause':''}" data-action="toggle" ${running?'aria-describedby="focus-moment"':pausedOnTabHide?'aria-describedby="session-hint"':''}><span>${running?'Ⅱ 일시정지':'▶ 같이 작업하기'}</span><span class="button-time">${running?'같이 집중 중':mode==='demo'?'빠른 체험':sessionLimit?time(sessionLimit):'자유롭게'}</span></button>${running?focusMoment():''}<p class="hint" id="session-hint">${pausedOnTabHide?'탭을 떠나 잠시 멈췄어요. 같이 작업하기를 누르면 이어져요.':mode==='demo'?'체험: 다음 알은 15초, 첫 진화는 30초':petFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요.':desktop?.backgroundFocus?'맥에서 시작한 집중은 정원 창을 닫아도 이어져요.':'이 화면이 보이는 동안만 시간이 쌓여요.'}</p></div>`:''}
  <div class="daily"><span>오늘 집중한 시간</span><strong id="daily">${dailyTimeMarkup(today)}</strong>${state.bank>0?`<p>다음 펫에게 이어줄 시간 ${duration(state.bank)}</p>`:''}</div>
  ${desktop&&state.activity?.enabled?'<p class="activity-status"><i></i> AI 작업 신호 연결 켜짐</p>':''}<p class="quiet-note">서두르지 않아도 괜찮아요.<br>자리를 비워도 친구는 기다려요.</p></aside>`;
 }
@@ -285,7 +303,11 @@ function toggleSession(){
  }
  if(sessionLimit&&sessionElapsed>=sessionLimit)sessionElapsed=0;
  petFocus=desktop?.backgroundFocus===true;
- pausedOnTabHide=false;running=true;lastTick=performance.now();lastWall=Date.now();render();void keepPhoneScreenOn();
+ pausedOnTabHide=false;running=true;lastTick=performance.now();lastWall=Date.now();render();
+ // Play the hello once per explicit start, not on a timer tick or navigation.
+ document.querySelectorAll('.focus-buddy').forEach(el=>el.classList.add('focus-arrival'));
+ if(page==='garden'&&state.partner)reactInGarden('focus',focusGreetings[petAct(state.partner)]);
+ void keepPhoneScreenOn();
  return 'started';
 }
 if(desktop)window.moamonTogglePetFocus=()=>toggleSession();
@@ -306,11 +328,12 @@ function quickActions(){
  const remaining=state.active&&!state.phase.endsWith('ready')
   ?duration(targetSeconds(state)-state.active.progress)
   :stageText();
- const clock=running
-  ?`<span id="quick-session-clock" aria-label="함께한 시간">${time(sessionElapsed)}</span><span aria-hidden="true"> · </span>`
-  :'';
+ const clock=focusClock();
+ const summary=running
+  ?`<span class="quick-focus-title"><span>같이 집중 중</span>${partner?`<strong>${esc(name(partner.id))}</strong>`:''}</span><span class="focus-readout">${clock.label} <b id="quick-focus-countdown">${clock.value}</b></span>`
+  :`<strong>${esc(partner?name(partner.id):'내 정원')}</strong><small id="quick-remaining">${pausedOnTabHide&&action==='toggle'?'탭을 떠나 잠시 멈췄어요.':remaining}</small>`;
  return `<section class="quick-actions" aria-label="빠른 펫 조작" data-running="${running}">
-   <div class="quick-status"><span class="quick-dot" aria-hidden="true"></span><span><strong>${esc(partner?name(partner.id):'내 정원')}</strong><small>${clock}<span id="quick-remaining">${pausedOnTabHide&&action==='toggle'?'탭을 떠나 잠시 멈췄어요.':remaining}</span></small></span></div>
+   <div class="quick-status">${running?focusPortrait(partner):'<span class="quick-dot" aria-hidden="true"></span>'}<span>${summary}</span></div>
    ${partner?`<button class="secondary quick-care" data-action="quick-care" aria-label="인사하고 반응 보기" ${!canWrite()?'disabled':''}>인사</button>`:''}
    <button class="primary" data-action="${action}" ${pausedOnTabHide&&action==='toggle'?'aria-describedby="quick-remaining"':''} ${!canWrite()?'disabled':''}>${label}</button>
  </section>`;
@@ -326,7 +349,12 @@ function render(){
  $('#app').innerHTML=`${header()}${updateReady?'<div class="update-banner" role="status"><span>새 버전이 준비됐어요. 현재 진행을 저장하고 업데이트할 수 있어요.</span><button data-action="update">업데이트</button></div>':''}${mode==='demo'?'<div class="mode-banner"><span>빠른 체험 중 · 일반 정원과 별도로 저장돼요</span><button data-action="normal">일반 정원으로 →</button></div>':''}${viewOnlyReason?`<div class="warning" role="status">${esc(t(viewOnlyReason))}</div>`:''}${notice?`<div id="garden-notice" class="warning" role="status" tabindex="-1">${esc(notice)}</div>`:''}${page==='garden'?gardenPage():page==='journal'?journalPage():collectionPage(page==='pets')}<section class="community"><span>작은 정원이 마음에 드셨나요?</span><div><button data-action="share">정원 공유하기 ↗</button><a href="${REPOSITORY}" target="_blank" rel="noopener noreferrer">☆ GitHub에서 Star</a><button data-action="help">이용 안내</button>${!installed()?'<button data-action="install">앱 설치</button>':''}</div></section><footer><span>MOAMON <span class="footer-dot">·</span> 작은 동료와 함께하는 시간</span><span>${desktop?"MAC APP":"WEB APP"} 0.7.0</span></footer>${quickActions()}<div id="toast" role="status" aria-live="polite"></div><dialog id="modal" aria-labelledby="modal-title"></dialog>`;
  localize($('#app'));document.querySelector('.skip-link').textContent=locale==='en'?'Skip to content':'본문으로 건너뛰기';
  if(!canWrite())document.querySelectorAll('[data-action="toggle"],[data-action="confirm"],[data-action="eggs"]').forEach(el=>el.disabled=true);
- if(restore)document.querySelector(`${wasQuick?'.quick-actions ':''}[data-action="${restore}"]`)?.focus({preventScroll:true});
+ if(restore){
+  const control=$(`${wasQuick?'.quick-actions ':''}[data-action="${restore}"]`);
+  // On desktop the garden dock hides when paused. Keep keyboard focus on Pause's replacement.
+  const target=wasQuick&&page==='garden'&&control?.getClientRects?.().length===0?$(`.focus-panel [data-action="${restore}"]`):control;
+  target?.focus({preventScroll:true});
+ }
 }
 function openModal(html,kind){const modal=$('#modal');
  const el=document.activeElement;
@@ -677,8 +705,10 @@ setInterval(()=>{
  if(checkpoint>=5||prev!==state.phase){save();checkpoint=0;}
  if(prev!==state.phase){running=false;petFocus=false;releaseScreenLock();render();notify('새로운 모습이 기다려요. 준비되면 확인해 주세요.');return;}
  if((sessionLimit&&sessionElapsed>=sessionLimit)||state.daily>=MODES[mode].cap){pause(state.daily>=MODES[mode].cap?'오늘의 적립을 모두 채웠어요.':'함께한 시간이 끝났어요. 수고했어요.');return;}
- if($('#quick-session-clock'))$('#quick-session-clock').textContent=time(sessionElapsed);
- if($('#quick-remaining')&&state.active)$('#quick-remaining').textContent=t(duration(targetSeconds(state)-state.active.progress));
+ const clock=focusClock().value;
+ for(const id of ['#focus-countdown','#quick-focus-countdown']){
+  const display=$(id);if(display&&display.textContent!==clock)display.textContent=clock;
+ }
  if($('#session-clock'))$('#session-clock').textContent=time(sessionElapsed);
  if($('#remaining')&&state.active)$('#remaining').textContent=t(duration(targetSeconds(state)-state.active.progress));
  if($('progress')&&state.active)$('progress').value=state.active.progress/targetSeconds(state)*100;

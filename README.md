@@ -1,134 +1,103 @@
 <div align="center">
 
-**English** · [한국어](README.ko.md)
-
 # Moamon
 
-**A little friend grows while you work.**
+**A little garden on your desk, and a tiny friend to grow with.**
 
-Hatch a pet. Work together. Discover three forms and a garden of little stories.
+A cozy, local-first pixel companion game for small moments between work and life.
 
-[**Play in English ↗**](https://dayainow.github.io/lorehatch/?lang=en) · [**30-second demo**](https://dayainow.github.io/lorehatch/?lang=en&mode=demo) · [**Star on GitHub ☆**](https://github.com/dayainow/lorehatch)
+**English** · [한국어](README.ko.md)
 
-**30 species · 3 forms each · Desktop pet · English & Korean**
+**30 species · 3 growth forms · 4 garden themes · Korean & English**
+
+**Release status: private beta / public web release preparation**
 
 </div>
 
-> This README describes the current source and local Mac build. The hosted web alpha may be an earlier version; pushing source does not publish it automatically.
+![The sunny forest garden with a little Pegasus companion, Cloudlet, and its companion log](docs/screenshots/launch-preview-2026-12/forest-en.png)
 
-![Earlier English web-alpha garden](docs/screenshots/v07-garden-en.jpg)
+*Actual game screenshot from the December 30, 2026 local review build, in quick-demo mode. The latest beta is not yet publicly available; the public repository still contains an earlier source snapshot.*
 
-## Your next break has a tiny face
+## A garden that waits for you
 
-Saebom unfolds its leaf wings in the sun. Naru practices a careful landing. Coco greets your hand with a warm little nose.
+Moamon is a gentle companion game, inspired by the joy of meeting and caring for a small creature. Choose a mystery egg, welcome your first friend, and let little habits become memories. There is no lost streak, hunger penalty, or punishment for taking a break.
 
-Your first egg hatches immediately. Choose **Work together** and keep the garden visible: your pet is ready to evolve in **15 minutes**. Later eggs hatch in **5 minutes**. There is no hunger meter, lost streak, or penalty for taking a day off.
+1. **Pick an egg.** Sprout, Cloud, or Twinkle: your first discovery is a surprise.
+2. **Meet your friend.** Share a snack, play together, or give it a nickname.
+3. **Grow together.** Spend time in the garden and unlock your companion's next form.
+4. **Keep a memory.** Collect keepsakes in your journal, decorate the garden, and discover more friends whenever you feel like returning.
 
-**Egg → baby → first evolution → final form.**
+| Choose an egg | Meet Naru | A little memory |
+| :---: | :---: | :---: |
+| ![Three mystery eggs on a mobile screen](docs/screenshots/launch-preview-2026-12/eggs-en.png) | ![First hatching of Naru, a curious foal with little wings](docs/screenshots/launch-preview-2026-12/hatch-en.png) | ![First Landing memory earned during actual play](docs/screenshots/launch-preview-2026-12/memory-en.png) |
 
-Your first evolution takes **15 minutes** together. In **My pets**, choose **Raise the final form**, then work together for another **30 minutes**. Existing evolved pets can continue from their current form. The demo uses **30 seconds + 60 seconds** after hatching.
+*These are screenshots captured in a mobile-sized browser, not a native mobile app or a physical-device test.*
 
-## A pet with a little personality
+## Grow a little, each time you come back
 
-Your garden pet breathes, looks around, and gets sleepy while idle. During focus it gives a quiet nod. Click it for a hop, a nuzzle, or a happy wiggle. The desktop pet reacts while keeping its click-to-focus controls.
+| Discover | Make it yours |
+| --- | --- |
+| **30 companions, 90 appearances** — baby, first evolution, and final form for each species. | **4 garden themes, 18 decorations** — forest, seaside, winter, or meadow, with small decorative details to place or put away. |
+| **5 connected habitats** — meet six residents of each habitat to progress through the world. | **Care and memories** — gentle responses, memory encounters, a field guide, and a personal collection. |
+| **15 friendship stories** — discover stories by growing and caring for companion pairs. | **Korean and English** — switch languages without starting your garden over. |
 
-All 30 species and all three forms share these body motions. Motion reduction is supported. Individual tail, wing, and paw animations are still planned.
+![The seaside garden theme, with an evolved Cloudlet and beach decorations](docs/screenshots/launch-preview-2026-12/sea-en.png)
 
-## Thirty friends. Five places to call home.
+*Seaside garden in the local review build. The captures use disposable quick-demo gardens with sample nicknames, not personal save files. Daylight was set for a consistent capture; the game actions and elapsed focus were real.*
 
-- **30 species, 90 appearances.** Every friend has a baby, first evolution, and final form. An evolution stage is not a separate species.
-- **Five connected habitats.** Grow the six residents of each habitat to unlock the next: Three Springs Forest, Reed Marsh, Starlight Ridge, Shell Shore, and Breezy Meadow.
-- **15 friendship stories.** Grow and care for both friends in a pair to discover their shared ending.
-- **30 memory cards.** Help a friend in a short choice-based encounter. Wrong choices have no penalty.
-- **14 milestones.** Earlier collection achievements remain earned as you discover the expanded garden.
+### A little focus, not a daily obligation
 
-![All 30 original Moamon companions, grouped by habitat](docs/media/moamon-roster-en.svg)
+In the review build, the first egg can hatch immediately. Later eggs take five minutes in normal mode. The first and final evolutions require 15 and 30 minutes of eligible growth time, respectively. The separate quick-demo garden uses accelerated timing for testing (15 seconds for later eggs, then 30 and 60 seconds for evolutions).
 
-The longer-term ambition is 120 species. **This alpha contains 30**, each with two evolutions after hatching. Combat and branching evolution are not implemented.
+Web growth pauses when the garden is not visible. You can also just spend time with your friends after they have grown; you do not have to keep choosing new eggs.
 
-## Start in a minute
+## Your progress stays with you
 
-1. [Open the English garden](https://dayainow.github.io/lorehatch/?lang=en) and choose a fire, water, or grass egg.
-2. Hatch your friend, then choose **Work together**. **No limit** keeps the session going until you pause or evolution is ready.
-3. Open the field guide to discover its care reaction. Visit Memories for its little request.
-4. Select **Evolve** to compare all three forms. You can revisit them in **My pets** and the field guide.
+- The browser game keeps progress in local site storage. There is no game account, automatic cloud sync, or requirement to upload progress.
+- The regular and quick-demo gardens have separate saves. Back up the original before changing browsers, devices, or addresses. Import replaces the destination save rather than combining two gardens.
+- The review build supports offline return after a successful initial load. Offline support, installation, and storage behavior depend on the browser.
+- The game does not collect task content, keystrokes, or clipboard data, and has no game analytics tracker. A hosting provider may separately process connection logs. Never attach a private save file to a public issue.
 
-The [quick demo](https://dayainow.github.io/lorehatch/?lang=en&mode=demo) uses a separate save, with 15-second hatching and 30-second first evolution and 60-second final evolution. Regular growth is capped at 150 credited minutes per day.
+## Behind the garden
 
-**On a phone**, use the bottom controls to hatch, care, or start and pause growth, even while looking through the field guide. Supported mobile browsers keep the screen awake during an active session.
+The web project uses JavaScript modules, CSS, original SVG/pixel assets, browser storage, and a service worker. Its build scripts run with Node.js 22 or newer. The older public source snapshot can be inspected here; the newer review build shown above is a separate, unreleased candidate.
 
-Web growth pauses when you switch tabs or lock the screen. On macOS 14+, the native app can keep a session running with the garden window closed. Sleep pauses the session.
-
-## Pick your language. Keep your garden.
-
-Use the language button at the top to switch between English and Korean. Navigation, the field guide, care reactions, encounters, memories, and settings follow your choice. Your progress and personal nicknames stay unchanged. The first visit follows your browser language; a `lang=en` or `lang=ko` link takes priority.
-
-## Play, download, or build
-
-[**Browser alpha**](https://dayainow.github.io/lorehatch/?lang=en) · [**Release downloads**](https://github.com/dayainow/lorehatch/releases) · [**Source ZIP**](https://github.com/dayainow/lorehatch/archive/refs/heads/main.zip)
-
-The browser is the primary public alpha. The web ZIP is a static-site bundle for local hosting, not a desktop installer. The source ZIP contains source code.
-
-**Mac development build:** click the desktop pet to start or pause focus, double-click to open the garden, or right-click for care and size controls. The menu bar also starts or pauses focus. On macOS 14+, a running session continues with the garden window closed. Use Shift–Command–F when Moamon is active, or the desktop pet and menu bar while in another app. Local universal packages target macOS 13+ on Apple Silicon and Intel. They are ad-hoc signed, **not Developer ID signed or notarized**, and are not presented as a ready-to-install public Mac release. Moamon is not listed in an app store.
-
-To run the source with Node.js 22+:
-
-```sh
-git clone https://github.com/dayainow/lorehatch.git
-cd lorehatch
-npm run dev
-```
-
-Open [localhost:4173](http://127.0.0.1:4173/?lang=en). No runtime npm dependencies are required.
-
-<details>
-<summary>Build and verify</summary>
+Development checks for the public repository:
 
 ```sh
 npm test
 npm run check
 npm run build
-npm run package:web
 ```
 
-The site is written to `dist/`; the web ZIP is written to `release/`. Packaging needs `zip` and `unzip`.
+### Verified so far
 
-On macOS with Xcode Command Line Tools:
+| Evidence | Scope |
+| --- | --- |
+| **161/161 automated tests** and source/build checks passed | December 30 local review candidate; this is not the current public GitHub branch's CI result. |
+| Browser checks for hatching, care, growth, language and theming | Desktop and mobile-sized browser viewports; both languages. |
+| Save/reload, backup import/export and offline return checked | Local controlled review; existing test saves retained during update/rollback rehearsals. |
 
-```sh
-npm run package:mac
-```
+The tests are engineering evidence, not a claim of full device compatibility or independent user validation. Physical Windows, Android, and iPhone testing is still a release gate. The previous macOS development build is not a general installer release.
 
-The application is written to `build/desktop/Lorehatch.app`. `lorehatch` remains the repository and internal bundle identifier; the product is Moamon.
+## Where the project stands
 
-</details>
+An earlier browser alpha was published in November 2026. The current private beta is being polished for a **free web release**, initially without advertising or payments. Public availability of this newer build, final hosting, game-classification requirements, and final name/rights review are not yet confirmed.
 
-## Your garden stays yours
+The name of this repository is still `lorehatch`; the product is Moamon. This README is a project showcase and development update, not a release announcement or download page.
 
-Progress stays on your device. There is no account or automatic cloud sync. Export progress in settings before moving devices, browsers, or app installations, and import it into the same mode.
+Feedback about design or functionality is welcome in [GitHub issues](https://github.com/dayainow/lorehatch/issues). Describe your platform and reproduction steps if relevant; please leave personal information and private saves out.
 
-Moamon does not collect task content, keystrokes, or clipboard data and includes no analytics. Hosting providers may process ordinary access logs. Share cards omit nicknames and session time.
+## Artwork and credits
 
-The local Mac build also includes an **experimental Claude Code completion hook**. It reads completion timestamps, not conversations or token counts. It needs explicit setup; live-provider validation remains unfinished. [Setup and limitations](docs/24-ai-activity.md).
+Moamon uses original, code-authored pixel companion and scenery assets. The working name and artwork do not imply trademark clearance or affiliation with another game. Pretendard is used under the [SIL Open Font License](assets/fonts/OFL.txt).
 
-## Alpha status
-
-The latest local verification passed **46 tests**, checked idle/focus rendering and desktop sprite selection for all **90 forms**, and loaded all **182 frames** through the native pixel parser. Universal Mac packaging, signature integrity, and save/recovery self-tests passed. These are development builds; individual motion playback has not been visually tested for every form.
-
-The automated checks cover growth, save recovery and migration, collection completion, care, memories, offline navigation, and translation coverage. Browser checks cover English hatching, care, memory collection, language switching, and field-guide browsing. These checks do not establish customer validation or full device coverage.
-
-Before a general Mac release, Developer ID signing, notarization, broader native playtesting, and live AI integration testing remain.
-
-Found a problem or a friend you would love to meet? [Open an issue](https://github.com/dayainow/lorehatch/issues) with your platform and reproduction steps. Please keep private save files out of public issues.
-
-## Credits
-
-Sprites are original, code-authored pixel artwork. Traditional motifs and fictional garden adaptations are documented separately. No third-party game artwork or sprites are included. Pretendard is distributed under the [SIL Open Font License](assets/fonts/OFL.txt).
-
-The repository has no project-wide open-source license. Public access is not a grant to redistribute its code or characters. Moamon is a working name, not a claim of trademark clearance.
-
-Presentation references include [VS Code Pets](https://github.com/tonybaloney/vscode-pets), [Desktop Pet](https://github.com/Adrianotiger/desktopPet), and [PokeTokenBar](https://github.com/chattymin/PokeTokenBar). Their artwork and prose were not copied.
+This public repository has no project-wide open-source license; public access does not grant permission to redistribute its code or characters. References for the earlier presentation include [VS Code Pets](https://github.com/tonybaloney/vscode-pets), [Desktop Pet](https://github.com/Adrianotiger/desktopPet), and [PokeTokenBar](https://github.com/chattymin/PokeTokenBar).
 
 ---
 
+<div align="center">
+
 **One egg. One little friend. A reason to come back.**
+
+</div>

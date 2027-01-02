@@ -24,7 +24,7 @@ test('every rendered catalog and dialog has English copy, including composed lab
   performance:{now:()=>monotonicTime},setInterval:callback=>{tick=callback;},setTimeout(){},clearTimeout(){},
   installed:()=>false,installationAvailable:()=>false,publicURL:s=>s,SITE:'https://dayainow.github.io/lorehatch/',shareText:()=>''
  });
- let source=(await readFile(new URL('../app/main.mjs',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
+ let source=(await readFile(new URL('../app/main.mjs',import.meta.url),'utf8')).replace(/\r\n?/g,'\n').replace(/^import .*;\n/gm,'');
  source=source.slice(0,source.lastIndexOf('\nrender();\nif(desktop)'));
  source=source.replaceAll('import.meta.url',JSON.stringify('http://localhost/app/main.mjs'));
  vm.runInContext(source,context);

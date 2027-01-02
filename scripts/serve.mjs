@@ -13,5 +13,8 @@ const server = http.createServer(async (req,res)=> {
     res.writeHead(200, {'Content-Type':mime[extname(file)] || 'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(await readFile(file));
   } catch { res.writeHead(404);res.end('Not found'); }
 });
-server.listen(Number(process.env.PORT || 4173),'127.0.0.1',()=>console.log(`Lorehatch: http://127.0.0.1:${server.address().port}`));
+server.listen(Number(process.env.PORT || 4173),'127.0.0.1',()=>{
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  console.log(`Moamon · public alpha\n  Play       ${base}\n  Demo (EN)  ${base}?lang=en&mode=demo\n  체험 (KO)  ${base}?lang=ko&mode=demo\n  Ctrl+C to stop`);
+});
 server.on('error',err=> { console.error(err.message); process.exitCode=1; });

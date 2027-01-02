@@ -1,18 +1,47 @@
-<div align="center">
-
 # Moamon
 
-**A little garden on your desk, and a tiny friend to grow with.**
+**A pixel pet that grows while you work.** Hatch a tiny companion and give it a corner of your screen. Take a day off, or a month. Your garden will be waiting.
 
-A cozy, local-first pixel companion game for small moments between work and life.
+[**Try 30 seconds of growth →**](https://dayainow.github.io/lorehatch/?lang=en&mode=demo) · [Open the regular garden](https://dayainow.github.io/lorehatch/?lang=en) · [한국어](README.ko.md)
 
-**English** · [한국어](README.ko.md)
+[![The public Moamon garden with a companion and a shared focus timer](docs/screenshots/v07-garden-en.jpg)](https://dayainow.github.io/lorehatch/?lang=en&mode=demo)
 
-**30 species · 3 growth forms · 4 garden themes · Korean & English**
+## Meet your first companion
 
-**Release status: private beta / public web release preparation**
+No install or account required. Start with a leaf dragon, an ember puppy, or Poru, a tiny winged foal.
 
-</div>
+1. Select **Choose your first egg** and pick a companion.
+2. Select **Hatch your egg**, then **30s Work together**. The first egg hatches immediately.
+3. Keep the garden visible for 30 seconds. Select **Reveal grown form** to record your new friend in the **Field guide**.
+
+The timer pauses when the tab is hidden. Choose **Work together** to resume. Your demo and regular gardens are saved separately in this browser, so a second visit may take you straight back to your companion.
+
+## Run locally
+
+You need Git and [Node.js 22+](https://nodejs.org/en/download). The repository is named `lorehatch`. There are no dependencies to install.
+
+```sh
+git clone https://github.com/dayainow/lorehatch.git
+cd lorehatch
+npm run dev
+```
+
+[Local demo](http://127.0.0.1:4173/?lang=en&mode=demo) · [Local garden](http://127.0.0.1:4173/?lang=en)
+
+If the port is busy, set `PORT` and follow the link printed in the terminal. Different addresses and browser profiles have separate saves. Export a backup in settings before clearing site data. Stop with `Ctrl+C`.
+
+## A peek at the next garden
+
+The live game and public source are the **web alpha**. The images below come from the private beta. Its new themes and growth stages are still in development.
+
+<p align="center">
+  <img width="31%" src="docs/screenshots/launch-preview-2026-12/eggs-en.png" alt="Three mystery eggs on a mobile screen">
+  <img width="31%" src="docs/screenshots/launch-preview-2026-12/hatch-en.png" alt="First hatching of Naru, a curious foal with little wings">
+  <img width="31%" src="docs/screenshots/launch-preview-2026-12/memory-en.png" alt="First Landing memory earned during actual play">
+</p>
+
+<details>
+<summary>Explore the private beta and development notes</summary>
 
 ![The sunny forest garden with a little Pegasus companion, Cloudlet, and its companion log](docs/screenshots/launch-preview-2026-12/forest-en.png)
 
@@ -26,10 +55,6 @@ Moamon is a gentle companion game, inspired by the joy of meeting and caring for
 2. **Meet your friend.** Share a snack, play together, or give it a nickname.
 3. **Grow together.** Spend time in the garden and unlock your companion's next form.
 4. **Keep a memory.** Collect keepsakes in your journal, decorate the garden, and discover more friends whenever you feel like returning.
-
-| Choose an egg | Meet Naru | A little memory |
-| :---: | :---: | :---: |
-| ![Three mystery eggs on a mobile screen](docs/screenshots/launch-preview-2026-12/eggs-en.png) | ![First hatching of Naru, a curious foal with little wings](docs/screenshots/launch-preview-2026-12/hatch-en.png) | ![First Landing memory earned during actual play](docs/screenshots/launch-preview-2026-12/memory-en.png) |
 
 *These are screenshots captured in a mobile-sized browser, not a native mobile app or a physical-device test.*
 
@@ -58,18 +83,6 @@ Web growth pauses when the garden is not visible. You can also just spend time w
 - The review build supports offline return after a successful initial load. Offline support, installation, and storage behavior depend on the browser.
 - The game does not collect task content, keystrokes, or clipboard data, and has no game analytics tracker. A hosting provider may separately process connection logs. Never attach a private save file to a public issue.
 
-## Behind the garden
-
-The web project uses JavaScript modules, CSS, original SVG/pixel assets, browser storage, and a service worker. Its build scripts run with Node.js 22 or newer. The older public source snapshot can be inspected here; the newer review build shown above is a separate, unreleased candidate.
-
-Development checks for the public repository:
-
-```sh
-npm test
-npm run check
-npm run build
-```
-
 ### Verified so far
 
 | Evidence | Scope |
@@ -84,7 +97,18 @@ The tests are engineering evidence, not a claim of full device compatibility or 
 
 An earlier browser alpha was published in November 2026. The current private beta is being polished for a **free web release**, initially without advertising or payments. Public availability of this newer build, final hosting, game-classification requirements, and final name/rights review are not yet confirmed.
 
-The name of this repository is still `lorehatch`; the product is Moamon. This README is a project showcase and development update, not a release announcement or download page.
+</details>
+
+<details>
+<summary>Run checks on the public source</summary>
+
+```sh
+npm test
+npm run check
+npm run build
+```
+
+</details>
 
 Feedback about design or functionality is welcome in [GitHub issues](https://github.com/dayainow/lorehatch/issues). Describe your platform and reproduction steps if relevant; please leave personal information and private saves out.
 
@@ -93,11 +117,3 @@ Feedback about design or functionality is welcome in [GitHub issues](https://git
 Moamon uses original, code-authored pixel companion and scenery assets. The working name and artwork do not imply trademark clearance or affiliation with another game. Pretendard is used under the [SIL Open Font License](assets/fonts/OFL.txt).
 
 This public repository has no project-wide open-source license; public access does not grant permission to redistribute its code or characters. References for the earlier presentation include [VS Code Pets](https://github.com/tonybaloney/vscode-pets), [Desktop Pet](https://github.com/Adrianotiger/desktopPet), and [PokeTokenBar](https://github.com/chattymin/PokeTokenBar).
-
----
-
-<div align="center">
-
-**One egg. One little friend. A reason to come back.**
-
-</div>

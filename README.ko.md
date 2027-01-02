@@ -1,18 +1,47 @@
-<div align="center">
+# 모아몬
 
-# 모아몬 · Moamon
+**내가 일하는 동안, 책상 한쪽에서 작은 친구가 자랍니다.** 알에서 깨어난 펫과 나란히 시간을 보내 보세요. 며칠 만에 돌아와도 정원은 그대로 기다립니다.
 
-**내 책상 위 작은 정원, 함께 자라는 작은 친구.**
+[**30초 성장 체험 →**](https://dayainow.github.io/lorehatch/?lang=ko&mode=demo) · [일반 정원 열기](https://dayainow.github.io/lorehatch/?lang=ko) · [English](README.md)
 
-일과 일상 사이의 작은 순간을 위한 로컬 우선 픽셀 반려동물 게임.
+[![모아몬 공개 알파의 정원과 함께한 시간](docs/screenshots/v07-garden-ko.jpg)](https://dayainow.github.io/lorehatch/?lang=ko&mode=demo)
 
-[English](README.md) · **한국어**
+## 첫 친구를 도감에 남겨 보세요
 
-**친구 30종 · 3단계 성장 · 정원 테마 4종 · 한국어와 영어**
+설치나 가입 없이 브라우저에서 바로 시작할 수 있습니다.
 
-**출시 상태: 비공개 베타 · 공개 웹 출시 준비 중**
+1. **첫 알 고르기**를 누르고 마음에 드는 친구를 고르세요. 날개 달린 망아지를 좋아한다면 포루를 만나 보세요.
+2. **알 부화시키기**를 누른 뒤 **30초 같이 작업하기**를 선택하세요. 첫 알은 기다릴 필요가 없습니다.
+3. 정원 화면을 30초 동안 열어 두세요. **성장한 모습 보기**를 누르면 다 자란 친구가 도감에 남습니다.
 
-</div>
+탭이 숨겨지면 시간이 멈춥니다. 돌아와서 **같이 작업하기**를 누르세요. 체험 정원과 일반 정원은 이 브라우저에 따로 저장됩니다. 예전에 체험한 적이 있다면 마지막에 만난 친구가 기다리고 있을 거예요.
+
+## 내 컴퓨터에서 실행하기
+
+Git과 [Node.js 22 이상](https://nodejs.org/en/download)만 있으면 됩니다. 저장소 이름은 `lorehatch`입니다.
+
+```sh
+git clone https://github.com/dayainow/lorehatch.git
+cd lorehatch
+npm run dev
+```
+
+[내 PC에서 체험하기](http://127.0.0.1:4173/?lang=ko&mode=demo) · [일반 정원 열기](http://127.0.0.1:4173/?lang=ko)
+
+포트가 이미 사용 중이면 `PORT` 환경 변수를 바꾸고 터미널에 나온 주소를 여세요. 주소나 브라우저가 다르면 저장한 정원도 달라집니다. 사이트 데이터를 지우기 전에는 설정에서 저장 파일을 내보내세요. 종료하려면 `Ctrl+C`를 누르세요.
+
+## 다음 정원 미리 보기
+
+위 링크와 공개 소스는 **웹 알파**입니다. 아래는 비공개 베타에서 촬영한 화면입니다. 새 정원 테마와 성장 단계는 아직 공개 체험판에서 이용할 수 없습니다.
+
+<p align="center">
+  <img width="31%" src="docs/screenshots/launch-preview-2026-12/eggs-ko.png" alt="모바일에서 만나는 세 가지 알">
+  <img width="31%" src="docs/screenshots/launch-preview-2026-12/hatch-ko.png" alt="불씨 강아지 코코가 부화한 첫 순간">
+  <img width="31%" src="docs/screenshots/launch-preview-2026-12/memory-ko.png" alt="실제 플레이에서 얻은 따뜻한 코 인사 추억">
+</p>
+
+<details>
+<summary>비공개 베타의 정원, 성장 단계와 개발 현황</summary>
 
 ![햇살이 드는 숲 정원에서 불씨 강아지 별콩을 만나고 동료 기록을 보는 화면](docs/screenshots/launch-preview-2026-12/forest-ko.png)
 
@@ -26,10 +55,6 @@
 2. **첫 인사 나누기.** 간식을 나누거나 같이 놀고, 별명을 지어 주어요.
 3. **함께 자라기.** 정원에서 시간을 보내면서 친구의 다음 모습을 발견해요.
 4. **추억 남기기.** 추억 수첩과 도감에 기억을 모으고, 정원을 꾸미며 새로운 친구를 천천히 만나요.
-
-| 첫 알 고르기 | 코코와 첫 만남 | 작은 추억 |
-| :---: | :---: | :---: |
-| ![모바일에서 만나는 세 가지 알](docs/screenshots/launch-preview-2026-12/eggs-ko.png) | ![불씨 강아지 코코가 부화한 첫 순간](docs/screenshots/launch-preview-2026-12/hatch-ko.png) | ![실제 플레이에서 얻은 따뜻한 코 인사 추억](docs/screenshots/launch-preview-2026-12/memory-ko.png) |
 
 *휴대폰 크기의 브라우저에서 직접 촬영한 화면입니다. 네이티브 모바일 앱이나 실기기 테스트 결과는 아닙니다.*
 
@@ -58,18 +83,6 @@
 - 검토판은 최초 로딩 후 오프라인 재접속을 지원합니다. 오프라인·설치·저장 동작은 브라우저에 따라 다를 수 있습니다.
 - 게임은 작업 내용, 키 입력, 클립보드를 수집하지 않으며 게임 분석 추적 도구가 없습니다. 호스팅 제공자는 접속 로그를 별도로 처리할 수 있어요. 공개 이슈에는 개인 저장 파일을 첨부하지 마세요.
 
-## 개발 이야기
-
-웹 프로젝트는 JavaScript 모듈, CSS, 자체 제작 SVG 및 픽셀 에셋, 브라우저 저장소, 서비스 워커로 구성했습니다. 빌드 스크립트는 Node.js 22 이상에서 작동합니다. 이 저장소에서는 이전 공개 소스를 살펴볼 수 있으며, 화면에 담긴 최신 검토판은 별도의 미출시 후보입니다.
-
-공개 저장소 기준 개발 검증 명령:
-
-```sh
-npm test
-npm run check
-npm run build
-```
-
 ### 지금까지 확인한 것
 
 | 검증 결과 | 범위 |
@@ -84,7 +97,18 @@ npm run build
 
 2026년 11월에 초기 웹 알파를 공개한 이력이 있습니다. 최신 비공개 베타는 **광고와 결제 없는 무료 웹 우선 출시**를 준비 중입니다. 새 버전의 일반 공개, 최종 호스팅, 게임 등급분류 필요 여부 및 적용 절차, 이름·권리 검토는 아직 확정되지 않았습니다.
 
-저장소 이름은 `lorehatch`, 제품 이름은 모아몬입니다. 이 README는 프로젝트와 개발 현황 소개용이며 출시 공지나 다운로드 페이지가 아닙니다.
+</details>
+
+<details>
+<summary>공개 소스 검증 방법</summary>
+
+```sh
+npm test
+npm run check
+npm run build
+```
+
+</details>
 
 디자인·기능 의견은 [GitHub 이슈](https://github.com/dayainow/lorehatch/issues)에 남길 수 있습니다. 문제가 있다면 기기와 재현 순서를 적어 주세요. 개인정보와 개인 저장 파일은 공개하지 마세요.
 
@@ -93,11 +117,3 @@ npm run build
 모아몬의 픽셀 친구와 정원은 자체 제작한 에셋입니다. 가칭과 디자인은 상표권 확인 완료 또는 다른 게임과의 제휴를 뜻하지 않습니다. Pretendard 글꼴은 [SIL Open Font License](assets/fonts/OFL.txt)를 따릅니다.
 
 프로젝트 전체의 오픈소스 라이선스는 아직 미선정입니다. 저장소 공개는 코드나 캐릭터의 재배포 권한을 부여하지 않습니다. 기존 소개 구성에서는 [VS Code Pets](https://github.com/tonybaloney/vscode-pets), [Desktop Pet](https://github.com/Adrianotiger/desktopPet), [PokeTokenBar](https://github.com/chattymin/PokeTokenBar)를 참고했습니다.
-
----
-
-<div align="center">
-
-**작은 알 하나. 나만의 친구. 다시 돌아올 이유.**
-
-</div>
